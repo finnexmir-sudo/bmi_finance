@@ -968,16 +968,28 @@ namespace FinNex.UI.Areas.HR.Controllers
                     avansBrut = hesab.CemiOdenis;
                 }
 
-                var tarix = new DateTime(cIl, cAy, 1);
-                var salaryTax  = await _hesablamaService.TutulmalariHesablaAsync(dto.BrutMaas, tarix, avans.IsciId);
-                var combinedTax = await _hesablamaService.TutulmalariHesablaAsync(dto.BrutMaas + avansBrut, tarix, avans.IsciId);
+                dto.AvansBrut = avansBrut;
+                dto.AvansNet  = avans.OdenenMebleg ?? 0;
 
-                dto.AvansBrut         = avansBrut;
-                dto.AvansNet          = avans.OdenenMebleg ?? 0;
-                dto.AvansGelirVergisi = combinedTax.GelirVergisi - salaryTax.GelirVergisi;
-                dto.AvansDsmfIsci     = combinedTax.DsmfIsci     - salaryTax.DsmfIsci;
-                dto.AvansIssizlikIsci = combinedTax.IssizlikIsci - salaryTax.IssizlikIsci;
-                dto.AvansItss         = combinedTax.Itss         - salaryTax.Itss;
+                // 01.08.2026-dan (AvansAylaraBolunurmu) sonra FerdiHesabla qabaqcadan
+                // mez. brütünü artıq BU AYIN öz vergi bazasına (m.GelirVergisi/DsmfIsci/
+                // IssizlikIsci/Itss-ə) ƏLAVƏ EDİB — bazada saxlanan rəqəm onsuz da
+                // "maaş+avans"dır. Bu kombinə-fərqini YENİDƏN hesablayıb üstünə qoysaq,
+                // vergi İKİQAT sayılır (26.11.2026, real hadisə — İşçi-9: 21,82 → 34,17).
+                // Köhnə (kəsimdən ƏVVƏLKİ) aylarda stored rəqəm hələ "yalnız əsas maaş"
+                // olduğu üçün kombinə-fərqi ORADA hələ də doğrudur, YALNIZ bu budaqda.
+                if (!_hesablamaService.AvansAylaraBolunurmu(cIl, cAy))
+                {
+                    var tarix = new DateTime(cIl, cAy, 1);
+                    var salaryTax   = await _hesablamaService.TutulmalariHesablaAsync(dto.BrutMaas, tarix, avans.IsciId);
+                    var combinedTax = await _hesablamaService.TutulmalariHesablaAsync(dto.BrutMaas + avansBrut, tarix, avans.IsciId);
+
+                    dto.AvansGelirVergisi = combinedTax.GelirVergisi - salaryTax.GelirVergisi;
+                    dto.AvansDsmfIsci     = combinedTax.DsmfIsci     - salaryTax.DsmfIsci;
+                    dto.AvansIssizlikIsci = combinedTax.IssizlikIsci - salaryTax.IssizlikIsci;
+                    dto.AvansItss         = combinedTax.Itss         - salaryTax.Itss;
+                }
+                // else: dəyərlər defolt 0 qalır → Birlesik* = bazadaki (onsuz da düzgün) rəqəm
             }
 
             // Statistika
