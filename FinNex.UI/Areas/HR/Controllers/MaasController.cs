@@ -682,16 +682,28 @@ namespace FinNex.UI.Areas.HR.Controllers
                     ? av.OdenenMeblegBrut.Value
                     : (await _hesablamaService.MezuniyyetOdenisiDetalliHesablaAsync(av.IsciId, av.BaslamaTarixi, av.BitmeTarixi)).CemiOdenis;
 
-                var salaryTax   = await _hesablamaService.TutulmalariHesablaAsync(mm.BrutMebleg, ayBas, av.IsciId);
-                var combinedTax = await _hesablamaService.TutulmalariHesablaAsync(mm.BrutMebleg + avBrut, ayBas, av.IsciId);
+                // 01.08.2026-dan (AvansAylaraBolunurmu) sonra FerdiHesabla bu brütü ARTIQ
+                // bu ayın öz vergi bazasına qatıb — stored Detay(m,"...") rəqəmləri onsuz
+                // da "maaş+avans"dır. Kombinə-fərqini YENİDƏN hesablayıb üstünə əlavə etsək
+                // vergi İKİQAT düşür (Index-dəki eyni düzəlişin bu ayrı nüsxəsi, 30.11.2026).
+                decimal gelirVDelta = 0, dsmfDelta = 0, issDelta = 0, itssDelta = 0;
+                if (!_hesablamaService.AvansAylaraBolunurmu(il, ay))
+                {
+                    var salaryTax   = await _hesablamaService.TutulmalariHesablaAsync(mm.BrutMebleg, ayBas, av.IsciId);
+                    var combinedTax = await _hesablamaService.TutulmalariHesablaAsync(mm.BrutMebleg + avBrut, ayBas, av.IsciId);
+                    gelirVDelta = combinedTax.GelirVergisi - salaryTax.GelirVergisi;
+                    dsmfDelta   = combinedTax.DsmfIsci     - salaryTax.DsmfIsci;
+                    issDelta    = combinedTax.IssizlikIsci - salaryTax.IssizlikIsci;
+                    itssDelta   = combinedTax.Itss         - salaryTax.Itss;
+                }
 
                 var entry = (
                     brut:   avBrut,
                     net:    av.OdenenMebleg ?? 0,
-                    gelirV: combinedTax.GelirVergisi - salaryTax.GelirVergisi,
-                    dsmf:   combinedTax.DsmfIsci     - salaryTax.DsmfIsci,
-                    iss:    combinedTax.IssizlikIsci - salaryTax.IssizlikIsci,
-                    itss:   combinedTax.Itss         - salaryTax.Itss);
+                    gelirV: gelirVDelta,
+                    dsmf:   dsmfDelta,
+                    iss:    issDelta,
+                    itss:   itssDelta);
 
                 if (mezAvansMap.TryGetValue(av.IsciId, out var ex))
                     mezAvansMap[av.IsciId] = (ex.brut + entry.brut, ex.net + entry.net,
