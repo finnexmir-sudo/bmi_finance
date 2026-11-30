@@ -3173,6 +3173,26 @@ varsa, böyük ekran kiçiyə **görünən, etiketli bir körpü** ilə bağlanm
 Sadəcə kiçik ədədi böyüyə "sükutla" tərəziləmək (mezi birbaşa Net-ə qatmaq)
 yeni bir gizli "Yekun Zolaq" tələsinə aparar — bax yuxarıdakı VM9821 bölməsi.
 
+### "Əmək Haqqı Cədvəli" İxracı — "Tutulmuşdur" Sütunu İşgötürən HYS-i Qatır, Mühasibin Şablonu YOX (30.11.2026, AÇIQ QALAN SUAL)
+
+`MaasController.ExcelIxrac`-ın "...əmək haqqı və ona bərabər tutulan ödənişlər cədvəli" hesabatında (sətir 832) `pul[27]` ("Tutulmuşdur")
+`pul[18] (Cəmi hesablanmış) − m.NetMebleg` kimi hesablanır — Brüt−Net qalığı. Brüt (`m.BrutMebleg`) artıq İşgötürən HYS payını daşıyır
+(`brutMaas = esasBrut + hysIsegoturen`), Net isə YOX — ona görə bu qalıq İşgötürən HYS-i ÖZÜNDƏ gizli saxlayır, baxmayaraq ki eyni məbləğ
+artıq ayrıca "İşgötürən tərəfindən ödənilən HYS" sütununda (`pul[20]`) da göstərilir — iki yerdə əks olunur.
+
+Mühasibin ÖZ şablonunda (`2026 Əmək haqqı.xls`, "11-2026 SON" vərəqi) "Tutulmuşdur" (AA) = `17+18+19+20` (işçi HYS+MDSS+Gəlir vergisi+Avans)
+— İşgötürən HYS-i HEÇ qatmır, onu AYRICA, ÜÇÜNCÜ bir çıxma kimi birbaşa Ödənilməlidirdən çıxarır (`=S8−AA8−U8`). **NET (Ödənilməlidir) hər
+ikisində EYNİ çıxır** (3 212,60 = 3 212,60, rəqəmlərlə yoxlanılıb) — fərq YALNIZ "Tutulmuşdur" sütununun ÖZÜNDƏdir (bizdə 2 848,98,
+mühasibdə 2 648,84, fərq=200,14=dəqiq İşgötürən HYS). Rəsmi formanın öz nömrələmə sxemi (1-23) də İşgötürən HYS-ə HEÇ BİR nömrə vermir
+(boş "—"), İşçi HYS isə "17" alıb "Tutulmuşdur=17+18+19+20" düsturunda iştirak edir — mühasibin yanaşmasının rəsmi/düzgün olduğuna işarədir.
+
+**Təklif edilən düzəliş (HƏLƏ TƏTBİQ EDİLMƏYİB):** `pul[27] = pul[18] − m.NetMebleg − pul[20];` (İşgötürən HYS-i Tutulmuşdur-dan çıx,
+Ödənilməlidir/NET DƏYİŞMƏDƏN qalır).
+
+⚠️ **İSTİFADƏÇİ QƏRARI (30.11.2026): HƏLƏLİK TƏTBİQ EDİLMƏSİN.** Mühasiblə məsləhətləşilib, cavab: "hələlik qalsın". Bu qeyd YALNIZ
+gələcəkdə eyni sualın YENİDƏN soruşulmasının qarşısını almaq üçün saxlanılır — istifadəçi/mühasib təsdiq verəndə YUXARIDAKI tək-sətirlik
+düzəliş tətbiq edilməlidir, yenidən araşdırma aparmağa EHTİYAC YOXDUR.
+
 ## Razor → CSS/JS Rəqəm — Mədəniyyət (az-AZ vergül) Tələsi (KRİTİK)
 
 Server mədəniyyəti az-AZ-dır: Razor-da `@decimal` **vergüllə** render olunur
