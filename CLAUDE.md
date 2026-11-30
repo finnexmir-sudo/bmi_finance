@@ -26,6 +26,20 @@ Sessiyanın **sonunda** (işlər tamamlananda) mütləq:
 - Hər dəyişikliyin real sistemdə necə işləyəcəyini izlə.
 - "Elə bilirəm işləyir" yox — ya isbat et, ya da açıq qeyd et ki, yoxlama lazımdır.
 - Maliyyəyə, maaşa, balansa toxunan hər dəyişiklik xüsusi diqqət tələb edir — iki dəfə düşün.
+- **Eyni hesablamanı (xüsusən vergi/tutulma/kombinə düsturu) İKİNCİ yerdə yazmaq
+  lazım gələndə, onu KÖÇÜRMƏ — əvvəlcə BİRİNCİ yerdən paylaşılan metoda (servis
+  interfeysinə) ÇIXAR, SONRA hər iki çağıran ordan istifadə etsin** (30.11.2026,
+  real hadisə: qabaqcadan-məzuniyyət avansının "birləşmiş vergi" fərqi
+  (`TutulmalariHesablaAsync` iki dəfə — kombinə və ayrıca — çağırılıb fərqini
+  götürmək) `MaasController.cs`-də Index, ExcelIxrac VƏ TopluHesabla
+  action-larının HƏR BİRİNDƏ əl ilə köçürülüb-yapışdırılmışdı. Index-də bug
+  tapılıb düzəldildi, ExcelIxrac-da unudulub — istifadəçi Excel-ə ixrac edəndə
+  hələ köhnə, ikiqat sayılmış rəqəmi gördü, baxmayaraq ki veb cədvəl artıq
+  düzgün idi). Kopyala-yapışdır "tez yol" kimi görünür, amma növbəti düzəliş
+  mütləq BİRİNİ tapıb, O BİRİNİ unudur — bu, "Bir Kəmiyyətə İKİ/ÜÇ Yazıcı"
+  bugunun ƏN ÇOX TƏKRARLANAN mənbəyidir (bax bu faylda onlarla əvvəlki
+  nümunə). Metod artıq mövcuddursa (`OzHesabinaIsGunuSayAsync` kimi), onu
+  ÇAĞIR; mövcud deyilsə, YARAT, kopyalama.
 
 ### Kod yazdıqdan sonra
 - Dəyişikliyin əvvəl ehtimal etdiyin kimi işlədiyini yoxla.
