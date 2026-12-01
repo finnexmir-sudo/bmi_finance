@@ -488,3 +488,25 @@ SELECT t.recnum, t.date_oper, t.debet, t.kredit, t.kod_valuti,
    AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
    AND t.summa_v_inval <> 0
  ORDER BY t.vid_operacii, t.recnum;
+
+-- =====================================================================
+-- T) S BƏNDİ DƏ 0 VERDİ (01.12.2026) — summa_v_inval BU BAZADA HƏMİŞƏ 0-dır.
+--    Deməli "xarici valyutada" nə kod_valuti-də (Q), nə summa_v_inval-da (S)
+--    GÖRÜNMÜR — bu sütunlar BU populyasiyada sadəcə işlədilmir.
+--
+--    Yeni fərziyyə: valyuta HESAB NÖMRƏSİNİN ÖZÜNDƏ kodlaşdırılıb (layihədə
+--    artıq tanış naxış — bax GOAML ValyutaKoduAsync: hesabın 6-7-ci
+--    simvolları valyuta kodudur, 00=AZN, 01=USD, 02=EUR və s.). KREDİT
+--    hesabının bu iki simvolu "00"-dan FƏRQLİ olan HƏR hansı sətri (bütün
+--    bazada, vid_operacii-dən asılı olmadan) axtaraq:
+-- =====================================================================
+SELECT t.recnum, t.date_oper, t.debet, t.kredit,
+       SUBSTR(t.kredit, 6, 2) kredit_valyuta_kod,
+       t.summa_v_nacval, t.vid_operacii, t.document_source, t.primechanie
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND SUBSTR(t.kredit, 6, 2) <> '00'
+ ORDER BY t.vid_operacii, t.recnum;
