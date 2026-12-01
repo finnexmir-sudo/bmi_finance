@@ -394,3 +394,31 @@ SELECT t.document_source, t.vid_operacii, COUNT(*) sayi,
    AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
  GROUP BY t.document_source, t.vid_operacii
  ORDER BY sayi DESC;
+
+
+-- =====================================================================
+-- P) GÜCLÜ NAXIŞ TAPILDI (01.12.2026) — document_source='(CREATED)' ⟺
+--    vid_operacii IN (96,97) TAM 1:1 (250=250) — sırf sistem-yaradılan
+--    sətirlərdir, genuine köçürmə ilə ÖRTÜŞMÜR, TƏHLÜKƏSİZ xaric olunur.
+--    Qalan 152 sətir HAMISI vid_operacii IS NULL-dur. M bəndinə görə bunun
+--    60-ı kredit klass=11 (dövlət borcu+hesablar arası), 92-si klass=67
+--    (KÖÇÜRMƏ HAQQI komissiyası). 60 ≈ hədəf 61 (cəmi 1 fərq)!
+--    Bu sorğu 60-lıq qrupun içində document_source (13 IB / 48 kağız
+--    bölgüsünü) necə yerləşdiyini göstərir.
+-- =====================================================================
+SELECT t.document_source,
+       CASE WHEN SUBSTR(t.kredit,1,2) = '67' THEN 'KOMISSIYA(67)'
+            WHEN SUBSTR(t.kredit,1,2) = '11' THEN 'KOCURME(11)'
+            ELSE 'DIGER' END kredit_kateqoriya,
+       COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND t.vid_operacii IS NULL
+ GROUP BY t.document_source,
+          CASE WHEN SUBSTR(t.kredit,1,2) = '67' THEN 'KOMISSIYA(67)'
+               WHEN SUBSTR(t.kredit,1,2) = '11' THEN 'KOCURME(11)'
+               ELSE 'DIGER' END
+ ORDER BY t.document_source, kredit_kateqoriya;
