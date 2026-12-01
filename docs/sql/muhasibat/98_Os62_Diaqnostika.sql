@@ -759,3 +759,145 @@ SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
    AND SUBSTR(t.kredit,1,5) IN ('11010','15025','35025','15020')
    AND NVL(t.nomer_pachki, 0) <> 999;
 -- Gözlənilən: sayi=48, hecm_azn=140610,72-113531,90=27 078,82 ₼ (D27/F27)
+
+-- =====================================================================
+-- AA) "KÖÇÜRMƏLƏR" (ÇIXAN) TƏRƏFİ TAM BAĞLANDI (X-Z, mühasib: "yoxladim,
+--     X-Z duzdur"). İNDİ "DAXİLOLMALAR" (GƏLƏN) TƏRƏFİ — Excel-in
+--     Daxilolmalar_mod sütun təyinatları (sətir 2-3-dən, formulalarla)
+--     TƏSDİQ OLUNDU:
+--
+--       F = Daxilolmalar!F (DEBET, göndərən — "mənbə")
+--       G = MID(F,2,2)   → DEBET 2-rəqəmli klass
+--       H = MID(F,2,5)   → DEBET 5-rəqəmli prefiks
+--       I = VALUE(MID(F,7,2)) → DEBET-dən "valyuta kodu"-bənzər ədəd (">0" ="xarici valyutada")
+--       J = Daxilolmalar!H (KREDIT, alan — MÜŞTƏRİNİN ÖZ hesabı)
+--       K = MID(J,2,2)   → KREDIT 2-rəqəmli klass (41=fiziki, 38/39/40=hüquqi)
+--       L = MID(J,2,5)   → KREDIT 5-rəqəmli prefiks (41040/41045/41050/41055=sahibkar)
+--       M = VALUE(MID(J,7,2)) → KREDİT-dən "valyuta kodu"-bənzər ədəd (">0" ="xarici valyutada")
+--       O = Daxilolmalar!J (summa_v_nacval, məbləğ)
+--
+--     Yəni köçürmə-tərəfinin GÜZGÜSÜ: orada müştərinin öz hesabı DEBET idi
+--     (pul çıxır), burada müştərinin öz hesabı KREDİT-dir (pul gəlir).
+--     "Şəxs statusu" indi KREDİT-ə görə, "bankdaxili/bankdankənar" indi
+--     DEBET-ə (göndərənə) görə təyin olunur.
+--
+--     Hesabat sətir 34-50-nin (D/E/F/G sütunları) TAM, DƏQIQ formula
+--     mətni oxundu, bütün cəmlər (D34=294, D35=239, D36=89, D37=55,
+--     D39=135, D40=85, D41=86, D42=50, D43=158, D44=154, D45=3, D46=4,
+--     D47=1, D48=0, D49=0, D50=1 — və F-sütunundaki uyğun AZN-lər)
+--     ARALARINDA ÖZ-ÖZÜNƏ TUTUŞDURULDU, HAMISI DÜZDÜR (D34=D39+D43+D47,
+--     D35=D40+D44+D48, və s. — bütün toplamlar bir-birini TƏSDİQLƏYİR).
+--
+--     ÇIXARILAN HİPOTEZ (HƏLƏ ORACLE-DA SINANMAYIB, TƏSDİQ GÖZLƏNİLİR):
+--
+--     1. Populyasiya — KÖÇÜRMƏ TƏRƏFİNDƏN FƏRQLİ olaraq, formullarda
+--        HEÇ BİR OTVET_ISPOLN şərti GÖRÜNMÜR (nə COUNTIFS-də, nə
+--        SUMIFS-də). Üstəlik, raw "Daxilolmalar" vərəqinin sətir 3-ü
+--        (B3=79) OTVET_ISPOLN=0 DEYİL, amma D40-ın cəminə (85) görünür
+--        daxildir (K3=41, yəni kredit fiziki-dir). DEMƏLİ: Daxilolma
+--        üçün OTVET_ISPOLN FİLTRİ YOXDUR — bu, MƏNTİQLİ görünür (gələn
+--        pul üçün "cavab gözləmə" statusu mənasızdır, bu status yalnız
+--        ÇIXAN tapşırıqlara aiddir), AMMA SUAL kimi qalır — TƏSDİQ LAZIMDIR.
+--
+--     2. Populyasiya filtri (təxmini): heç bir tarix-aralığından savayı
+--        əlavə WHERE yoxdur — HƏR sətir (K:K klassı 41/38/39/40 olan)
+--        sayılır, kredit-tərəfinə köçürmə-tərəfindəki kimi (11010/15025/
+--        35025/15020) bir "icazəli siyahı" TƏTBİQ OLUNMUR — çünki gələn
+--        pul HƏR mənbədən (kassa, başqa bank, xaricdən) gələ bilər, bunun
+--        özü artıq "bankdaxili/bankdankənar" sualının CAVABIdır, populyasiya
+--        ŞƏRTİ DEYİL.
+--
+--     3. Şəxs statusu (KREDİT-ə görə, köçürmənin DEBET-qaydasının güzgüsü):
+--          FİZİKİ: SUBSTR(kredit,1,2)='41'
+--          HÜQUQİ: SUBSTR(kredit,1,2) IN ('38','39','40')
+--          (ondan) sahibkar: SUBSTR(kredit,1,5) IN ('41040','41045','41050','41055')
+--
+--     4. Bankdaxili/bankdankənar (DEBET-ə, göndərənə görə):
+--          Bankdankənar-ÖLKƏDAXİLİ: SUBSTR(debet,1,2)='11' OR SUBSTR(debet,1,5)='25019'
+--          Bankdankənar-ÖLKƏXARİCİ: SUBSTR(debet,1,2) IN ('15','35') OR
+--              SUBSTR(debet,1,5) IN ('35025', ... 45023/45089 AÇIQ QALIR, bax aşağı)
+--          Bankdaxili: NƏ YUXARIDAKI İKİSİNDƏN BİRİ DEYİL (yəni ÇIXARMA ilə,
+--              Excel-in özü D40=COUNTIFS(K:K,41)-D44-D48 kimi yazdığı kimi)
+--
+--     AÇIQ QALAN 3 SUAL (HƏLƏ KODA/SORĞUYA YAZILMAYIB, mühasibdən təsdiq
+--     gözləyir — hamısı BU AY (Oktyabr) üçün 0 töhfə verir, görünməz qalıb,
+--     amma başqa ayda REAL rəqəmə təsir edə bilər):
+--
+--       a) D48 (fiziki, bankdankənar-ölkəxarici) COUNTIFS-i H:H,**45023**
+--          işlədir, AMMA F48 (eyni sətrin SUMIFS-i) H:H,**35025** işlədir —
+--          İKİSİ FƏRQLİ ƏDƏDDİR. Üstəlik D48-də olan G:G,**35** budağının
+--          F48-də heç bir SUMIFS qarşılığı YOXDUR (F48-də yalnız G:G,15 var).
+--          Hansı DOĞRUDUR — 45023, yoxsa 35025? (D49/F49, eyni "ölkəxarici"
+--          bloku daxilindəki qonşu sətir, HƏR İKİSİNDƏ 35025 işlədir — bu,
+--          45023-ün D48-də bir SƏHV/köhnə-qalıq ola biləcəyinə işarədir,
+--          AMMA TƏSDİQSİZ FƏRZİYYƏDİR.)
+--
+--       b) D50 (hüquqi, bankdankənar-ölkəxarici) COUNTIFS-i yalnız G:G,15
+--          + H:H,35025 budaqlarını yoxlayır (G:G,**35** budağı YOXDUR,
+--          baxmayaraq ki D48-də var) — bu, QƏSDƏN, yoxsa unudulmuş budaqdır?
+--
+--       c) F50 (eyni sətrin SUMIFS-i) D50-nin 6 həddinə ƏLAVƏ olaraq
+--          H:H,**45089** (K:K 38/39/40 ilə) 3 YENİ HƏDD DAŞIYIR — D50-nin
+--          COUNTIFS-ində bu prefiksin HEÇ BİR qarşılığı yoxdur. Bu ay
+--          0 töhfə verir (riyazi yoxlanıldı: D50=1, F50=28169 — əlavə
+--          45089 budağı işə düşsəydi F50 ikiqat/səhv çıxardı). 45089 nə
+--          üçün hüquqi-ölkəxarici-bankdankənar daxilolmada DEBET prefiksi
+--          kimi işlənir? Köçürmə tərəfində bu prefiks HEÇ görünməmişdi.
+-- =====================================================================
+
+-- =====================================================================
+-- BB) ƏSAS HİPOTEZİN CANLI ORACLE SINAĞI (3 açıq sual YOXDUR BURADA —
+--     onlar bu ay 0 töhfə verdiyi üçün aşağıdakı sorğuya TƏSİR ETMİR,
+--     əsas populyasiya/klassifikasiya məntiqini TƏK-TƏK yoxlamaq üçündür).
+--     OTVET_ISPOLN şərti QƏSDƏN YAZILMAYIB (AA-1-ə bax) — nəticə
+--     gözlənilənlə UYĞUN GƏLMƏSƏ, BİRİNCİ addım bu şərti (=0) əlavə edib
+--     YENİDƏN sınamaqdır.
+-- =====================================================================
+SELECT
+    CASE
+        WHEN SUBSTR(t.kredit,1,2) = '41' THEN 'FİZİKİ'
+        WHEN SUBSTR(t.kredit,1,2) IN ('38','39','40') THEN 'HÜQUQİ'
+    END AS sexs_statusu,
+    CASE
+        WHEN SUBSTR(t.debet,1,2) = '11' OR SUBSTR(t.debet,1,5) = '25019'
+            THEN 'BANKDANKƏNAR-ÖLKƏDAXİLİ'
+        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) = '35025'
+            THEN 'BANKDANKƏNAR-ÖLKƏXARİCİ'
+        ELSE 'BANKDAXİLİ'
+    END AS mensei,
+    COUNT(*) sayi,
+    SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                       AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.kredit,1,2) IN ('38','39','40','41')
+ GROUP BY
+    CASE
+        WHEN SUBSTR(t.kredit,1,2) = '41' THEN 'FİZİKİ'
+        WHEN SUBSTR(t.kredit,1,2) IN ('38','39','40') THEN 'HÜQUQİ'
+    END,
+    CASE
+        WHEN SUBSTR(t.debet,1,2) = '11' OR SUBSTR(t.debet,1,5) = '25019'
+            THEN 'BANKDANKƏNAR-ÖLKƏDAXİLİ'
+        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) = '35025'
+            THEN 'BANKDANKƏNAR-ÖLKƏXARİCİ'
+        ELSE 'BANKDAXİLİ'
+    END
+ ORDER BY 1, 2;
+-- Gözlənilən (6 sətir):
+--   FİZİKİ · BANKDAXİLİ            → sayi=85,  hecm=239 025,95 ₼ (D40/F40)
+--   FİZİKİ · BANKDANKƏNAR-ÖLKƏDAXİLİ → sayi=154, hecm=86 255,87 ₼ (D44/F44)
+--   FİZİKİ · BANKDANKƏNAR-ÖLKƏXARİCİ → sayi=0,   hecm=0 (D48/F48)
+--   HÜQUQİ · BANKDAXİLİ            → sayi=50,  hecm=254 547,86 ₼ (D42/F42)
+--   HÜQUQİ · BANKDANKƏNAR-ÖLKƏDAXİLİ → sayi=4,   hecm=67 807,00 ₼ (D46/F46)
+--   HÜQUQİ · BANKDANKƏNAR-ÖLKƏXARİCİ → sayi=1,   hecm=28 169,00 ₼ (D50/F50)
+
+-- Ümumi cəmi (D34/F34 ilə tutuşdurmaq üçün):
+SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                       AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.kredit,1,2) IN ('38','39','40','41');
+-- Gözlənilən: sayi=294, hecm_azn=675 805,68 ₼ (D34/F34)
+-- =====================================================================
+
