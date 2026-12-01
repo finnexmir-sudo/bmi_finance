@@ -1,27 +1,52 @@
 -- ========================================================================
 -- ÖS-6.2 — "Statistik vahidin müştəri hesablarından köçürmələr və
--- daxilolmalar haqqında statistik hesabat" — İLK DİAQNOSTİKA (01.12.2026)
+-- daxilolmalar haqqında statistik hesabat" — HƏQİQİ FORMULA ƏSASINDA
+-- DİAQNOSTİKA (01.12.2026, İKİNCİ VERSİYA — birinci versiya SİLİNİB,
+-- ÇÜNKİ TƏXMİNƏ əsaslanırdı; bu versiya mühasibin ÖZ Excel faylındakı
+-- CANLI FORMULALARDAN (OVS_yeni_6.2.xlsx, "Hesabat" vərəqi) çıxarılıb.
 -- ========================================================================
--- Məqsəd: ÖS-6.2 (ÖS-6 vərəqinin 44-74-cü sətirləri, kodlar 1-26) HƏLƏ HEÇ
--- vaxt qurulmayıb — şablon faylındakı rəqəmlər statikdir, bizim kodumuz
--- ONLARI SƏSSİZ, dəyişmədən saxlayır (yalnız tam-ədədə yuvarlaqlaşdırır).
--- Bu fayl ONU qurmaq üçün BİRİNCİ addımdır — heç nə yazmır, YALNIZ-OXU.
 --
--- ⚠️ ÖS-6.1-dən (`Muhasibat_OracleSorgular_OS6.sql`) FƏRQLİ olaraq, ÖS-6.2
--- HESAB-SNAPSHOT (bir anın vəziyyəti) deyil, ƏMƏLİYYAT (TRANSACTION) səviyyəli
--- bir hesabatdır — "bu AY ərzində aparılan köçürmələrin SAYI və HƏCMİ".
--- Mənbə ona görə `odb.licsch` (hesab siyahısı) DEYİL, `odb.arh_dd`
--- (əməliyyat arxivi, PID/AML modullarında artıq TƏSDİQLƏNMİŞ cədvəl) olmalıdır.
+-- Mühasibin öz iş prosesi (4 fayldan — OVS_yeni_6.2.xlsx, OS_old_2026.xls,
+-- OS_yeni_2026.xlsm, OVS_yeni_6.1.xlsm — AŞKARLANDI, VBA makroları da
+-- oxundu): hər ay BMI-nin ÖZ sistemindən (hansı — AÇIQ QALIR, aşağı bax)
+-- iki XAM ixrac götürülür — "Köçürmələr" (bu aya aid göndərilən pul) və
+-- "Daxilolmalar" (bu aya aid gələn pul) — başlıqsız, sütun hərflərinə görə
+-- işlənən iki vərəq. Bunların ÜZƏRİNDƏ "_mod" adlı KÖMƏKÇİ vərəqlər hər
+-- hesabın (Debet/Kredit) Klass (2 rəqəm) və Bölmə (5 rəqəm) hissələrini
+-- `MID()` düsturu ilə AYIRIR, "Hesabat" vərəqi isə YALNIZ bu "_mod"
+-- sütunlarına COUNTIFS/SUMIFS yazır.
 --
--- `otvet_ispoln = 0` → KÖÇÜRMƏ (transfer) işarəsidir — bu, TƏXMİN DEYİL,
--- `PID_OracleSorgular_GunlukKreditOdenisleri.sql`-də artıq sənədləşib:
---   "KÖÇÜRMƏ : otvet_ispoln = 0"
+-- NƏTİCƐ — klassifikasiya məntiqi TAM AŞKARLANDI (Excel-in ÖZÜNDƏN,
+-- TƏXMİN DEYİL):
+--   • Fiziki/Hüquqi: Klass 41=fiziki, 38/39/40=hüquqi — Os61Async-in
+--     ARTIQ TƏSDİQLƏNMİŞ CariFiziki/CariHuquqi məntiqi İLƏ BİRƏ-BİR EYNİ.
+--   • Sahibkar (hüquqi şəxs yaratmadan): Bölmə IN (41040,41045,41050,41055)
+--     — Os61Async-in `sahibkarCariBolmeler` dəstinin EYNİSİ.
+--   • Bankdaxili vs bankdankənar (ölkədaxili/ölkəxarici) — DİGƏR tərəfin
+--     (kredit/debet) Klass-ına görə: ödənişin digər tərəfi DƏ bizim öz
+--     müştəri klaslarımızdan (38/39/40/41/45) birindədirsə → BANKDAXİLİ;
+--     digər tərəfin Klass-ı 11-dirsə → BANKDANKƏNAR, ÖLKƏDAXİLİ; 15 və ya
+--     35-dirsə → BANKDANKƏNAR, ÖLKƏXARİCİ. Bəzi hallarda bu, SABİT, konkret
+--     hesab nömrələri ilə DƏ yoxlanır (məs. kredit=45019000000000400000,
+--     debet bölmə=45011/45023/35025/45089, Daxilolmalar-da debet bölmə=25019).
+--   • Xarici valyuta: hesab nömrəsinin 7-8-ci simvolları (MID(hesab,7,2))
+--     >0-dırsa, həmin tərəf XARİCİ VALYUTADADIR.
+--   • Kağız daşıyıcı / internet bankçılıq (YALNIZ Köçürmələr üçün, YALNIZ
+--     3-cü bölmə) — XAM "Köçürmələr" vərəqinin M sütununda bəzi sətirlərdə
+--     (286 sətirdən CƏMİ 19-u) "999" (internet bankçılıq) və ya "0" dəyəri
+--     var, QALAN sətirlərdə BOŞDUR. "Kağız daşıyıcı" = CƏMİ − (999 sayı).
+--     Bu sütunun Oracle-dakı MƏNBƏYİ HƏLƏ TAPILMAYIB — aşağı H bəndinə bax.
 --
--- ⚠️ DİQQƏT — `odb.doc_dna_all_risk`/`doc_dna_all_tab` BURAYA YARAMAZ.
--- Bu cədvəllər GOAML-in "Risk" tabı üçün artıq RİSK-KRİTERİYALARINA GÖRƏ
--- SÜZÜLMÜŞ namizəd dəstidir (ölkə qara/boz siyahı, QHT və s.) — "bu ayın
--- BÜTÜN köçürmələri" demək DEYİL. ÖS-6.2 isə HƏR köçürməni saymalıdır.
--- Ona görə bu fayl `odb.arh_dd`-nin ÖZÜNDƏN başlayır.
+-- AÇIQ QALAN, YALNIZ bu diaqnostika ilə HƏLL OLUNACAQ İKİ SUAL:
+--   1) Xam "Köçürmələr"/"Daxilolmalar" ixracı Oracle-da HANSI cədvəl/
+--      sorğudur? (DEBET/KREDIT sütunları 21 simvollu, baş tərəfdə boşluq
+--      ilə — Oracle CHAR-pad formatı; TARİX, SƏNƏD №, MƏBLƏĞ, PRIMECHANIE
+--      sahələri də var.)
+--   2) "999/0" kanal bayrağı (yalnız 286 sətirdən 19-unda dolu, qalanı
+--      BOŞ) haradan gəlir? `primechanie` mətnində heç bir "internet"/
+--      "mobil" açar sözü YOXDUR — mətn-əsaslı (GOAML-dəki TrnKanalTeyinEt
+--      kimi) uyğunlaşdırma BURAYA YARAMAZ, sətirlər TEXNİKİ cəhətdən
+--      işarələnib.
 --
 -- Nəticələri PL/SQL Developer-də görüb BURAYA (yaxud mənə) qaytarın —
 -- heç bir production kod bundan ƏVVƏL yazılmayacaq.
@@ -29,11 +54,8 @@
 
 
 -- =====================================================================
--- A) `odb.arh_dd`-nin TAM sütun siyahısı — kanal/mənbə sütunu axtarırıq
+-- A) `odb.arh_dd`-nin TAM sütun siyahısı — mənbə namizədi
 -- =====================================================================
--- `DOCUMENT_SOURCE`/`ID_VD` kimi bir sütun burada da varsa, GOAML-in
--- substring-uyğunluğu məntiqini (EXPRESS/EMANAT/ATM/POS/SWIFT və s.)
--- birbaşa köçürə bilərik — YOXDURSA, başqa bir mənbə axtarmalıyıq.
 SELECT column_name, data_type, data_length
   FROM all_tab_columns
  WHERE owner = 'ODB' AND table_name = 'ARH_DD'
@@ -41,42 +63,24 @@ SELECT column_name, data_type, data_length
 
 
 -- =====================================================================
--- B) Bir AYLIQ nümunə — cari hesabdan aparılan köçürmələr (ÖS-6.2 Sətir 1)
+-- B) Noyabr 2026, Klass 38/39/40/41-dən gedən köçürmə — namizəd nəticə
 -- =====================================================================
--- Debet = cari hesab (Klass 38/39/40/41, Os61Async-in ARTIQ TƏSDİQLƏNMİŞ
--- CariFiziki/CariHuquqi məntiqi ilə EYNİ), otvet_ispoln=0 (köçürmə).
--- Tarixi özünüzün YOXLAYACAĞI aya uyğunlaşdırın (nümunədə Noyabr 2026).
-SELECT t.recnum, t.date_oper, t.debet, t.kredit,
-       t.summa_v_nacval, t.summa_v_inval, t.primechanie,
-       SUBSTR(t.debet, 1, 2) debet_klass
-  FROM odb.arh_dd t
- WHERE t.otvet_ispoln = 0
-   AND t.date_oper BETWEEN TO_DATE('01-11-2026', 'dd-mm-yyyy')
-                        AND TO_DATE('30-11-2026', 'dd-mm-yyyy')
-   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
-   AND ROWNUM <= 20
- ORDER BY t.date_oper;
-
-
--- =====================================================================
--- C) B-nin CƏMİ — ÖS-6.2 Sətir 1 (Cəmi) üçün namizəd rəqəm
--- =====================================================================
--- Bunu mühasibin Excel-indəki Sətir 1 (kod=1, "Cəmi") ilə TUTUŞDURUN.
--- Uyğun gəlsə, aşağıdaki fiziki/hüquqi bölgüsünə keçək; gəlməsə, bu
--- "köçürmə" tərifinin ÖZÜ (otvet_ispoln=0) və ya dövr aralığı SƏHVDİR.
+-- Mühasibin faylı Oktyabr 2026 üçün idi (286 sətir) — bu sorğunu ƏVVƏLCƏ
+-- EYNİ (Oktyabr 2026) ayla sınayın ki, mühasibin 286 sətri ilə TAM
+-- tutuşdurula bilsin; sonra Noyabr üçün də işlədin.
 SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
   FROM odb.arh_dd t
  WHERE t.otvet_ispoln = 0
-   AND t.date_oper BETWEEN TO_DATE('01-11-2026', 'dd-mm-yyyy')
-                        AND TO_DATE('30-11-2026', 'dd-mm-yyyy')
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
    AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41');
+-- Mühasibin "Hesabat" vərəqinin D6 (Kod 1, Cəmi) xanası ilə tutuşdurun —
+-- bu, Oktyabr 2026 üçün COUNTIFS(Köçürmələr_mod!G:G,38..41) cəmidir.
 
 
 -- =====================================================================
--- D) C-nin fiziki/hüquqi BÖLGÜSÜ (Sətir 1.1 / 1.2)
+-- C) B-nin fiziki/hüquqi bölgüsü — Sətir 1.1 / 1.2
 -- =====================================================================
--- Klass 41 = fiziki, Klass 38/39/40 = hüquqi — Os61Async-dəki
--- CariFiziki/CariHuquqi məntiqinin BİRƏ-BİR EYNİSİ.
 SELECT
     SUM(CASE WHEN SUBSTR(t.debet,1,2) = '41' THEN 1 ELSE 0 END) fiziki_sayi,
     SUM(CASE WHEN SUBSTR(t.debet,1,2) = '41' THEN t.summa_v_nacval ELSE 0 END) fiziki_hecm,
@@ -84,63 +88,166 @@ SELECT
     SUM(CASE WHEN SUBSTR(t.debet,1,2) IN ('38','39','40') THEN t.summa_v_nacval ELSE 0 END) huquqi_hecm
   FROM odb.arh_dd t
  WHERE t.otvet_ispoln = 0
-   AND t.date_oper BETWEEN TO_DATE('01-11-2026', 'dd-mm-yyyy')
-                        AND TO_DATE('30-11-2026', 'dd-mm-yyyy')
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
    AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41');
 
 
 -- =====================================================================
--- E) "Bankdaxili" vs "bankdankənar" — namizəd test
+-- D) Bankdaxili/bankdankənar namizəd — kredit tərəfin Klass paylanması
 -- =====================================================================
--- Fərziyyə: KREDIT (alan tərəf) tərəfi DƏ bizim ÖZ balans hesablarımızın
--- (Klass 2x/3x/4x formatında, uzunluğu 20 simvol) formatındadırsa,
--- bu, BANKDAXİLİ (bizim öz müştərimizin başqa hesabına) köçürmədir.
--- Əks halda (uzunluq/format fərqlidir, məs. IBAN və ya korrespondent
--- hesab kodu) — BANKDANKƏNAR.
+-- Mühasibin formulası "kredit klass"-a (MID(kredit,2,2)) baxır: 38-41/45
+-- = bankdaxili, 11 = bankdankənar-ölkədaxili, 15/35 = bankdankənar-
+-- ölkəxarici. Bu qrup-nəticəni (debet klass × kredit klass) mühasibin
+-- Hesabat!D11/D16/D21 (Kod 2/3/4) rəqəmləri ilə tutuşdurun.
 SELECT SUBSTR(t.debet,1,2) debet_klass,
-       LENGTH(t.kredit) kredit_uzunluq,
        SUBSTR(t.kredit,1,2) kredit_klass,
+       COUNT(*) sayi,
+       SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+ GROUP BY SUBSTR(t.debet,1,2), SUBSTR(t.kredit,1,2)
+ ORDER BY debet_klass, sayi DESC;
+
+
+-- =====================================================================
+-- E) Xarici valyuta namizədi — hesab nömrəsinin 7-8-ci simvolu
+-- =====================================================================
+SELECT SUBSTR(t.debet,1,2) debet_klass,
+       SUBSTR(t.debet,7,2) debet_valyuta_kod,
        COUNT(*) sayi
   FROM odb.arh_dd t
  WHERE t.otvet_ispoln = 0
-   AND t.date_oper BETWEEN TO_DATE('01-11-2026', 'dd-mm-yyyy')
-                        AND TO_DATE('30-11-2026', 'dd-mm-yyyy')
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
    AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
- GROUP BY SUBSTR(t.debet,1,2), LENGTH(t.kredit), SUBSTR(t.kredit,1,2)
+ GROUP BY SUBSTR(t.debet,1,2), SUBSTR(t.debet,7,2)
+ ORDER BY debet_klass, sayi DESC;
+
+
+-- =====================================================================
+-- F) "999" kanal bayrağı — DƏQIQ sənəd №-lərlə axtarış (Oktyabr 2026)
+-- =====================================================================
+-- Mühasibin xam "Köçürmələr" vərəqində "999" işarəli sətirlərin sənəd
+-- nömrələri (C sütunu) bunlardır: 1789,1790,1792,1793,1794,1796,1797,
+-- 1798,1799,1804,1805,1810,1813 (hamısı Oktyabr 2026, 05-22 arası).
+-- "0" işarəli sətirlər isə FƏRQLİ formatda sənəd nömrələri daşıyır:
+-- 26902507020AS, 26903054186AT (büdcə/vergi kodu formatı), "08", "01".
+-- `odb.arh_dd`-də bu sənəd nömrələrinə uyğun gələn sütunu (RECNUM, yoxsa
+-- başqa bir sahə — DOCNUM/NOMER və s.) TAPIN, sonra həmin sətirlərin BÜTÜN
+-- sütunlarına baxın — "999" sətirləri ilə "0"/boş sətirlər arasında
+-- (DEBET/KREDIT format, FİLİAL, əməliyyatın başqa bir sütunu) FƏRQ varmı?
+SELECT *
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND t.summa_v_nacval IN (8150, 1500, 270, 4983.6, 5040, 1091.8, 1164.2,
+                             4997.3, 7020, 5, 110, 64600, 14600)
+ ORDER BY t.date_oper;
+-- Bu 13 məbləğ "999" işarəli sətirlərin məbləğləridir (yuxarıdaki sənəd
+-- nömrələrinə uyğun) — onları TAPMAQ, sonra `arh_dd`-nin HƏR sütununa
+-- (`SELECT *`-in nəticəsində) baxıb "bu sətirləri DİGƏRLƍRİNDƏN ayıran
+-- hansı sütundur?" sualına cavab axtarmaq lazımdır.
+
+
+-- =====================================================================
+-- G) F-in ƏKS NÜMUNƏSİ — "0" işarəli sətirlər (eyni sualın əksi)
+-- =====================================================================
+SELECT *
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND t.summa_v_nacval IN (0.05, 10, 4.28, 19.65, 2912.9, 3601.59)
+ ORDER BY t.date_oper;
+
+
+-- =====================================================================
+-- H) Mümkün "kanal" sütunu — `arh_dd`-nin ÖZÜNDƏ belə bir sütun varmı?
+-- =====================================================================
+-- A bəndinin nəticəsinə görə sütun adlarına baxın — KANAL/CHANEL/CHANNEL/
+-- ISTIFADECI/OPERATOR/TERMINAL/FILIAL kimi bir söz keçən sütun varsa,
+-- F/G bəndlərindəki sətirlər üzərində onun dəyərini yoxlayın.
+SELECT t.recnum, t.date_oper, t.debet, t.kredit, t.summa_v_nacval,
+       t.primechanie
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper = TO_DATE('05-10-2026', 'dd-mm-yyyy')
+   AND t.debet LIKE '4006%';
+-- Bu, "Hesablar arasi" sənəd №1789-un (999 işarəli) öz sətridir — RECNUM-u
+-- tapıb, sonra `all_source`/`v$sql` ilə (əvvəlki GOAML araşdırmalarında
+-- artıq sınanmış üsul) bu RECNUM-a istinad edən BAŞQA bir Oracle sorğusu/
+-- görünüş axtarmaq mümkündür, əgər A/F/G-dən HEÇ nə çıxmasa.
+
+
+-- =====================================================================
+-- I) 01.12.2026 — YENİ TAPINTI: DOCUMENT_SOURCE / VID_OPERACII sütunları
+-- =====================================================================
+-- `all_tab_columns` siyahısında iki ÇOX VACİB namizəd aşkar edildi:
+-- DOCUMENT_SOURCE (VARCHAR2 400) — çox güman KANAL/MƏNBƏ sahəsidir
+-- (internet bankçılıq / kağız daşıyıcı sualının CAVABI bura ola bilər).
+-- VID_OPERACII (NUMBER) — "əməliyyatın növü" — çox güman REAL köçürməni
+-- FX-reqlamentasiya/texniki yazılışlardan (bax aşağı J bəndi) AYIRAN sahədir.
+
+-- I.1) DOCUMENT_SOURCE-un dəyər paylanması (Oktyabr 2026, köçürmə namizədi)
+SELECT t.document_source, COUNT(*) sayi
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+ GROUP BY t.document_source
+ ORDER BY sayi DESC;
+
+-- I.2) VID_OPERACII-nin dəyər paylanması — HƏR DƏYƏR üçün nümunə primechanie
+SELECT t.vid_operacii, COUNT(*) sayi,
+       MIN(t.primechanie) KEEP (DENSE_RANK FIRST ORDER BY t.recnum) numune_1,
+       MAX(t.primechanie) KEEP (DENSE_RANK FIRST ORDER BY t.recnum) numune_2
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+ GROUP BY t.vid_operacii
  ORDER BY sayi DESC;
 
 
 -- =====================================================================
--- F) "Bankdankənar" köçürmələrin SWIFT/daxili-klirinq ilə əlaqəsi
+-- J) "Kurs fərqi" (FX-reqlamentasiya) sətirlərini XARİC EDİB YENİDƏN SAY
 -- =====================================================================
--- `doc_vnesh_swift`/`doc_vnesh_nacval`-ın RECNUM (və ya ID_VD) ilə
--- `odb.arh_dd`-yə BİRBAŞA (DOC_DNA_ALL_RISK-dən KEÇMƏDƏN) bağlana
--- bilib-bilmədiyini yoxlayır — mümkündürsə, SWIFT=ölkəxarici,
--- nacval=ölkədaxili bölgüsü üçün açar budur.
-SELECT column_name, data_type FROM all_tab_columns
- WHERE owner='ODB' AND table_name IN ('DOC_VNESH_SWIFT','DOC_VNESH_NACVAL')
-   AND column_name LIKE '%ID%' OR column_name LIKE '%RECNUM%' OR column_name LIKE '%DATE%'
- ORDER BY table_name, column_id;
-
--- Əgər yuxarıda RECNUM-a bənzər bir sütun çıxarsa, bunu sınayın:
--- SELECT COUNT(*) FROM odb.arh_dd t
---  JOIN odb.doc_vnesh_swift s ON s.recnum = t.recnum   -- (sütun adı fərqli ola bilər)
---  WHERE t.date_oper BETWEEN ... AND ...;
-
-
--- =====================================================================
--- G) Kanal (kağız daşıyıcı / internet / mobil / PC bankçılıq) — AÇIQ SUAL
--- =====================================================================
--- `primechanie` sahəsinin məzmununu (B bəndindəki nümunədən) nəzərdən
--- keçirin — "internet", "mobil", "ATM", "POS" kimi açar sözlər görünürsə,
--- GOAML-in substring-uyğunluğu məntiqi (TrnKanalTeyinEt) buraya da
--- adaptasiya oluna bilər. Görünmürsə, bu sahənin HARADAN gəldiyini
--- (başqa bir cədvəl, kanal kodu sütunu) TAPMAQ LAZIMDIR — uydurma
--- mənbə YAZILMAYACAQ.
-SELECT DISTINCT t.primechanie
+-- Fərziyyə: 391 - 286 = 105 fərq, kredit klass=66/67-nin bir hissəsi
+-- "Kurs fərqi" texniki yazılışdır (ekran-görüntüsündəki nümunə kimi),
+-- real köçürmə DEYİL. Bu sorğu onları çıxarıb neçə qaldığını göstərir —
+-- NƏTİCƏ 286-YA YAXINLAŞIRSA, bu, DOĞRU filtrdir.
+SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
   FROM odb.arh_dd t
  WHERE t.otvet_ispoln = 0
-   AND t.date_oper BETWEEN TO_DATE('01-11-2026', 'dd-mm-yyyy')
-                        AND TO_DATE('30-11-2026', 'dd-mm-yyyy')
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
    AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
-   AND ROWNUM <= 50;
+   AND NOT (t.primechanie LIKE 'Kurs f%');
+
+
+-- =====================================================================
+-- K) "999" sətirlərinin DOCUMENT_SOURCE/VID_OPERACII-si — F bəndinin davamı
+-- =====================================================================
+-- F bəndindəki 13 "999" işarəli məbləğin sətirlərinə indi DOCUMENT_SOURCE/
+-- VID_OPERACII/OPCODE_2 sütunlarını da əlavə et — bu, kanal sualının
+-- CAVABI ola bilər.
+SELECT t.recnum, t.date_oper, t.debet, t.kredit, t.summa_v_nacval,
+       t.vid_operacii, t.document_source, t.opcode_2, t.kds_1,
+       t.primechanie
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND t.summa_v_nacval IN (8150, 1500, 270, 4983.6, 5040, 1091.8, 1164.2,
+                             4997.3, 7020, 5, 110, 64600, 14600)
+ ORDER BY t.date_oper;
