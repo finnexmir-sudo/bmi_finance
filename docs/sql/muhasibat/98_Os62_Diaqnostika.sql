@@ -861,7 +861,7 @@ SELECT
     CASE
         WHEN SUBSTR(t.debet,1,2) = '11' OR SUBSTR(t.debet,1,5) = '25019'
             THEN 'BANKDANKƏNAR-ÖLKƏDAXİLİ'
-        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) IN ('35025','45023')
+        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) IN ('35025','45023','45089')
             THEN 'BANKDANKƏNAR-ÖLKƏXARİCİ'
         ELSE 'BANKDAXİLİ'
     END AS mensei,
@@ -879,7 +879,7 @@ SELECT
     CASE
         WHEN SUBSTR(t.debet,1,2) = '11' OR SUBSTR(t.debet,1,5) = '25019'
             THEN 'BANKDANKƏNAR-ÖLKƏDAXİLİ'
-        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) IN ('35025','45023')
+        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) IN ('35025','45023','45089')
             THEN 'BANKDANKƏNAR-ÖLKƏXARİCİ'
         ELSE 'BANKDAXİLİ'
     END
@@ -1087,7 +1087,7 @@ SELECT t.date_oper, t.debet, t.kredit, t.summa_v_nacval,
 -- artıq G:G,35-dən keçir), həm D48-in çatışmayan 45023 budağını BÜTÜN
 -- altı xanaya (D48/F48/D49/F49/D50/F50) simmetrik gətirir.
 --
--- QALAN AÇIQ SUAL (Section AA-nın "c" bəndi, c) — `45089` HƏLƏ
+-- QALAN AÇIQ SUAL (Section AA-nın "c" bəndi) — `45089` HƏLƏ
 -- İZAH OLUNMAYIB. Faylın başındaki qeyd (sətir 31) onu `45011`/`45023`/
 -- `35025` ilə EYNİ qrupda sadalayır — yəni "45"/"35" ölkəxarici dəhlizinin
 -- DAHA GENİŞ, 4-üzvlü bir açıq siyahısı ola bilər. Bu ay (Oktyabr) 45089
@@ -1096,5 +1096,36 @@ SELECT t.date_oper, t.debet, t.kredit, t.summa_v_nacval,
 -- ölkəxarici dəhlizin AYRI, doğru bir hesabıdırmı?" Cavab müsbətdirsə,
 -- `IN ('35025','45023','45089')`-ə genişlənəcək, mənfi/naməlumdursa
 -- hazırkı (45089-suz) forma saxlanılacaq.
+-- =====================================================================
+
+-- =====================================================================
+-- SECTION HH — MÜHASİB TƏSDİQLƏDİ: "45089 GƏLƏN KÖÇÜRMƏLƏRDƏ İSTİFADƏ
+-- OLUNUR" — Section BB sonuncu dəfə yeniləndi (01.12.2026)
+--
+-- Cavab: "bu gelen kocurmelerde istifade olunur" — yəni 45089 REAL,
+-- gələn köçürmə (daxilolma) tərəfinə aid bir hesabdır, 35025/45023 İLƏ
+-- EYNİ "ölkəxarici-bankdankənar" dəhlizinin ÜÇÜNCÜ üzvüdür.
+--
+-- Section BB-nin `mensei` CASE-i (HƏM SELECT, HƏM GROUP BY) indi
+-- `SUBSTR(t.debet,1,5) IN ('35025','45023','45089')` yazır.
+--
+-- DİQQƏT — `45011` BU SİYAHIYA DAXİL EDİLMƏDİ: o, faylın BAŞ qeydində
+-- (sətir 31) eyni qrupda sadalansa da, kodda (sətir 583/599/603/659/
+-- 675/679/697/745/758) ARTIQ FƏRQLİ bir məqsədlə — "FİZİKİ (41)" şəxs
+-- statusunun bankdaxili istisnası kimi — istifadə olunur, bu "ölkəxarici"
+-- dəhlizi İLƏ heç bir əlaqəsi yoxdur. İkisini qarışdırmaq SƏHV olardı.
+--
+-- Beləliklə Section AA-nın ÜÇ açıq sualının (a/b/c) ÜÇÜ DƏ İNDİ BAĞLIDIR:
+--   a) 45023 vs 35025 → hər ikisi doğru, HƏR İKİSİ TEST OLUNUR (Section GG)
+--   b) D50-nin G:G,35 budağı çatışmazlığı → Section BB-nin BİRLƏŞDİRİLMİŞ
+--      (fiziki/hüquqi üçün EYNİ) mensei-CASE-i onsuz da HƏR iki şəxs
+--      statusuna eyni debet-şərti tətbiq edir — bu uyğunsuzluq Excel-in
+--      ÖZ formulları arasında qalır, bizim SQL hipotezimizdə yoxdur.
+--   c) 45089 nə üçündür → gələn köçürmə, eyni dəhlizin üçüncü üzvü (bu bölmə)
+--
+-- NÖVBƏTİ ADDIM: Section BB-ni (indi tam yenilənmiş CASE-lə) canlı Oracle-da
+-- işlədib 6-sətirlik gözlənilən bölgünü (xüsusən FİZİKİ·ÖLKƏXARİCİ=0,
+-- HÜQUQİ·ÖLKƏXARİCİ=1/28169₼) VƏ ümumi cəmi (294 sətir/675805,68₼)
+-- TƏSDİQLƏMƏK.
 -- =====================================================================
 
