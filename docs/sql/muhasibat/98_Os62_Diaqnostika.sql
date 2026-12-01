@@ -901,3 +901,58 @@ SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
 -- Gözlənilən: sayi=294, hecm_azn=675 805,68 ₼ (D34/F34)
 -- =====================================================================
 
+-- =====================================================================
+-- SECTION CC — D48/D50-DƏKİ ÇİLPAQ G:G,15 VƏ G:G,35 HƏDDİ — "35"
+-- SİNFİNİN GENİŞLİYİ TƏSDİQLƏNDİ (15 ayrı prefiks), "15" SİNFİ DƏ
+-- GENİŞDİR (22 ayrı prefiks, ən böyüyü — 15910 — 13502 dəfə, HƏTTA
+-- 15025-dən (10458) DƏ ÇOX). Amma istifadəçi haqlı bir etiraz etdi:
+-- bu iki yoxlama YALNIZ debet prefiksinə baxırdı, KREDİT tərəfinin
+-- (müştəri hesabı olub-olmadığının) HEÇ TƏSİRİNİ ALMIRDI — yəni "35"
+-- sinfinin içində 15 prefiks olması TƏKBAŞINA heç nəyi sübut etmir,
+-- çünki D48/D50-nin HƏR həddi `K:K,41` (və ya 38/39/40) ilə BİRLİKDƏ
+-- yazılıb. Əsl sual: bu ƏLAVƏ prefikslər (35020, 15910 və s.) HEÇ VAXT
+-- kredit=müştəri hesabı ilə BİRLİKDƏ gəlirmi?
+--
+-- Aşağıdakı sorğu DEBET prefiksini VƏ kredit sinfini BİRLİKDƏ göstərir —
+-- əgər nəticədə YALNIZ 35025/15025/15020 (və bəlkə 11010-la bağlı
+-- sətirlər) kredit=38/39/40/41 ilə cütləşirsə, G:G,15/G:G,35 bu KONKRET
+-- formula üçün ZƏRƏRSİZDİR (nəzəri cəhətdən geniş, amma praktikada heç
+-- vaxt artıq sətir gətirmir). Əgər BAŞQA prefikslər DƏ (35020, 15910
+-- kimi) kredit=müştəri ilə cütləşirsə — demək G:G,15/G:G,35 HƏQİQƏTƏN
+-- yanlış/artıq sətir sayır.
+
+SELECT SUBSTR(t.debet,1,5) AS debet_prefiksi,
+       CASE WHEN SUBSTR(t.kredit,1,2) = '41' THEN 'FİZİKİ (41)'
+            ELSE 'HÜQUQİ (' || SUBSTR(t.kredit,1,2) || ')' END AS kredit_tipi,
+       COUNT(*) sayi
+  FROM odb.arh_dd t
+ WHERE SUBSTR(t.debet,1,2) IN ('15','35')
+   AND SUBSTR(t.kredit,1,2) IN ('38','39','40','41')
+ GROUP BY SUBSTR(t.debet,1,5),
+          CASE WHEN SUBSTR(t.kredit,1,2) = '41' THEN 'FİZİKİ (41)'
+               ELSE 'HÜQUQİ (' || SUBSTR(t.kredit,1,2) || ')' END
+ ORDER BY SUBSTR(t.debet,1,5), sayi DESC;
+
+-- Gözlənilən (əgər formula qəsdən belə yazılıbsa): YALNIZ debet_prefiksi
+-- = 35025, 15025, 15020 (və 11010 — amma o, "ölkədaxili" üçündür, bu
+-- sorğuda GÖRÜNSƏ DƏ aşağıda ayrıca şərh olunacaq) sətirləri çıxmalıdır.
+-- Başqa (35020, 35940, 15910 və s.) prefiks ÇIXARSA — G:G,15/G:G,35
+-- HƏQİQƏTƏN artıq sətir sayır, D48/D50 düzəlməlidir.
+--
+-- ƏLAVƏ — eyni sualı "11" sinfi üçün də soruşmaq lazımdır (D44/D46-nın
+-- ölkədaxili həddi — G:G,11 — EYNİ çılpaq 2-rəqəmli formada yazılıb):
+SELECT SUBSTR(t.debet,1,5) AS debet_prefiksi,
+       CASE WHEN SUBSTR(t.kredit,1,2) = '41' THEN 'FİZİKİ (41)'
+            ELSE 'HÜQUQİ (' || SUBSTR(t.kredit,1,2) || ')' END AS kredit_tipi,
+       COUNT(*) sayi
+  FROM odb.arh_dd t
+ WHERE SUBSTR(t.debet,1,2) = '11'
+   AND SUBSTR(t.kredit,1,2) IN ('38','39','40','41')
+ GROUP BY SUBSTR(t.debet,1,5),
+          CASE WHEN SUBSTR(t.kredit,1,2) = '41' THEN 'FİZİKİ (41)'
+               ELSE 'HÜQUQİ (' || SUBSTR(t.kredit,1,2) || ')' END
+ ORDER BY SUBSTR(t.debet,1,5), sayi DESC;
+-- Gözlənilən: YALNIZ debet_prefiksi=11010 çıxmalıdır (D44/D46-nın "ÖLKƏDAXİLİ"
+-- həddinin özü elə bu prefiksə görə işləyir ki).
+-- =====================================================================
+
