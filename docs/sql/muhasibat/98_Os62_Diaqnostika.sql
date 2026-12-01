@@ -464,3 +464,27 @@ SELECT t.recnum, t.date_oper, t.debet, t.kredit, t.kod_valuti,
    AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
    AND t.summa_v_nacval BETWEEN 1320 AND 1335
  ORDER BY t.vid_operacii, t.recnum;
+
+-- =====================================================================
+-- S) R BƏNDİ YANLIŞ SƏTİR TAPDI (01.12.2026) — tapılan tək sətir (recnum
+--    22898273, 1324,54 ₼) vid_operacii=96 ("kreditin faizi"), document_source
+--    "(CREATED)" idi — bu, artıq xaric etdiyimiz "noise" qrupunun özüdür,
+--    HƏDƏF SƏTİR DEYİL (məbləğ də tam uyğun gəlmədi: 1324,54 ≠ 1327,50).
+--
+--    Yeni fərziyyə: "xarici valyutada" əlaməti kod_valuti-də YOX,
+--    summa_v_inval-dadır (orijinal valyuta məbləği, AZN-ə çevrilmədən
+--    ƏVVƏLKİ). Bu sütun sıfırdan fərqli olan BÜTÜN sətirləri (vid_operacii-
+--    dən asılı olmadan, hətta "Kurs fərqi"=97 qrupunun İÇİNDƏ belə) tapaq —
+--    bəlkə əsl müştəri köçürməsi səhvən 97-yə düşüb və bizim "noise" filtri
+--    onu da xaric edir:
+-- =====================================================================
+SELECT t.recnum, t.date_oper, t.debet, t.kredit, t.kod_valuti,
+       t.summa_v_inval, t.summa_v_nacval, t.vid_operacii,
+       t.document_source, t.primechanie
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND t.summa_v_inval <> 0
+ ORDER BY t.vid_operacii, t.recnum;
