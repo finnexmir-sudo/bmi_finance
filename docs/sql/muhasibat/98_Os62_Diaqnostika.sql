@@ -956,3 +956,41 @@ SELECT SUBSTR(t.debet,1,5) AS debet_prefiksi,
 -- həddinin özü elə bu prefiksə görə işləyir ki).
 -- =====================================================================
 
+-- =====================================================================
+-- SECTION DD — SECTION CC-NİN NƏTİCƏSİ: G:G,15/G:G,35/G:G,11 "SƏHV
+-- OVERBROAD" FƏRZİYYƏSİ GERİ ÇƏKİLDİ
+--
+-- Real nəticə (kreditlə BİRGƏ qruplaşdırılmış):
+--   "15"/"35" sinfi → debet_prefiksi IN (15020, 15025, 35015, 35020,
+--      35025, 35090, 35110, 35190) HAMISI kredit=38/39/40/41 ilə REAL
+--      həcmdə gəlir (35090 tək başına 101 sətir — nadir/təsadüfi deyil).
+--   "11" sinfi → debet_prefiksi IN (11010, 11020) hər ikisi real həcmdə
+--      gəlir (11020 — 55 sətir).
+--
+-- Deməli SECTION AA/CC-dəki "G:G,35/G:G,15/G:G,11 hədsiz genişdir, demək
+-- SƏHVDİR" NƏTİCƏSİ YANLIŞ İDİ — səbəb: o sorğu YALNIZ debet prefiksinin
+-- ÜMUMİ genişliyinə (kreditdən asılı olmayaraq) baxırdı, bu da kredit=
+-- müştəri hesabı olan REAL əməliyyatlarla heç əlaqəsi olmayan min-
+-- lərlə texniki/bankdaxili sətri DƏ sayırdı. Kreditlə BİRGƏ baxanda
+-- "15"/"35"/"11" siniflərinin HƏR BİRİNİN daxilində BİRDƏN ÇOX alt-hesab
+-- (təkcə 35025/11010 yox) REAL müştəri əməliyyatı ilə gəlir — bu, 2-
+-- rəqəmli sinif testinin (G:G,15/G:G,35/G:G,11) QƏSDƏN BELƏ YAZILMIŞ
+-- (sinifin BÜTÜN alt-hesablarını eyni dəhliz kimi götürmək) OLA
+-- biləcəyini göstərir, "ekrandan qaçmış səhv" OLMAYA BİLƏR.
+--
+-- NƏTİCƏ: Section BB-dəki populyasiya/klassifikasiya fərziyyəsi
+-- (SUBSTR(debet,1,2) IN ('15','35') OR SUBSTR(debet,1,5)='35025') artıq
+-- DƏYİŞMİR — o, onsuz da Excel-in bütöv-sinif məntiqini (G:G,15/G:G,35)
+-- əks etdirirdi, narıqlaşdırılmamışdı. Yeni iş YOXDUR, Section BB-ni
+-- işlətmək kifayətdir.
+--
+-- QALAN YEGANƏ HƏQİQƏTƏN AÇIQ SUAL — D48-in `H:H,45023` ilə F48/D49/
+-- F49/D50/F50-nin `H:H,35025` arasındakı uyğunsuzluq (Section AA-nın
+-- 1-ci sualı). Oktyabr üçün fərqi yoxdur (D48-in öz `G:G,35` həddi
+-- artıq 35025-i də əhatə edir, nəticə hər iki halda 0 qalır — çünki
+-- Oktyabrda ÜMUMİYYƏTLƏ "35" sinfinin fiziki-kredit ilə heç bir sətri
+-- yoxdur), AMMA başqa ayda (35-sinifli sətir var, AMMA yalnız 45023-ə
+-- uyğun deyilsə) rəqəmi poza bilər — mühasiblə yoxlanılmalı, bu ayın
+-- hesabatını BLOKLAMIR.
+-- =====================================================================
+
