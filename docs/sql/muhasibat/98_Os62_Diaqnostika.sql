@@ -861,7 +861,7 @@ SELECT
     CASE
         WHEN SUBSTR(t.debet,1,2) = '11' OR SUBSTR(t.debet,1,5) = '25019'
             THEN 'BANKDANKƏNAR-ÖLKƏDAXİLİ'
-        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) = '35025'
+        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) IN ('35025','45023')
             THEN 'BANKDANKƏNAR-ÖLKƏXARİCİ'
         ELSE 'BANKDAXİLİ'
     END AS mensei,
@@ -879,7 +879,7 @@ SELECT
     CASE
         WHEN SUBSTR(t.debet,1,2) = '11' OR SUBSTR(t.debet,1,5) = '25019'
             THEN 'BANKDANKƏNAR-ÖLKƏDAXİLİ'
-        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) = '35025'
+        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) IN ('35025','45023')
             THEN 'BANKDANKƏNAR-ÖLKƏXARİCİ'
         ELSE 'BANKDAXİLİ'
     END
@@ -1062,5 +1062,39 @@ SELECT t.date_oper, t.debet, t.kredit, t.summa_v_nacval,
 -- OR" həlli tətbiq olunacaq. Cavab "biri digərinin səhvidir"dirsə — onda
 -- HAZIRKI 35025 saxlanmalıdır (çünki REAL sətir onu sübut edir), 45023
 -- isə YALNIZ D48-in ÖZÜNDƏ, köhnə bir fərqli səbəblə qala bilər.
+-- =====================================================================
+
+-- =====================================================================
+-- SECTION GG — MÜHASİB TƏSDİQLƏDİ: "35025 VƏ 45023 HƏR İKİSİ DOĞRU,
+-- AYRI HESABDIR" — Section BB-nin formulu YENİLƏNDİ (01.12.2026)
+--
+-- Həll tətbiq olundu: Section BB-nin "mensei" CASE-i (HƏM SELECT, HƏM
+-- GROUP BY-dakı) indi `SUBSTR(t.debet,1,5) IN ('35025','45023')` yazır —
+-- köhnə `= '35025'` əvəzinə.
+--
+-- VACİB RİYAZİ QEYD — niyə bu, D50/F50-nin Oktyabr nəticəsini POZMUR:
+-- `35025` ÖZÜ onsuz da `SUBSTR(debet,1,2)='35'` şərtinin İÇİNDƏDİR (bax
+-- Section EE-nin tapdığı real sətir: debet=35025..., 2-rəqəmli="35") —
+-- yəni bu 5-rəqəmli termin 35025-ə görə yazılması HƏMİŞƏ REDUNDANT
+-- olub, `G:G,35` (bare-sinif) testi onsuz da onu tuturdu. 5-rəqəmli
+-- terminin ƏSL məqsədi "35"/"15" SİNİFİNDƏ OLMAYAN, AYRI bir sinfin
+-- (burada: "45") konkret alt-hesabını (45023) ƏLAVƏ etməkdir. Deməli:
+--   - 35025-i saxlamaq/silmək HEÇ NƏYƏ təsir etmir (redundant idi);
+--   - 45023-ü əlavə etmək ISƏ əsl, çatışmayan budaqdır (mühasibin
+--     "yaddan çıxıb" dediyi KONKRET bu idi).
+-- Bu səbəbdən hər iki prefiksi birgə test edən forma (`IN ('35025',
+-- '45023')`) EYNİ ANDA həm Oktyabrın mövcud rəqəmini qoruyur (35025
+-- artıq G:G,35-dən keçir), həm D48-in çatışmayan 45023 budağını BÜTÜN
+-- altı xanaya (D48/F48/D49/F49/D50/F50) simmetrik gətirir.
+--
+-- QALAN AÇIQ SUAL (Section AA-nın "c" bəndi, c) — `45089` HƏLƏ
+-- İZAH OLUNMAYIB. Faylın başındaki qeyd (sətir 31) onu `45011`/`45023`/
+-- `35025` ilə EYNİ qrupda sadalayır — yəni "45"/"35" ölkəxarici dəhlizinin
+-- DAHA GENİŞ, 4-üzvlü bir açıq siyahısı ola bilər. Bu ay (Oktyabr) 45089
+-- 0 töhfə verir (F50-nin öz SUMIFS-i onu daşıyır, D50-nin COUNTIFS-i
+-- YOX) — mühasibdən eyni formada soruşulmalıdır: "45089 DƏ eyni
+-- ölkəxarici dəhlizin AYRI, doğru bir hesabıdırmı?" Cavab müsbətdirsə,
+-- `IN ('35025','45023','45089')`-ə genişlənəcək, mənfi/naməlumdursa
+-- hazırkı (45089-suz) forma saxlanılacaq.
 -- =====================================================================
 
