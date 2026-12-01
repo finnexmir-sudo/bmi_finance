@@ -723,4 +723,39 @@ SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
 --      (c) yoxsa bu 3 sətir onsuz da 61/140610,72-nin İÇİNDƏDİR və
 --          çıxarılmamalıdır — mənim "oz hesab arasini yox" ifadəsini
 --          səhv anladığım bir haldır?
+--
+--    ✅ CAVAB (mühasib, "beli,0999 ve sene atdigim sert"): **(c) DOĞRUDUR** —
+--    bu 3 "Hesablar arası" sətri ÇIXARILMIR, 61/140610,72-nin İÇİNDƏDİR
+--    (ölkədaxili, kredit=11010 olduğu üçün). Heç bir əlavə exclusion
+--    LAZIM DEYİL — Section X-in sorğusu DƏYİŞMƏDƏN DOĞRUDUR.
 -- =====================================================================
+
+-- =====================================================================
+-- Z) SECTION W HƏLL OLUNDU — IB (D29=13, 113531,90 ₼) İNDİ ARH_DD-DƏN
+--    TAM DERİVƏ OLUNUR. Mühasibin düsturu: NOMER_PACHKI=999 **VƏ** eyni
+--    kredit siyahısı (Section X). "Hesablar arası" sətirləri bu IB
+--    sayına DA daxildir (yuxarı Y-nin cavabı) — ayrıca exclusion yoxdur.
+-- =====================================================================
+SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND ( SUBSTR(t.debet,1,2) IN ('38','39','40','41')
+         OR SUBSTR(t.debet,1,5) IN ('45011','45023') )
+   AND SUBSTR(t.kredit,1,5) IN ('11010','15025','35025','15020')
+   AND t.nomer_pachki = 999;
+-- Gözlənilən: sayi=13, hecm_azn=113 531,90 ₼ (D29/F29)
+
+-- Kağız daşıyıcı (D27=48) = Cəmi(X, 61) − İB(Z, 13), eyni filtrlərlə TƏK
+-- sorğuda (NOMER_PACHKI≠999 və ya NULL):
+SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND ( SUBSTR(t.debet,1,2) IN ('38','39','40','41')
+         OR SUBSTR(t.debet,1,5) IN ('45011','45023') )
+   AND SUBSTR(t.kredit,1,5) IN ('11010','15025','35025','15020')
+   AND NVL(t.nomer_pachki, 0) <> 999;
+-- Gözlənilən: sayi=48, hecm_azn=140610,72-113531,90=27 078,82 ₼ (D27/F27)
