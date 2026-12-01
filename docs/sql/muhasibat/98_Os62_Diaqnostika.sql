@@ -422,3 +422,24 @@ SELECT t.document_source,
                WHEN SUBSTR(t.kredit,1,2) = '11' THEN 'KOCURME(11)'
                ELSE 'DIGER' END
  ORDER BY t.document_source, kredit_kateqoriya;
+
+
+-- =====================================================================
+-- Q) GÜCLÜ NƏTİCƏ (01.12.2026) — "vid_operacii IS NULL AND kredit klass=11"
+--    60 sətir verdi (13 IB + 47 kağız) — hədəf 61-ə (13 IB + 48 kağız) YALNIZ
+--    1 sətirlə yaxındır, IB tərəfi TAM DƏQIQdir (13=13)!
+--    Fərziyyə: çatışmayan 1 sətir mühasibin "bankdankənar (ölkəxarici)"
+--    sətridir (1 sətir, 1327,50 ₼, TAM xarici valyutada — Hesabat sətir 64-66).
+--    Xarici valyuta köçürməsi FƏRQLİ vid_operacii/kredit klassı daşıya bilər,
+--    bizim "noise" (96/97) qrupunun İÇİNDƏ gizlənə bilər. Yoxla:
+-- =====================================================================
+SELECT t.recnum, t.date_oper, t.debet, t.kredit, t.kod_valuti,
+       t.summa_v_inval, t.summa_v_nacval, t.vid_operacii,
+       t.document_source, t.primechanie
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND t.kod_valuti <> 0
+ ORDER BY t.vid_operacii, t.recnum;
