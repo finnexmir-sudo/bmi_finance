@@ -317,3 +317,45 @@ SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
    AND NVL(t.vid_operacii, -1) NOT IN (96, 97)
    AND NOT (LOWER(t.primechanie) LIKE '%budce%'
          OR LOWER(t.primechanie) LIKE '%dovlet%');
+
+
+-- =====================================================================
+-- NƏTİCƏLƏR (01.12.2026, L/M/N nəticələrindən sonra)
+-- =====================================================================
+-- L) ✅ TƏSDİQLƏNDİ — 13 sənəd №-nin (1789..1813) HAMISININ document_source-u
+--    "(IB)" daşıyır (13/13). K bəndindəki 9-cu "false positive" sətir (yalnız
+--    "(IPS)", "(IB)" yoxdu) HƏQİQİ "999" sətri DEYİLMİŞ — sadəcə eyni (5 AZN)
+--    məbləğli, təsadüfi uyğun gələn BAŞQA bir əməliyyat idi.
+--    ⇒ KANAL SUALI BAĞLANDI: document_source LIKE '%(IB)%' → internet
+--      bankçılıq, əks halda → kağız daşıyıcı.
+--
+-- M) VID_OPERACII IS NULL (152 sətir) qrupu HETEROGEN çıxdı:
+--      kredit klass 11, "dövlət büdcəsinə borc"  → 39 sətir,  9 315,97 ₼
+--      kredit klass 11, "Hesablar arası" (digər) → 21 sətir, 129 967,25 ₼
+--      kredit klass 67, "KÖÇÜRMƏ HAQQI" (komissiya) → 92 sətir, 203,44 ₼
+--    Son qrup (92 sətir, orta ~2,2 ₼) AÇIQ-AŞKAR BANK KOMİSSİYASI sətirləridir
+--    (hər köçürmənin ÖZÜ YOX, onun haqqının ayrıca sətri) — "köçürmə" SAYILMAMALIDIR.
+--
+-- N) Kurs fərqi(97) + kreditin faizi(96) + "dövlət borcu" ÜÇÜNÜ birgə xaric
+--    etdikdə: 113 sətir, 130 170,69 ₼ — bu, 286-dan DAHA DA UZAQLAŞDI (əvvəlki
+--    J=162-dən də AŞAĞI). Yəni "dövlət borcu"nu xaric etmək İSTİQAMƏT SƏHVİDİR —
+--    deməli bu 39 sətir, görünür, HƏQİQƏTƏN "köçürmə" sayılmalıdır (mühasibin
+--    sheet-i xəzinəyə/büdcəyə gedən ödənişi DƏ köçürmə kimi sayır).
+--
+-- ⚠️ KÖK PROBLEM AŞKARLANDI — MÜQAYİSƏ HƏDƏFİ SƏHV OLA BİLƏR:
+--    Kurs fərqini (97) TƏK BAŞINA xaric etsək belə (J bəndi) nəticə 162-dir —
+--    bu, artıq 286-dan AŞAĞIDIR. Yəni "debet klass 38-41 + otvet_ispoln=0"
+--    bazası, Kurs fərqi çıxıldıqdan sonra, 286-ya ÇATMIR — əksinə, 286 bizim
+--    bazamızdan BÖYÜKDÜR. Bu, əvvəlki fərziyyəni ("391 artıqdır, 105 sətir
+--    çıxarılmalıdır") TƏRSİNƏ ÇEVİRİR.
+--
+--    Ehtimal: 286 — mühasibin XAM "Köçürmələr" vərəqinin ÜMUMİ sətir sayıdır
+--    (bütün debet klasları, YALNIZ 38-41 YOX), "Hesabat" vərəqinin Kod-1
+--    (D6, "Cəmi") xanası isə YALNIZ klass 38-41 üzrə SÜZÜLMÜŞ ALT-CƏMDİR və
+--    286-dan FƏRQLİ (daha KİÇİK) bir ədəd ola bilər. Əgər belədirsə, bizim
+--    391/402/162 ədədlərimizi 286 İLƏ YOX, birbaşa Hesabat!D6 (Kod 1, Cəmi)
+--    xanası İLƏ tutuşdurmaq lazımdır — bu hələ EDİLMƏYİB.
+--
+--    ⇒ ZƏRURİ SUAL: mühasibin real Excel faylında "Hesabat" vərəqinin Kod=1
+--      ("Cəmi") sətrinin D sütunu (Oktyabr 2026 üçün) HANSI ƏDƏDDİR? Bu,
+--      391/402/162-dən HANSI BİRİNƏ (və ya heç birinə) uyğun gəlir?
