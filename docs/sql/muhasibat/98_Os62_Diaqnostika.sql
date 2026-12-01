@@ -1202,3 +1202,65 @@ HAVING COUNT(*) > 1
 -- bu, "Bankdaxili"nin niyə şişdiyinin BİRBAŞA sübutu olardı.
 -- =====================================================================
 
+-- =====================================================================
+-- SECTION JJ — Section II CANLI SINANDI: KÖK SƏBƏB TAPILDI — DEBET
+-- SİNFİ "86" (ALT-HESAB 86220), DUBLİKAT YOXDUR (01.12.2026)
+--
+-- 2-ci sorğu (dəqiq dublikat yoxlaması) → 0 sətir. Storno/təkrar-yazılış
+-- NƏZƏRİYYƏSİ TAMAMİLƏ RƏDD EDİLDİ.
+--
+-- 1-ci sorğu (debet sinfi bölgüsü) → kök səbəb DƏQİQ TAPILDI:
+--   FİZİKİ: debet_sinfi=86, debet_5reqemli=86220 → 147 sətir, cəmi 1789,88 ₼
+--   HÜQUQİ: debet_sinfi=86, debet_5reqemli=86220 → 132 sətir, cəmi  218,76 ₼
+--
+-- Riyazi SÜBUT (bu TƏK sətiri "Bankdaxili" populyasiyasından çıxaranda):
+--   FİZİKİ: 232-147=85 sətir, 240815,83-1789,88=239025,95 ₼
+--           → gözlənilən D40/F40 (85/239025,95 ₼) İLƏ **DƏQİQ, 100% UYĞUN**.
+--   HÜQUQİ: 181-132=49 sətir, 254401,62-218,76=254182,86 ₼
+--           → gözlənilən D42/F42 (50/254547,86 ₼) İLƏ YAXIN, AMMA 1 sətir/
+--             365,00 ₼ fərq qalır (aşağı, Section KK-da ayrıca araşdırılır).
+--
+-- `86220` — ÇOX sətir (147+132=279), AZ məbləğ (ortalama FİZİKİ-də ~12₼,
+-- HÜQUQİ-də ~1,66₼) — bu nümunə TEXNİKİ/GÜNDƏLİK MÜHASİBAT YAZILIŞINA
+-- (çox güman hesablanmış faiz və ya oxşar avtomatik accrual) işarədir,
+-- REAL "gələn köçürmə" DEYİL — buna görə mühasibin raw "Daxilolmalar"
+-- vərəqində HEÇ görünmür.
+--
+-- TƏKLİF (HƏLƏ TƏTBİQ EDİLMƏYİB, mühasib təsdiqi gözlənilir): Section BB-nin
+-- əsas populyasiya WHERE-inə `AND SUBSTR(t.debet,1,5) <> '86220'` (və ya
+-- daha geniş, `SUBSTR(t.debet,1,2) <> '86'`) əlavə edilməlidir.
+--
+-- SUAL (mühasibə): "86220 (və ya ümumiyyətlə 86 sinfi) hesablanmış faiz/
+-- texniki mühasibat yazılışıdırmı? Yoxsa bu, HƏQİQƏTƏN hər hansı real
+-- 'gələn köçürmə' formasıdır?" — cavab "texnikidir, köçürmə deyil"-dirsə,
+-- bu sinif TAMAMİLƏ xaric ediləcək.
+-- =====================================================================
+
+-- =====================================================================
+-- SECTION KK — QALAN KİÇİK FƏRQ (HÜQUQİ, 1 SƏTIR/365₼) — "ÖLKƏDAXİLİ"
+-- ilə "BANKDAXİLİ" ARASINDA YANLIŞ YERDƏ (01.12.2026)
+--
+-- Section BB-nin canlı nəticəsində HÜQUQİ·ÖLKƏDAXİLİ = 5/68172 idi,
+-- gözlənilən (D46/F46) isə 4/67807,00 — fərq DƏQİQ +1 sətir/+365,00 ₼.
+-- Section II-dən (86220 çıxarıldıqdan sonra) HÜQUQİ·BANKDAXİLİ = 49/
+-- 254182,86 idi, gözlənilən (D42/F42) 50/254547,86 — fərq DƏQİQ -1 sətir/
+-- -365,00 ₼. İKİ FƏRQ BİR-BİRİNİ TAM ÖRTÜR — deməli BİR, HÜQUQİ, 365,00 ₼
+-- məbləğli sətir hazırda "ÖLKƏDAXİLİ" (debet sinfi='11' və ya debet=25019)
+-- kimi sayılır, AMMA Excel-ə görə "BANKDAXİLİ" olmalıdır.
+--
+-- Bu sətri tapmaq üçün:
+SELECT t.date_oper, t.debet, t.kredit, t.summa_v_nacval,
+       SUBSTR(t.debet,1,5) AS debet_5reqemli
+  FROM odb.arh_dd t
+ WHERE t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                       AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.kredit,1,2) IN ('38','39','40')
+   AND (SUBSTR(t.debet,1,2) = '11' OR SUBSTR(t.debet,1,5) = '25019')
+ ORDER BY t.date_oper;
+-- Gözlənilən: 5 sətir (D46/F46-nın HAZIRKI, SƏHV cəmi) — içindən MƏBLƏĞİ
+-- 365,00 ₼ olan BİR sətri tapıb onun DEBET_5REQEMLI-sinə bax. Əgər bu,
+-- "11020"-dirsə (D44/D46-nın bare "11" sinfi testinin HƏDDİNDƏN artıq
+-- geniş olduğunu göstərər, YALNIZ "11010" doğru ola bilər) — bunu da
+-- mühasibdən soruş.
+-- =====================================================================
+
