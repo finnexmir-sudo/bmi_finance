@@ -537,3 +537,105 @@ SELECT t.vid_operacii, SUBSTR(t.kredit, 1, 2) kredit_klass,
    AND t.vid_operacii IN (96, 97)
  GROUP BY t.vid_operacii, SUBSTR(t.kredit, 1, 2)
  ORDER BY t.vid_operacii, kredit_klass;
+
+-- =====================================================================
+-- V) HƏLL TAPILDI — mühasibin ƏSL, CANLI iş faylından (OVS_yeni_6.2.xlsx)
+--
+--    Düstürləri oxuyanda məlum oldu ki, "ölkəxarici" (bankdankənar xarici)
+--    AYIRICISI heç vaxt valyuta sütunu (kod_valuti/summa_v_inval/hesab
+--    rəqəmindəki valyuta rəqəmi) OLMAYIB — O, KREDİT HESABININ ÖZ KLASSI
+--    (ilk 2 rəqəmi) imiş:
+--        SUBSTR(kredit,1,2) = '11'        → ÖLKƏDAXİLİ (D16/D18/D20)
+--        SUBSTR(kredit,1,2) IN ('15','35') → ÖLKƏXARİCİ (D21/D23/D25)
+--
+--    Əksik sətir (RECNUM axtarışı bu güçdən tapılmadı, çünki onun DEBET
+--    hesabı "38/39/40/41" əhatəsindən KƏNARDA idi!):
+--        debet  = 45023040020000400000   (klass 45, YOX "38-41")
+--        kredit = 15025040001774000000   (klass 15 → ÖLKƏXARİCİ)
+--        məbləğ = 1327.50 ₼
+--        primechanie = "25-T-34 MELIIRTHKISH- BORCUN QAYTARILMASI -
+--                       Cafarova Mirvari Hacı Aga qızı -
+--                       Mahdi Seyed Esmaeil Saraf"
+--
+--    Yəni BÜTÜN əvvəlki sorğularımın (Q/S/T/U) "0 sətir" nəticəsi DÜZ idi —
+--    sadəcə populyasiyanın ÖZÜ (SUBSTR(debet,1,2) IN (38,39,40,41)) bu
+--    sətri ƏVVƏLCƏDƏN kənarda qoyurdu, hansı kriteriyanı sınasaydım da
+--    fərq etməzdi.
+--
+--    Excel-in köçürmələr üçün DƏQIQ, təsdiqlənmiş (keşlənmiş nəticələrlə
+--    yoxlanılmış) düstur xəritəsi:
+--      G = SUBSTR(debet,1,2)      (debet klass, 2 rəqəm)
+--      H = SUBSTR(debet,1,5)      (debet klass, 5 rəqəm — "istisna" hesablar üçün)
+--      L = SUBSTR(kredit,1,2)     (kredit klass, 2 rəqəm — ƏSAS AYIRICI)
+--      P = summa_v_nacval
+--      S = "999" (mühasibin ƏL İLƏ yazdığı internet-bankçılıq bayrağı —
+--                  arh_dd-dən DERİVƏ OLUNMUR, aşağı bax)
+--
+--    Excel-in CACHE-lənmiş (artıq hesablanmış) nəticələri ilə tam üst-üstə
+--    düşür: D6 (Cəmi) = 61, F6 = 140 610,72 ₼, D16 (ölkədaxili) = 60,
+--    D21 (ölkəxarici) = 1, D27 (kağız) = 48, D28 (elektron) = 13.
+--
+--    Aşağıdakı sorğu bu tam məntiqi Oracle-da YOXLAYIR — nəticə Excel-in
+--    yuxarıdaki ədədləri ilə SƏTIR-SƏTIR üst-üstə düşməlidir:
+-- =====================================================================
+SELECT
+    CASE
+        WHEN SUBSTR(t.debet,1,2) = '41' OR SUBSTR(t.debet,1,5) IN ('45011','45023')
+            THEN 'FİZİKİ'
+        WHEN SUBSTR(t.debet,1,2) IN ('38','39','40')
+            THEN 'HÜQUQİ'
+    END AS sexs_statusu,
+    CASE
+        WHEN SUBSTR(t.kredit,1,2) = '11' THEN 'ÖLKƏDAXİLİ'
+        WHEN SUBSTR(t.kredit,1,2) IN ('15','35') THEN 'ÖLKƏXARİCİ'
+    END AS destinasiya,
+    COUNT(*) sayi,
+    SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND ( SUBSTR(t.debet,1,2) IN ('38','39','40','41')
+         OR SUBSTR(t.debet,1,5) IN ('45011','45023') )
+   AND SUBSTR(t.kredit,1,2) IN ('11','15','35')
+ GROUP BY
+    CASE
+        WHEN SUBSTR(t.debet,1,2) = '41' OR SUBSTR(t.debet,1,5) IN ('45011','45023')
+            THEN 'FİZİKİ'
+        WHEN SUBSTR(t.debet,1,2) IN ('38','39','40')
+            THEN 'HÜQUQİ'
+    END,
+    CASE
+        WHEN SUBSTR(t.kredit,1,2) = '11' THEN 'ÖLKƏDAXİLİ'
+        WHEN SUBSTR(t.kredit,1,2) IN ('15','35') THEN 'ÖLKƏXARİCİ'
+    END
+ ORDER BY 1, 2;
+
+-- Gözlənilən nəticə (Excel-in kеşindən):
+--   FİZİKİ   / ÖLKƏDAXİLİ  → sayi=35, hecm=27 438,44   (D18/F18)
+--   FİZİKİ   / ÖLKƏXARİCİ  → sayi=1,  hecm=1 327,50    (D23/F23)
+--   HÜQUQİ   / ÖLKƏDAXİLİ  → sayi=25, hecm=111 844,78  (D20/F20)
+--   HÜQUQİ   / ÖLKƏXARİCİ  → sayi=0,  hecm=0           (D25/F25 — bu qrup boş çıxmalıdır)
+--   CƏMİ (hamısı): sayi=61, hecm=140 610,72 ₼           (D6/F6)
+
+-- =====================================================================
+-- W) HƏLƏ AÇIQ QALAN — "internet bankçılıq" (13 sətir, 113 531,90 ₼)
+--    arh_dd-dən DERİVƏ OLUNA BİLMİR.
+--
+--    Excel-də bu bayraq "Köçürmələr" raw vərəqinin M sütunudur — amma
+--    13 sətrin HƏR BİRİNDƏ bu, mühasibin ƏL İLƏ yazdığı mətn dəyəridir
+--    ('  999', boşluqlu), vid_operacii, primechanie, document_source
+--    kimi HEÇ BİR arh_dd sütunu ilə BAĞLI DEYİL — 13 sətrin primechanie
+--    mətnləri tam müxtəlifdir (müqavilə nömrələri, "DSMF", "Hesablar
+--    arasi", "QAIME" və s.), heç birində "(IB)"/"internet" sözü keçmir.
+--
+--    Deməli bu, SİSTEMDƏ saxlanmayan, mühasibin ÖZ BİLDİYİ (çox güman
+--    bank kanalının mənbə sistemindən, kağız üzərində, ya da yaddan)
+--    bir təsnifatdır — Oracle-da heç bir sorğu bunu TAPA BİLMƏZ.
+--
+--    Qərar tələb olunur: (a) mühasib bu 13 sətrin DƏQIQ hansı criteriya
+--    görə seçildiyini bilirmi (bəlkə document_source-un DAHA geniş,
+--    Excel-ə köçürülməmiş bir hissəsində bir kanal kodu var)? (b) yoxsa
+--    bu, HƏR ay mühasibin ƏL İLƏ işarələyəcəyi bir sahə kimi qalsın
+--    (hesabatın "elektron şəbəkə" sətri avtomatik DEYİL, yarım-əl
+--    doldurulan olsun)?
