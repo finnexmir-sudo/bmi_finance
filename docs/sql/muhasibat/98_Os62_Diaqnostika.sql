@@ -1027,3 +1027,40 @@ SELECT t.date_oper, t.debet, t.kredit, t.summa_v_nacval,
 -- mühasibin "45023 doğrudur" sözü ilə TƏRS çıxsa belə — real sətir qaliblə.
 -- =====================================================================
 
+-- =====================================================================
+-- SECTION FF — Section EE-nin NƏTİCƏSİ: sətir TAPILDI, DEBET=35025-dir,
+-- 45023 DEYİL. Mühasibin "45023 olmalıdır, yaddan çıxıb" sözü İLƏ
+-- TƏRS — BU, hər ikisinin DOĞRU ola biləcəyini göstərir, "əvəz" yox,
+-- "əlavə" lazım olduğunu (01.12.2026)
+-- =====================================================================
+--
+-- Canlı nəticə (Oktyabr 2026, D50/F50-nin yeganə sətri):
+--   DATE_OPER=19-10-2026, DEBET=35025010000001600000,
+--   KREDIT=4016001000198490000, SUMMA_V_NACVAL=28169,
+--   DEBET_2REQEMLI=35, DEBET_5REQEMLI=35025
+--
+-- Bu, D50/F50-nin "sayi=1, hecm=28169.00 ₼" dediyi REAL sətirdir.
+-- Prefiks DƏQIQ 35025-dir — 45023 DEYİL.
+--
+-- NƏTİCƏ: mühasibin "45023 olmalıdır, o birilərində yaddan çıxıb" sözünü
+-- HƏRFİ (əvəzetmə: 35025 → 45023) tətbiq etsəydik, bu REAL sətir D50/F50-
+-- dən İTƏRDİ — Oktyabrın onsuz da düzgün olan rəqəmini POZARDIQ.
+--
+-- Ən məntiqli uzlaşma: 35025 VƏ 45023 İKİSİ DƏ doğru, AYRI "ölkəxarici"
+-- dəhliz hesabıdır. "Yaddan çıxıb" sözü ƏVƏZETMƏ yox, ƏLAVƏ etmək demək
+-- ola bilər:
+--   - D48/F48 (indi YALNIZ 45023) → həm 45023, həm 35025 test etməlidir
+--   - D49/F49, D50/F50 (indi YALNIZ 35025) → həm 35025, həm 45023
+-- Yəni altı formulun HAMISI eyni iki-prefiksli OR şərtinə (H:H,"45023"
+-- + H:H,"35025") simmetrik keçsin — heç biri o birini əvəz etməsin.
+--
+-- Bu fərziyyəni TƏSDİQLƏMƏK üçün mühasibdən YALNIZ bir sual qalır:
+--   "45023 VƏ 35025 — hər ikisi öz aralarında FƏRQLİ, amma hər ikisi
+--   ölkəxarici-bankdankənar hesab kimi DOĞRU sayılırmı? Yoxsa biri
+--   digərinin köhnə/səhv yazılışıdırmı (yəni EYNİ hesabın iki adı)?"
+-- Cavab "hər ikisi doğru, ayrı hesablardır"dırsa — yuxarıdakı "hər ikisinə
+-- OR" həlli tətbiq olunacaq. Cavab "biri digərinin səhvidir"dirsə — onda
+-- HAZIRKI 35025 saxlanmalıdır (çünki REAL sətir onu sübut edir), 45023
+-- isə YALNIZ D48-in ÖZÜNDƏ, köhnə bir fərqli səbəblə qala bilər.
+-- =====================================================================
+
