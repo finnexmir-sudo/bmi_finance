@@ -1310,3 +1310,91 @@ SELECT t.date_oper, t.debet, t.kredit, t.summa_v_nacval
 --       amil olmalıdır (ayrıca araşdırma lazımdır).
 -- =====================================================================
 
+-- =====================================================================
+-- SECTION MM — HƏR İKİ TEST CANLI SINANDI: İKİ FƏRZİYYƏ DƏ TƏSDİQLƏNDİ
+-- (01.12.2026)
+--
+-- (1) `86220` raw "Daxilolmalar" vərəqinin H sütununda HEÇ YOXDUR (Ctrl+F
+--     ilə mühasib/istifadəçi tərəfindən birbaşa Excel-də yoxlanıldı) —
+--     Section JJ-nin fərziyyəsi TAM TƏSDİQLƏNDİ: bu hesab REAL "gələn
+--     köçürmə" deyil, texniki/accrual yazılışdır, populyasiyadan XARİC
+--     EDİLMƏLİDİR.
+--
+-- (2) FİZİKİ tərəfdə (kredit sinfi=41) "25019" debet-prefiksli sətirlər
+--     121 ƏDƏD çıxdı — Section LL-in (b) nəticəsi: FİZİKİ-nin "ÖLKƏDAXİLİ"
+--     cəmi (154/86255,87 ₼) BU sətirlərdən ASILIDIR, demək "25019"
+--     istisnası FİZİKİ üçün HƏQİQƏTƏN doğrudur VƏ TOXUNULMAMALIDIR.
+--
+--     AMMA bu, HÜQUQİ üçün də eyni dərəcədə doğru olduğunu SÜBUT ETMİR —
+--     Section KK-nın riyazi sübutu (HÜQUQİ·ÖLKƏDAXİLİ +1/+365 İLƏ
+--     HÜQUQİ·BANKDAXİLİ -1/-365-in BİR-BİRİNİ TAM ÖRTMƏSİ) DƏYİŞMƏZ qalır:
+--     o TƏK 365₼-lik sətir HÜQUQİ tərəfdə "25019" İSTİSNASINA görə səhvən
+--     ÖLKƏDAXİLİ sayılır, Excel-ə görə isə BANKDAXİLİ olmalıdır. Deməli
+--     YEKUN FƏRZİYYƏ: "25019" istisnası YALNIZ kredit=FİZİKİ (41) olanda
+--     tətbiq olunmalıdır, kredit=HÜQUQİ (38/39/40) olanda YOX (yalnız bare
+--     "11" sinfi kifayətdir).
+--
+-- AŞAĞIDA HƏR İKİ DÜZƏLİŞ TƏTBİQ OLUNARAQ, Section BB-nin TAM 6-sətirlik
+-- bölgüsü YENİDƏN HESABLANIR — BÜTÜN 6 gözlənilən dəyərlə (+ ümumi cəmi)
+-- bir anda tutuşdurmaq üçün:
+SELECT
+    CASE
+        WHEN SUBSTR(t.kredit,1,2) = '41' THEN 'FİZİKİ'
+        WHEN SUBSTR(t.kredit,1,2) IN ('38','39','40') THEN 'HÜQUQİ'
+    END AS sexs_statusu,
+    CASE
+        WHEN SUBSTR(t.debet,1,2) = '11'
+             OR (SUBSTR(t.debet,1,5) = '25019' AND SUBSTR(t.kredit,1,2) = '41')
+            THEN 'BANKDANKƏNAR-ÖLKƏDAXİLİ'
+        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) IN ('35025','45023','45089')
+            THEN 'BANKDANKƏNAR-ÖLKƏXARİCİ'
+        ELSE 'BANKDAXİLİ'
+    END AS mensei,
+    COUNT(*) sayi,
+    SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                       AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.kredit,1,2) IN ('38','39','40','41')
+   AND SUBSTR(t.debet,1,5) <> '86220'
+ GROUP BY
+    CASE
+        WHEN SUBSTR(t.kredit,1,2) = '41' THEN 'FİZİKİ'
+        WHEN SUBSTR(t.kredit,1,2) IN ('38','39','40') THEN 'HÜQUQİ'
+    END,
+    CASE
+        WHEN SUBSTR(t.debet,1,2) = '11'
+             OR (SUBSTR(t.debet,1,5) = '25019' AND SUBSTR(t.kredit,1,2) = '41')
+            THEN 'BANKDANKƏNAR-ÖLKƏDAXİLİ'
+        WHEN SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) IN ('35025','45023','45089')
+            THEN 'BANKDANKƏNAR-ÖLKƏXARİCİ'
+        ELSE 'BANKDAXİLİ'
+    END
+ ORDER BY 1, 2;
+-- Gözlənilən (6 sətir, Section BB-nin İLK şərhindən HƏRFİ köçürülüb):
+--   FİZİKİ · BANKDAXİLİ              → sayi=85,  hecm=239 025,95 ₼ (D40/F40)
+--   FİZİKİ · BANKDANKƏNAR-ÖLKƏDAXİLİ → sayi=154, hecm=86 255,87 ₼ (D44/F44)
+--   FİZİKİ · BANKDANKƏNAR-ÖLKƏXARİCİ → sayi=0,   hecm=0 (D48/F48)
+--   HÜQUQİ · BANKDAXİLİ              → sayi=50,  hecm=254 547,86 ₼ (D42/F42)
+--   HÜQUQİ · BANKDANKƏNAR-ÖLKƏDAXİLİ → sayi=4,   hecm=67 807,00 ₼ (D46/F46)
+--   HÜQUQİ · BANKDANKƏNAR-ÖLKƏXARİCİ → sayi=1,   hecm=28 169,00 ₼ (D50/F50)
+--
+-- Riyazi yoxlama (düzəlişdən ƏVVƏL, əl ilə): yuxarıdakı 6 sətrin CƏMİ —
+-- (85+154+0)+(50+4+1) = 239+55 = **294** — Section BB-nin İLK gözlənilən
+-- D34/F34 ümumi cəmi (294/675805,68 ₼) İLƏ DƏQİQ ÜST-ÜSTƏ DÜŞÜR. Yəni
+-- D34/F34-ün ÖZÜ artıq 86220-SİZ hesablanıb (mühasibin raw vərəqi onsuz
+-- da bu hesabı daşımır) — WHERE-ə `debet<>'86220'` əlavə etməklə BİZİM
+-- ÜMUMİ CƏMİMİZ DƏ elə HƏMİN 294/675805,68-ə düşməlidir (DƏYİŞMİR,
+-- əvvəlki gözlənilən ədədin ÖZÜ qalır) — bunu da təsdiq üçün aşağıda
+-- ayrıca göstərir:
+SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                       AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.kredit,1,2) IN ('38','39','40','41')
+   AND SUBSTR(t.debet,1,5) <> '86220';
+-- Gözlənilən: sayi=294, hecm_azn=675 805,68 ₼ (D34/F34-ün ÖZÜ, dəyişmir).
+-- Uyğun gəlirsə — populyasiya/klassifikasiya məntiqi TAM TƏSDİQLƏNİR,
+-- DAXİLOLMA tərəfi üçün kod yazmağa HAZIRIQ.
+-- =====================================================================
+
