@@ -510,3 +510,30 @@ SELECT t.recnum, t.date_oper, t.debet, t.kredit,
    AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
    AND SUBSTR(t.kredit, 6, 2) <> '00'
  ORDER BY t.vid_operacii, t.recnum;
+
+-- =====================================================================
+-- U) T BƏNDİ DƏ 0 VERDİ (01.12.2026) — ÜÇ CƏHD (kod_valuti, summa_v_inval,
+--    hesab-nömrəsindəki valyuta kodu) HEÇ BİRİ bu populyasiyada "xarici
+--    valyuta" əlaməti TAPMADI. Deməli "bankdankənar (ölkəxarici)" sətri bu
+--    60-lıq (vid_operacii IS NULL + kredit klass=11) qrupun DAXİLİNDƏ
+--    YOXDUR — başqa yerdə olmalıdır.
+--
+--    Yeni fərziyyə: bu sətir "Kurs fərqi" (vid_operacii=97) və ya "kreditin
+--    faizi" (96) — yəni artıq "noise" (CREATED) kimi XARIC ETDİYİMİZ 250
+--    sətrin İÇİNDƏDİR, AMMA onun KREDİT hesabı YENƏ DƏ klass=11 (genuine
+--    cari hesab) ola bilər — FX əməliyyatının öz texniki tag-i (97) ilə
+--    yanaşı, əsl pul YENƏ DƏ real bir müştəri hesabına düşə bilər.
+--
+--    Bu 250 sətrin (CREATED) daxilində kredit klass bölgüsünü yoxlayaq —
+--    əgər klass=11 görünsə, bu, bizim kənarda qoyduğumuz əsl sətr ola bilər:
+-- =====================================================================
+SELECT t.vid_operacii, SUBSTR(t.kredit, 1, 2) kredit_klass,
+       COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND t.vid_operacii IN (96, 97)
+ GROUP BY t.vid_operacii, SUBSTR(t.kredit, 1, 2)
+ ORDER BY t.vid_operacii, kredit_klass;
