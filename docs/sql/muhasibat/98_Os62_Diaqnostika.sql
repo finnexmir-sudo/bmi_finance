@@ -251,3 +251,69 @@ SELECT t.recnum, t.date_oper, t.debet, t.kredit, t.summa_v_nacval,
    AND t.summa_v_nacval IN (8150, 1500, 270, 4983.6, 5040, 1091.8, 1164.2,
                              4997.3, 7020, 5, 110, 64600, 14600)
  ORDER BY t.date_oper;
+
+
+-- =====================================================================
+-- L) 13 "999" sənəd №-si ilə DƏQIQ uyğunluq — NOMER_DOCUM üzrə (F/K-dən
+--    FƏRQLİ: F/K məbləğ üzrə axtarırdı, məbləğ UNİKAL DEYİL — K-nın 9-cu
+--    sətri (document_source="(IPS)", "(IB)" OLMADAN) çox güman TƏSADÜFİ
+--    məbləğ uyğunluğudur, HƏQİQİ "999" sətri DEYİL. Bu sorğu sənəd №-sinə
+--    görə DƏQIQ eyniləşdirir.
+-- =====================================================================
+SELECT t.recnum, t.date_oper, t.nomer_docum, t.debet, t.kredit,
+       t.summa_v_nacval, t.vid_operacii, t.document_source, t.primechanie
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND t.nomer_docum IN ('1789','1790','1792','1793','1794','1796','1797',
+                          '1798','1799','1804','1805','1810','1813')
+ ORDER BY t.nomer_docum;
+-- GÖZLƏNİLƏN: 13 sətir, HAMISININ document_source-u "(IB)" DAŞIMALIDIR —
+-- doğrulansa, kanal sualı BAĞLANIR: document_source LIKE '%(IB)%' →
+-- internet bankçılıq, əks halda kağız daşıyıcı.
+
+
+-- =====================================================================
+-- M) VID_OPERACII IS NULL qrupu (152 sətir) — İÇİ QARIŞIQ ola bilər.
+--    I.2-dəki "nümunə" sətri YALNIZ bir sətri göstərirdi (MIN/MAX eyni
+--    sətrə düşüb — sorğu səhvi), YƏNİ 152 sətrin HAMISI "dövlət büdcəsinə
+--    borc" OLMAYA BİLƏR. Kredit klass + mətn naxışına görə PARÇALA.
+-- =====================================================================
+SELECT SUBSTR(t.kredit,1,2) kredit_klass,
+       CASE WHEN LOWER(t.primechanie) LIKE '%budce%'
+             OR LOWER(t.primechanie) LIKE '%dovlet%' THEN 'DOVLET_BORCU'
+            ELSE 'DIGER' END kateqoriya,
+       COUNT(*) sayi,
+       SUM(t.summa_v_nacval) hecm_azn,
+       MIN(t.primechanie) KEEP (DENSE_RANK FIRST ORDER BY t.recnum) numune
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND t.vid_operacii IS NULL
+ GROUP BY SUBSTR(t.kredit,1,2),
+          CASE WHEN LOWER(t.primechanie) LIKE '%budce%'
+                OR LOWER(t.primechanie) LIKE '%dovlet%' THEN 'DOVLET_BORCU'
+               ELSE 'DIGER' END
+ ORDER BY kredit_klass, sayi DESC;
+
+
+-- =====================================================================
+-- N) YENİDƏN SAY — Kurs fərqi (97) + kreditin faizi (96) + dövlət borcu
+--    (mətn naxışı) ÜÇÜNÜ BİRLİKDƏ xaric edib 286-ya nə qədər yaxınlaşdığını
+--    yoxla. J bəndi (yalnız Kurs fərqi xaric) 162 verdi — bu, 286-dan
+--    AŞAĞI düşür (çox kəsilib), ona görə YALNIZ Kurs fərqi düzgün filtr
+--    DEYİL; N-in nəticəsi bu üçünü birgə çıxaranda nə qalacağını göstərir.
+-- =====================================================================
+SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND NVL(t.vid_operacii, -1) NOT IN (96, 97)
+   AND NOT (LOWER(t.primechanie) LIKE '%budce%'
+         OR LOWER(t.primechanie) LIKE '%dovlet%');
