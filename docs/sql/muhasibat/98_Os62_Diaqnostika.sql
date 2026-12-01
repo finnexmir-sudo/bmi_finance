@@ -639,3 +639,88 @@ SELECT
 --    bu, HƏR ay mühasibin ƏL İLƏ işarələyəcəyi bir sahə kimi qalsın
 --    (hesabatın "elektron şəbəkə" sətri avtomatik DEYİL, yarım-əl
 --    doldurulan olsun)?
+
+-- =====================================================================
+-- X) MÜHASİBİN GÖNDƏRDİYİ DƏQİQ KRİTERİYA — IB bayrağı = NOMER_PACHKI=999
+--    (arh_dd-nin ÖZ sütunu, DERİVƏ OLUNUR — Section W-nin "heç bir sütunla
+--    bağlı deyil" qənaəti bu halda YANLIŞ İMİŞ; canlı sorğu ilə TƏSDİQ
+--    OLUNDU: a.nomer_pachki=0999 and a.date_oper='05-10-2026' → 2 sətir,
+--    hər ikisinin NOMER_PACHKI=999-dur).
+--
+--    VƏ: "Cari hesablardan aparılan köçürmələrin növünə görə" bölməsi üçün
+--    KREDİT tərəfin populyasiyası 2-rəqəmli klass (11/15/35) ƏVƏZİNƏ
+--    DƏQIQ 5-rəqəmli hesab prefiksi ilə məhdudlaşdırılmalıdır (mühasibin
+--    birbaşa göndərdiyi şərt):
+--        SUBSTR(a.kredit,1,5) IN ('11010','15025','35025','15020')
+--    11010 → ÖLKƏDAXİLİ,  15025/35025/15020 → ÖLKƏXARİCİ.
+-- =====================================================================
+SELECT
+    CASE
+        WHEN SUBSTR(t.debet,1,2) = '41' OR SUBSTR(t.debet,1,5) IN ('45011','45023')
+            THEN 'FİZİKİ'
+        WHEN SUBSTR(t.debet,1,2) IN ('38','39','40')
+            THEN 'HÜQUQİ'
+    END AS sexs_statusu,
+    CASE
+        WHEN SUBSTR(t.kredit,1,5) = '11010' THEN 'ÖLKƏDAXİLİ'
+        WHEN SUBSTR(t.kredit,1,5) IN ('15025','35025','15020') THEN 'ÖLKƏXARİCİ'
+    END AS destinasiya,
+    COUNT(*) sayi,
+    SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND ( SUBSTR(t.debet,1,2) IN ('38','39','40','41')
+         OR SUBSTR(t.debet,1,5) IN ('45011','45023') )
+   AND SUBSTR(t.kredit,1,5) IN ('11010','15025','35025','15020')
+ GROUP BY
+    CASE
+        WHEN SUBSTR(t.debet,1,2) = '41' OR SUBSTR(t.debet,1,5) IN ('45011','45023')
+            THEN 'FİZİKİ'
+        WHEN SUBSTR(t.debet,1,2) IN ('38','39','40')
+            THEN 'HÜQUQİ'
+    END,
+    CASE
+        WHEN SUBSTR(t.kredit,1,5) = '11010' THEN 'ÖLKƏDAXİLİ'
+        WHEN SUBSTR(t.kredit,1,5) IN ('15025','35025','15020') THEN 'ÖLKƏXARİCİ'
+    END
+ ORDER BY 1, 2;
+
+-- Eyni filtrlə ÜMUMİ (qruplaşdırmadan) cəmi — D6/F6 ilə birbaşa tutuşdurmaq üçün:
+SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND ( SUBSTR(t.debet,1,2) IN ('38','39','40','41')
+         OR SUBSTR(t.debet,1,5) IN ('45011','45023') )
+   AND SUBSTR(t.kredit,1,5) IN ('11010','15025','35025','15020');
+-- Gözlənilən: sayi=61, hecm_azn=140 610,72 ₼ (D6/F6)
+
+-- =====================================================================
+-- Y) AÇIQ QALAN NÜANS (Section W-nin davamı) — "Hesablar arası" sətirləri
+--    bu YENİ filtrdən DƏ KEÇİR, çünki onların kredit hesabı (11010...)
+--    yeni siyahıdadır.
+--
+--    Excel-in raw "Köçürmələr" vərəqində 3 belə sətir var (hər üçünün
+--    debet=40060000001690100001, primechanie="Hesablar arasi"):
+--      05-10: kredit=11010000050000200000, 8 150,00 ₼
+--      21-10: kredit=11010000020000200000, 64 600,00 ₼
+--      22-10: kredit=11010000050000200000, 14 600,00 ₼
+--    Üçü də M(S)=999 (yəni Excel bunları İB-nin 13 sətrinin İÇİNDƏ sayıb).
+--
+--    Yəni "hesabından çıxan köçürmələri götürək, öz hesab arasını yox"
+--    qaydası DOĞRUDURSA, bu 3 sətir YUXARIDAKI X sorğusundan ƏLAVƏ
+--    ÇIXARILMALIDIR — amma kredit-prefiks filtri (hətta 5-rəqəmli) bunu
+--    AYIRD EDƏ BİLMİR, çünki "Hesablar arası" kredit-i DƏ elə 11010-dur.
+--
+--    Sual: bunları necə tanıyaq —
+--      (a) DEBET = 40060000001690100001 (sabit, "texniki/hesablararası"
+--          hesab) olduğu HƏR sətri çıxarmaqla? (bu hesab BAŞQA heç bir
+--          sətirdə iştirak etmir, yoxlanılıb)
+--      (b) PRIMECHANIE = 'Hesablar arasi' mətninə görə?
+--      (c) yoxsa bu 3 sətir onsuz da 61/140610,72-nin İÇİNDƏDİR və
+--          çıxarılmamalıdır — mənim "oz hesab arasini yox" ifadəsini
+--          səhv anladığım bir haldır?
+-- =====================================================================
