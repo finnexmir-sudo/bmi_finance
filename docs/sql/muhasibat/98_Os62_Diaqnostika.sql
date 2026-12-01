@@ -1264,3 +1264,49 @@ SELECT t.date_oper, t.debet, t.kredit, t.summa_v_nacval,
 -- mühasibdən soruş.
 -- =====================================================================
 
+-- =====================================================================
+-- SECTION LL — Section KK CANLI SINANDI: 365₼ SƏTRİN DEBET_5REQEMLI-si
+-- "25019"-DUR, "11020" DEYİL (01.12.2026)
+--
+-- Nəticə: DATE_OPER=12-10-2026, DEBET=2501900000000300006,
+-- KREDIT=4006... (sinif 40, HÜQUQİ), SUMMA_V_NACVAL=365,00,
+-- DEBET_5REQEMLI=25019.
+--
+-- Bu, "11 sinfi həddindən artıq genişdir" nəzəriyyəsini TAMAMİLƏ RƏDD
+-- EDİR — problem bare "11" sinfində DEYİL, MƏHZ "25019" İSTİSNA ŞƏRTİNDƏ.
+--
+-- YENİ FƏRZİYYƏ: `25019` istisnası YALNIZ KREDİT=FİZİKİ (sinif 41) olanda
+-- doğrudur, KREDİT=HÜQUQİ (sinif 38/39/40) olanda bu sətir "BANKDAXİLİ"
+-- qalmalıdır (ÖLKƏDAXİLİ-yə DÜŞMƱMƏLİDİR). Bu, HƏR İKİ fərqi (ÖLKƏDAXİLİ-
+-- nin +1/+365, BANKDAXİLİ-nin -1/-365) BİR ANDA düzəldərdi.
+--
+-- AMMA bunu tətbiq etməzdən əvvəl YOXLAMALI OLAN RİSK: FİZİKİ tərəf artıq
+-- (Section AA-da, 86220-a TOXUNMADAN BELƏ) DƏQIQ uyğun gəlirdi (154/
+-- 86255,87 ₼) — əgər "25019" istisnası FİZİKİ tərəfdə də HEÇ bir sətirə
+-- təsir ETMİRSƏ (bu ay heç bir FİZİKİ sətri "25019" ilə uyğun gəlmirsə),
+-- onda 25019-u YALNIZ HÜQUQİ-dən çıxarmaq TAM TƏHLÜKƏSİZDİR. ƏGƏR FİZİKİ-
+-- də DƏ "25019" ilə uyğun gələn sətir(lər) VARSA — demək FİZİKİ-nin hazırkı
+-- dəqiq uyğunluğu BU sətir(lər)ə görədir, və 25019-u ümumiyyətlə silmək
+-- (hər iki tərəfdən) FİZİKİ-ni POZARDI — bu halda 25019 HƏR İKİ tərəf üçün
+-- doğrudur, VƏ 365₼-lik sətrin başqa, HƏLƏ tapılmamış bir xüsusiyyəti
+-- (məs. KREDİT-in özünün 5-rəqəmli alt-hesabı) səbəb olmalıdır.
+--
+-- Bunu ayırd etmək üçün: FİZİKİ (kredit sinfi=41) tərəfdə bu ay "25019"
+-- debet-prefiksli HEÇ bir sətir var, ya yoxdur?
+SELECT t.date_oper, t.debet, t.kredit, t.summa_v_nacval
+  FROM odb.arh_dd t
+ WHERE t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                       AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.kredit,1,2) = '41'
+   AND SUBSTR(t.debet,1,5) = '25019'
+ ORDER BY t.date_oper;
+-- Gözlənilən İKİ MÜMKÜN NƏTİCƏ:
+--   (a) 0 sətir → "25019" FİZİKİ-yə heç toxunmur, deməli onu YALNIZ
+--       HÜQUQİ-dən çıxarmaq (CASE-i sexs_statusuna görə ASİMMETRİK etmək)
+--       TAM TƏHLÜKƏSİZDİR, FİZİKİ-nin mövcud dəqiq uyğunluğuna TOXUNMAZ.
+--   (b) 1+ sətir → FİZİKİ-nin hazırkı dəqiq uyğunluğu bu sətir(lər)dən
+--       ASILIDIR, "25019" həqiqətən HƏR İKİ tərəf üçün doğrudur, VƏ 365₼-
+--       lik HÜQUQİ sətrinin BANKDAXİLİ-yə düşməsinin SƏBƏBİ BAŞQA bir
+--       amil olmalıdır (ayrıca araşdırma lazımdır).
+-- =====================================================================
+
