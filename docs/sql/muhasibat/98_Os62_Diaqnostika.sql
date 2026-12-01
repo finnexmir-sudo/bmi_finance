@@ -359,3 +359,38 @@ SELECT COUNT(*) sayi, SUM(t.summa_v_nacval) hecm_azn
 --    ⇒ ZƏRURİ SUAL: mühasibin real Excel faylında "Hesabat" vərəqinin Kod=1
 --      ("Cəmi") sətrinin D sütunu (Oktyabr 2026 üçün) HANSI ƏDƏDDİR? Bu,
 --      391/402/162-dən HANSI BİRİNƏ (və ya heç birinə) uyğun gəlir?
+
+
+-- =====================================================================
+-- HƏDƏF DƏYİŞDİ (01.12.2026) — MÜHASİBİN REAL "Hesabat" vərəqi oxundu!
+-- =====================================================================
+-- Oktyabr 2026, Kod=1 ("Cəmi", sətir 49): Sayı=61, Həcm=140 610,72 ₼
+--   Bankdaxili=0, Bankdankənar-ölkədaxili=60, Bankdankənar-ölkəxarici=1
+--   Kağız daşıyıcı=48, Elektron (internet bankçılıq)=13  (48+13=61 ✓)
+--
+-- ✅ GÜCLÜ DOĞRULAMA: mühasibin "internet bankçılıq"=13 ədədi bizim L
+--    bəndində təsdiqlədiyimiz 13 "(IB)" sənəd №-si ilə BİRƏ-BİR eynidir!
+--
+-- ⚠️ AMMA ƏSAS HƏDƏF 286 DEYİL, 61-DİR — bizim bazamız (391-402 sətir)
+--    bundan 6-7 DƏFƏ ARTIQDIR. Hətta "(IB)" bayrağının özü tək başına
+--    kifayət etmir: I.1-də document_source "(IB)" daşıyan BÜTÜN sətirlər
+--    26-dır (20+6), mühasibin rəqəmi isə 13 — yəni bazamızdakı "(IB)"
+--    sətirlərinin YARISI da kənar bir şeydir (yəqin "(IPS)(IB)(EC)" "(MILLION)"
+--    kimi sistem əməliyyatlarının bir hissəsi "(IB)" bayrağını daşıyır,
+--    amma MÜŞTƏRİ KÖÇÜRMƏSİ DEYİL).
+--
+-- =====================================================================
+-- O) document_source × vid_operacii ÇARPAZ CƏDVƏLİ (Oktyabr, baza populyasiya)
+--    Məqsəd: "(CREATED)" (250/402, ən böyük qrup) ilə Kurs fərqi (vid_operacii=97,
+--    240) arasında ÖRTÜŞMƏ varmı? Əgər (CREATED) ≈ Kurs fərqi-dirsə, bu, sistem-
+--    yaradılan FX əməliyyatlarıdır — genuine köçürmə DEYİL, xaric edilməlidir.
+-- =====================================================================
+SELECT t.document_source, t.vid_operacii, COUNT(*) sayi,
+       SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+ GROUP BY t.document_source, t.vid_operacii
+ ORDER BY sayi DESC;
