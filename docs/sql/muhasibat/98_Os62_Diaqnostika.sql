@@ -1129,3 +1129,76 @@ SELECT t.date_oper, t.debet, t.kredit, t.summa_v_nacval,
 -- TƏSDİQLƏMƏK.
 -- =====================================================================
 
+-- =====================================================================
+-- SECTION II — Section BB CANLI SINANDI: ÖLKƏDAXİLİ/ÖLKƏXARİCİ TƏQRİBƏN
+-- DÜZ ÇIXDI, "BANKDAXİLİ" (ELSE/qalıq budaq) İSƏ 2-3 DƏFƏ ŞİŞİB — AMMA
+-- MƏBLƏĞ DEMƏK OLAR DƏYİŞMƏYİB (01.12.2026)
+--
+-- Real nəticə (Oktyabr 2026):
+--   FİZİKİ·ÖLKƏDAXİLİ      → 154/86255,87 (gözlənilən: 154/86255,87) ✅ TAM DÜZ
+--   HÜQUQİ·ÖLKƏXARİCİ      → 1/28169       (gözlənilən: 1/28169,00)   ✅ TAM DÜZ
+--   HÜQUQİ·ÖLKƏDAXİLİ      → 5/68172       (gözlənilən: 4/67807,00)  ⚠️ 1 sətir/365₼ artıq
+--   FİZİKİ·BANKDAXİLİ      → 232/240815,83 (gözlənilən: 85/239025,95) ❌ sayı 2,7× ŞİŞİB
+--   HÜQUQİ·BANKDAXİLİ      → 181/254401,62 (gözlənilən: 50/254547,86) ❌ sayı 3,6× ŞİŞİB
+--   ÜMUMİ                  → 573/677814,32 (gözlənilən: 294/675805,68)
+--
+-- DİQQƏT — `otvet_ispoln=0` filtri Section AA-1-in ÖZÜNDƏ (sətir 793-800)
+-- artıq RƏDD EDİLİB: raw "Daxilolmalar" vərəqinin sətir 3-ü (OTVET_ISPOLN
+-- ≠ 0) D40-ın cəminə (85) DAXİLDİR — bu filtri indi əlavə etsək, HƏQİQƏTƏN
+-- doğru bir sətri İTİRƏRDİK. Section BB-nin öz başlığındaki (sətir 852-854)
+-- "əvvəlcə otvet_ispoln=0 sına" planı KÖHNƏ, bu tapıntıdan ƏVVƏLKİ bir
+-- qeyddir — artıq izlənilmir.
+--
+-- Əsl ip ucu: D40-ın Excel düsturu ÇIXARMA ilə yazılıb —
+-- `D40 = COUNTIFS(K:K,41) − D44 − D48` (sətir 819-820). "Bankdaxili"
+-- Excel-də MÜSTƏQİL bir şərt DEYİL, sadəcə QALIQdır. Say 2-3× şişib,
+-- məbləğ demək olar dəyişməyibsə — bizim "ümumi say" (heç bir əlavə
+-- şərtsiz, bütün kredit=müştəri sətirləri) Excel-in raw vərəqinin
+-- DAŞIMADIĞI, kiçik/az-məbləğli ƏLAVƏ sətirlər daşıyır. Bu, CLAUDE.md-dəki
+-- "PİD Gündəlik Kredit Ödənişləri" bölməsindəki eyni hadisəyə (bir real
+-- hərəkətin İKİNCİ, daxili/yenidən-təsnifat addımının AYRI sətir kimi
+-- görünməsi) bənzəyir — TƏXMİN ETMƏDƏN, "Bankdaxili" qrupunun daxilində
+-- DEBET-in hansı sinifdən gəldiyini canlı datada görmək lazımdır:
+
+SELECT
+    CASE WHEN SUBSTR(t.kredit,1,2) = '41' THEN 'FİZİKİ' ELSE 'HÜQUQİ' END AS sexs,
+    SUBSTR(t.debet,1,2) AS debet_sinfi,
+    SUBSTR(t.debet,1,5) AS debet_5reqemli,
+    COUNT(*) sayi,
+    SUM(t.summa_v_nacval) hecm_azn
+  FROM odb.arh_dd t
+ WHERE t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                       AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.kredit,1,2) IN ('38','39','40','41')
+   AND NOT (SUBSTR(t.debet,1,2) = '11' OR SUBSTR(t.debet,1,5) = '25019')
+   AND NOT (SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) IN ('35025','45023','45089'))
+ GROUP BY
+    CASE WHEN SUBSTR(t.kredit,1,2) = '41' THEN 'FİZİKİ' ELSE 'HÜQUQİ' END,
+    SUBSTR(t.debet,1,2), SUBSTR(t.debet,1,5)
+ ORDER BY sexs, sayi DESC;
+
+-- Məqsəd: "Bankdaxili" (yəni heç nə ÖLKƏDAXİLİ/ÖLKƏXARİCİ olmayan) qalıq
+-- populyasiyasının DEBET sinfi/alt-hesab üzrə bölgüsünü görmək. Gözlənilən
+-- NƏTİCƏ YOXDUR (hələ bilinmir) — amma axtarılan əlamət: AZ MƏBLƏĞLİ, ÇOX
+-- SAYLI bir (və ya bir neçə) debet alt-hesab QRUPU (çox güman, "41"
+-- sinfinin özü — yəni müştəridən-müştəriyə DAXİLİ köçürmə, YA DA kiçik bir
+-- GL/texniki alt-hesab) ÜMUMİ sayın böyük hissəsini tutmalıdır ki, bu,
+-- "ikinci, daxili addım" nəzəriyyəsini TƏSDİQLƏSİN.
+--
+-- ƏLAVƏ TEST — eyni (DATE_OPER, DEBET, KREDIT, SUMMA_V_NACVAL) 4-lüyünün
+-- TƏKRARLANIB-TƏKRARLANMADIĞINI (dəqiq dublikat sətir) yoxlamaq:
+SELECT t.date_oper, t.debet, t.kredit, t.summa_v_nacval, COUNT(*) tekrar_sayi
+  FROM odb.arh_dd t
+ WHERE t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                       AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.kredit,1,2) IN ('38','39','40','41')
+   AND NOT (SUBSTR(t.debet,1,2) = '11' OR SUBSTR(t.debet,1,5) = '25019')
+   AND NOT (SUBSTR(t.debet,1,2) IN ('15','35') OR SUBSTR(t.debet,1,5) IN ('35025','45023','45089'))
+ GROUP BY t.date_oper, t.debet, t.kredit, t.summa_v_nacval
+HAVING COUNT(*) > 1
+ ORDER BY tekrar_sayi DESC;
+-- Məqsəd: əgər bu sorğu çoxlu sətir qaytarırsa (tekrar_sayi=2 və ya çox),
+-- demək HƏQİQƏTƏN dəqiq dublikat sətirlər var (storno/təkrar yazılış) —
+-- bu, "Bankdaxili"nin niyə şişdiyinin BİRBAŞA sübutu olardı.
+-- =====================================================================
+
