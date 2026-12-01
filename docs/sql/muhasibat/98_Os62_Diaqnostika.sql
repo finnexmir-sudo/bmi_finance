@@ -994,3 +994,36 @@ SELECT SUBSTR(t.debet,1,5) AS debet_prefiksi,
 -- hesabatını BLOKLAMIR.
 -- =====================================================================
 
+-- =====================================================================
+-- SECTION EE — MÜHASİBDƏN TƏSDİQ: 45023 DOĞRUDUR, 35025 (F48/D49/F49/
+-- D50/F50) UNUDULUB — AMMA Oktyabrın KONKRET sətri hələ YOXLANMAYIB
+--
+-- İstifadəçi mühasibdən soruşub: "45023 olmalıdır, sadəcə o birilərində
+-- (F48/D49/F49/D50/F50) yaddan çıxıb" — yəni 35025 SƏHVDİR, bütün bu
+-- sahələrdə 45023 YAZILMALIDIR.
+--
+-- DİQQƏT — bu dəyişikliyi kor-koranə tətbiq etməzdən əvvəl: D50/F50-nin
+-- Oktyabr üçün CARİ cached dəyəri (sayi=1, hecm=28 169,00 ₼) elə HAZIRKI
+-- `H:H,35025` testinə görə çıxıb. Əgər bu KONKRET sətrin əsl debet dəyəri
+-- "35025..."-dirsə (YOX "45023..."), test `45023`-ə keçəndə bu sətr
+-- İTİRİLƏR (D50/F50 Oktyabr üçün 0 olar) — bu, mühasibin ÖZ Oktyabr
+-- Excel-inin bu xanasının da (bilmədən) səhv ola biləcəyi deməkdir, SADƏCƏ
+-- formula-tutarlılığı məsələsi deyil. Əvvəlcə bu sətri TAPIB görmək lazımdır:
+
+SELECT t.date_oper, t.debet, t.kredit, t.summa_v_nacval,
+       SUBSTR(t.debet,1,2) AS debet_2reqemli,
+       SUBSTR(t.debet,1,5) AS debet_5reqemli
+  FROM odb.arh_dd t
+ WHERE t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                       AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.kredit,1,2) IN ('38','39','40')
+   AND (SUBSTR(t.debet,1,2) IN ('15','35')
+        OR SUBSTR(t.debet,1,5) IN ('35025','45023','45089'))
+ ORDER BY t.date_oper;
+
+-- Gözlənilən: 1 sətir, hecm=28 169,00 ₼ (D50/F50-ün cari cached dəyəri) —
+-- bu sətrin DEBET_5REQEMLI-si NƏDİRSƏ (35025, 45023, yoxsa başqa bir "15"/
+-- "35" prefiksi), D50/F50-nin düzgün formulu ONUN ÜSTÜNDƏN qurulmalıdır,
+-- mühasibin "45023 doğrudur" sözü ilə TƏRS çıxsa belə — real sətir qaliblə.
+-- =====================================================================
+
