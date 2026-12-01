@@ -110,6 +110,8 @@ public class MuhasibatService : IMuhasibatService
     private const string AdSonIsGunu       = "Muhasibat — Ilin son is gunu";
     private const string AdForma0250       = "Muhasibat — Forma 0250 GL";
     private const string AdOs61            = "Muhasibat — OS6.1 Hesablar";
+    private const string AdOs62Kocurme     = "Muhasibat — OS6.2 Kocurme";
+    private const string AdOs62Daxilolma   = "Muhasibat — OS6.2 Daxilolma";
 
     // Sorğu siyahısı bir dəfə oxunur və scoped servis ömrü boyu cache-lənir (DbContext).
     // Bu, GunlukIcmal kimi çoxlu SqlAl çağıran bölmələrdə DbContext-i təkrar-təkrar vurmur
@@ -2190,6 +2192,147 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
         public bool KreditArhTapildi { get; set; }
         public DateTime? KreditDateClose { get; set; }
         public decimal Qaliq { get; set; }
+    }
+
+    // ÖS-6.2 (AMB "Ödəniş Statistikası" Əlavə 6.2) — statistik vahidin müştəri hesablarından
+    // köçürmələr və daxilolmalar haqqında statistik hesabat. 01.12.2026 — populyasiya/
+    // klassifikasiya qaydaları 2026-10 real datası üzərində canlı Oracle sorğuları ilə
+    // mühasiblə addım-addım tutuşdurulub TAM təsdiqlənib (bax
+    // docs/sql/muhasibat/98_Os62_Diaqnostika.sql, Sections B-ZZ/AA-MM). Oracle-dan YALNIZ
+    // xam sətirlər (debet/kredit/məbləğ/+köçürmədə paket №) gəlir, klassifikasiya burada,
+    // Os61Async-ın eyni "raw-fetch + adlı predikat" naxışı ilə aparılır.
+    public async Task<MuhasibatOs62Dto> Os62Async(int il, int ay)
+    {
+        var ilkGun = new DateTime(il, ay, 1);
+        var sonGun = ilkGun.AddMonths(1).AddDays(-1);
+        var dto = new MuhasibatOs62Dto { Il = il, Ay = ay };
+
+        static string Pref(string hesab, int len) => hesab.Length >= len ? hesab[..len] : hesab;
+
+        try
+        {
+            var setirler = new List<MuhasibatOs62SetirDto>();
+
+            // ------------------------------------------------------------------
+            // KÖÇÜRMƏ (göndərilən) — Section Z-də mühasib tərəfindən TƏSDİQLƏNİB.
+            // Populyasiya (OracleSorgular-dakı sorğunun özü): OTVET_ISPOLN=0, DEBET
+            // sinfi 38/39/40/41 (və ya debet 5-rəqəmli prefiksi 45011/45023 — FİZİKİ-nin
+            // istisna hesabları), KREDIT 5-rəqəmli prefiksi 11010/15025/35025/15020 ilə
+            // MƏHDUDDUR — bu whitelist HƏR sətri Ölkədaxili/Ölkəxarici-yə MƏCBUR edir,
+            // ona görə Köçürmə bölməsində "Bankdaxili" sətri QƏSDƏN YOXDUR (riyazi olaraq
+            // mümkün deyil bu filtr altında).
+            // ------------------------------------------------------------------
+            var kocurmeSql = (await SqlAl(AdOs62Kocurme))
+                .Replace("{D1}", ilkGun.ToString("dd-MM-yyyy"))
+                .Replace("{D2}", sonGun.ToString("dd-MM-yyyy"));
+            var kocurmeRows = await _oracle.SelectAsync(kocurmeSql, maxRows: 200000);
+
+            var kocurmeler = kocurmeRows.Select(r => new Os62Emeliyyat
+            {
+                Debet = Val(r, "debet")?.ToString() ?? "",
+                Kredit = Val(r, "kredit")?.ToString() ?? "",
+                Mebleg = Dec(Val(r, "summa_v_nacval")),
+                NomerPachki = Val(r, "nomer_pachki")?.ToString(),
+            }).ToList();
+
+            bool KocurmeFiziki(Os62Emeliyyat e) =>
+                Pref(e.Debet, 2) == "41" || Pref(e.Debet, 5) is "45011" or "45023";
+            bool KocurmeHuquqi(Os62Emeliyyat e) =>
+                Pref(e.Debet, 2) is "38" or "39" or "40";
+            bool KocurmeOlkedaxili(Os62Emeliyyat e) => Pref(e.Kredit, 5) == "11010";
+            bool KocurmeOlkexarici(Os62Emeliyyat e) => Pref(e.Kredit, 5) is "15025" or "35025" or "15020";
+            // 999 = internet bankçılıq kanalı (CLAUDE.md-dəki ARTIQ sənədləşmiş bayraq);
+            // NULL/başqa hər şey — kağız daşıyıcı.
+            bool InternetBankciligi(Os62Emeliyyat e) => e.NomerPachki == "999";
+
+            void KocurmeSetirEkle(string sexs, Func<Os62Emeliyyat, bool> sexsShert, string kateqoriya, Func<Os62Emeliyyat, bool> katShert)
+            {
+                var set = kocurmeler.Where(e => sexsShert(e) && katShert(e)).ToList();
+                setirler.Add(new MuhasibatOs62SetirDto
+                {
+                    Bolme = "Köçürmələr", SexsStatusu = sexs, Kateqoriya = kateqoriya,
+                    Sayi = set.Count, Hecm = set.Sum(e => e.Mebleg),
+                });
+                var ib = set.Where(InternetBankciligi).ToList();
+                var kagiz = set.Where(e => !InternetBankciligi(e)).ToList();
+                setirler.Add(new MuhasibatOs62SetirDto
+                {
+                    Bolme = "Köçürmələr", SexsStatusu = sexs, Kateqoriya = kateqoriya, Kanal = "İnternet bankçılıq",
+                    Sayi = ib.Count, Hecm = ib.Sum(e => e.Mebleg),
+                });
+                setirler.Add(new MuhasibatOs62SetirDto
+                {
+                    Bolme = "Köçürmələr", SexsStatusu = sexs, Kateqoriya = kateqoriya, Kanal = "Kağız daşıyıcı",
+                    Sayi = kagiz.Count, Hecm = kagiz.Sum(e => e.Mebleg),
+                });
+            }
+
+            KocurmeSetirEkle("Fiziki", KocurmeFiziki, "Ölkədaxili", KocurmeOlkedaxili);
+            KocurmeSetirEkle("Fiziki", KocurmeFiziki, "Ölkəxarici", KocurmeOlkexarici);
+            KocurmeSetirEkle("Hüquqi", KocurmeHuquqi, "Ölkədaxili", KocurmeOlkedaxili);
+            KocurmeSetirEkle("Hüquqi", KocurmeHuquqi, "Ölkəxarici", KocurmeOlkexarici);
+
+            // ------------------------------------------------------------------
+            // DAXİLOLMA (qəbul edilən) — Section MM-də HƏR İKİ düzəliş canlı
+            // sınanıb TƏSDİQLƏNİB: (1) debet prefiksi 86220 (texniki/accrual
+            // yazılış, mühasibin raw vərəqində YOXDUR) populyasiyadan XARİC
+            // edilib (OracleSorgular-dakı sorğunun özündə); (2) debet prefiksi
+            // 25019-un "Bankdankənar-Ölkədaxili" sayılması YALNIZ kredit sinfi
+            // FİZİKİ (41) olanda doğrudur — HÜQUQİ-də bu istisna TƏTBİQ OLUNMUR
+            // (yoxsa HÜQUQİ-nin Ölkədaxili/Bankdaxili cəmi 1 sətir/365 ₼ sürüşürdü).
+            // ------------------------------------------------------------------
+            var daxilolmaSql = (await SqlAl(AdOs62Daxilolma))
+                .Replace("{D1}", ilkGun.ToString("dd-MM-yyyy"))
+                .Replace("{D2}", sonGun.ToString("dd-MM-yyyy"));
+            var daxilolmaRows = await _oracle.SelectAsync(daxilolmaSql, maxRows: 200000);
+
+            var daxilolmalar = daxilolmaRows.Select(r => new Os62Emeliyyat
+            {
+                Debet = Val(r, "debet")?.ToString() ?? "",
+                Kredit = Val(r, "kredit")?.ToString() ?? "",
+                Mebleg = Dec(Val(r, "summa_v_nacval")),
+            }).ToList();
+
+            bool DaxilolmaFiziki(Os62Emeliyyat e) => Pref(e.Kredit, 2) == "41";
+            bool DaxilolmaHuquqi(Os62Emeliyyat e) => Pref(e.Kredit, 2) is "38" or "39" or "40";
+            bool DaxilolmaOlkedaxili(Os62Emeliyyat e) =>
+                Pref(e.Debet, 2) == "11" || (Pref(e.Debet, 5) == "25019" && Pref(e.Kredit, 2) == "41");
+            bool DaxilolmaOlkexarici(Os62Emeliyyat e) =>
+                Pref(e.Debet, 2) is "15" or "35" || Pref(e.Debet, 5) is "35025" or "45023" or "45089";
+
+            void DaxilolmaSetirEkle(string sexs, Func<Os62Emeliyyat, bool> sexsShert)
+            {
+                var set = daxilolmalar.Where(sexsShert).ToList();
+                var olkedaxili = set.Where(DaxilolmaOlkedaxili).ToList();
+                var olkexarici = set.Where(e => !DaxilolmaOlkedaxili(e) && DaxilolmaOlkexarici(e)).ToList();
+                var bankdaxili = set.Where(e => !DaxilolmaOlkedaxili(e) && !DaxilolmaOlkexarici(e)).ToList();
+
+                setirler.Add(new MuhasibatOs62SetirDto { Bolme = "Daxilolmalar", SexsStatusu = sexs, Kateqoriya = "Bankdaxili", Sayi = bankdaxili.Count, Hecm = bankdaxili.Sum(e => e.Mebleg) });
+                setirler.Add(new MuhasibatOs62SetirDto { Bolme = "Daxilolmalar", SexsStatusu = sexs, Kateqoriya = "Ölkədaxili", Sayi = olkedaxili.Count, Hecm = olkedaxili.Sum(e => e.Mebleg) });
+                setirler.Add(new MuhasibatOs62SetirDto { Bolme = "Daxilolmalar", SexsStatusu = sexs, Kateqoriya = "Ölkəxarici", Sayi = olkexarici.Count, Hecm = olkexarici.Sum(e => e.Mebleg) });
+            }
+
+            DaxilolmaSetirEkle("Fiziki", DaxilolmaFiziki);
+            DaxilolmaSetirEkle("Hüquqi", DaxilolmaHuquqi);
+
+            dto.Setirler = setirler;
+            dto.Ugurlu = true;
+        }
+        catch (Exception ex)
+        {
+            dto.Ugurlu = false;
+            dto.Xeta = ex.Message;
+        }
+
+        return dto;
+    }
+
+    private class Os62Emeliyyat
+    {
+        public string Debet { get; set; } = "";
+        public string Kredit { get; set; } = "";
+        public decimal Mebleg { get; set; }
+        public string? NomerPachki { get; set; }
     }
 
     public async Task<MuhasibatRezidentDto> RezidentAsync(DateTime? tarix = null)

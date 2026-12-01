@@ -64,6 +64,13 @@ public interface IMuhasibatService
     // hesabat (hesab sayı + hesab sahiblərinin sayı, il/ay üzrə, licsch-dən — 18.11.2026).
     Task<MuhasibatOs61Dto> Os61Async(int il, int ay);
 
+    // ÖS-6.2 (AMB "Ödəniş Statistikası" Əlavə 6.2) — statistik vahidin müştəri
+    // hesablarından köçürmələr və daxilolmalar haqqında statistik hesabat (il/ay üzrə,
+    // odb.arh_dd-dən — 01.12.2026, köçürmə/daxilolma populyasiyaları canlı Oracle ilə
+    // bir aylıq (2026-10) real nümunədə mühasib tərəfindən təsdiqlənib — bax
+    // docs/sql/muhasibat/98_Os62_Diaqnostika.sql).
+    Task<MuhasibatOs62Dto> Os62Async(int il, int ay);
+
     // Drill-down — bir kart/sətrin arxasındakı hesab (sətir) detalı.
     // sahe: balans / balans-valyuta / balans-menfeet / likvidlik / depozit / kredit / valyuta / rezident.
     // Cem müvafiq kartdakı rəqəmlə üst-üstə düşür (eyni sorğu + eyni təsnifat).

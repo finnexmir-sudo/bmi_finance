@@ -83,7 +83,10 @@ public class HesabatController : Controller
         // haqqında statistik hesabat (hesab sayı + sahib sayı). "Old"/"yeni" AMB
         // şablonlarının HƏR İKİSİNDƏ eyni 22 sətir/Kod işlədir (bax CLAUDE.md) — bura
         // yalnız BİR, ortaq hesablama kartıdır.
-        new() { Kod = "os-6-1", Ad = "ÖS-6.1-6.2 — Müştəri Hesabları", Tesvir = "Müştəri hesablarının sayı və sahib sayı (AMB Ödəniş Statistikası, aylıq)",
+        // ÖS-6.2 (köçürmə/daxilolma) 01.12.2026-da əlavə olundu — AYRICA kataloq kartı
+        // YARADILMADI, Os61.cshtml-in ÖZÜNDƏ, hero bölməsindəki keçid linki ilə
+        // əlçatandır (DSMF Vahid Hub-un "tək giriş, daxildə keçid" presedentinin eynisi).
+        new() { Kod = "os-6-1", Ad = "ÖS-6.1-6.2 — Müştəri Hesabları", Tesvir = "Müştəri hesablarının sayı/sahib sayı (ÖS-6.1) + köçürmə/daxilolma statistikası (ÖS-6.2) — AMB Ödəniş Statistikası, aylıq",
                 Kateqoriya = "Aylıq", Ikon = "bi-person-lines-fill", Area = "Muhasibat", Controller = "Hesabat", Action = "Os61" },
         // DSMF Vahid Hesabat Forması — TƏK kataloq kartı (29.10.2026, istifadəçi
         // tələbi: "Vahid hesabat adini yaz, hazirladiqlarini onun icinde goster,
@@ -601,6 +604,59 @@ public class HesabatController : Controller
         }
 
         return Os61DuzCedvel(m, il, ay, $"OS61_Yeni_{il}_{ay:D2}.xls");
+    }
+
+    // ÖS-6.2 (AMB "Ödəniş Statistikası" Əlavə 6.2) — statistik vahidin müştəri
+    // hesablarından köçürmələr və daxilolmalar haqqında statistik hesabat. 01.12.2026.
+    // Rəsmi AMB şablonunun bu bloku (bax MuhasibatOs62Dto-nun öz şərhi) HƏLƏ canlı
+    // təsdiqlənməyib — ÖS-6.1-dən FƏRQLİ olaraq, bu hesabat YALNIZ öz səhifəsində
+    // göstərilir/sadə (formatlanmamış) cədvəl kimi ixrac olunur, rəsmi .xlsx/.xlsm
+    // şablonuna YAZILMIR.
+    public async Task<IActionResult> Os62(int? il, int? ay)
+    {
+        if (!await IcazeVarAsync())
+            return Forbid();
+
+        var bugun = DateTime.Today;
+        var m = await _service.Os62Async(il ?? bugun.Year, ay ?? bugun.Month);
+        return View(m);
+    }
+
+    public async Task<IActionResult> Os62Excel(int il, int ay)
+    {
+        if (!await IcazeVarAsync())
+            return Forbid();
+
+        var m = await _service.Os62Async(il, ay);
+        return Os62DuzCedvel(m, il, ay, $"OS62_{il}_{ay:D2}.xls");
+    }
+
+    private static IActionResult Os62DuzCedvel(MuhasibatOs62Dto m, int il, int ay, string faylAdi)
+    {
+        var wb = new HSSFWorkbook();
+        var sh = wb.CreateSheet("ÖS-6.2");
+        int r = 0;
+        sh.CreateRow(r++).CreateCell(0).SetCellValue(
+            $"ÖS-6.2. Statistik vahidin müştəri hesablarından köçürmələr və daxilolmalar haqqında statistik hesabat — {il}, ay {ay}");
+        r++;
+        var h = sh.CreateRow(r++);
+        string[] basliq62 = { "Bölmə", "Şəxs statusu", "Kateqoriya", "Kanal", "Sayı", "Həcm (₼)" };
+        for (int i = 0; i < basliq62.Length; i++) h.CreateCell(i).SetCellValue(basliq62[i]);
+
+        foreach (var x in m.Setirler)
+        {
+            var row = sh.CreateRow(r++);
+            row.CreateCell(0).SetCellValue(x.Bolme);
+            row.CreateCell(1).SetCellValue(x.SexsStatusu);
+            row.CreateCell(2).SetCellValue(x.Kateqoriya);
+            row.CreateCell(3).SetCellValue(x.Kanal ?? "");
+            row.CreateCell(4).SetCellValue(x.Sayi);
+            row.CreateCell(5).SetCellValue((double)x.Hecm);
+        }
+
+        using var ms = new MemoryStream();
+        wb.Write(ms, true);
+        return new FileContentResult(ms.ToArray(), "application/vnd.ms-excel") { FileDownloadName = faylAdi };
     }
 
     // AMB-dən fayl .xlsx VƏ .xlsm (makrolu) formatlarının HƏR İKİSİNDƏ gələ bilər
