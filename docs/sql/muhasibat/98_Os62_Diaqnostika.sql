@@ -443,3 +443,24 @@ SELECT t.recnum, t.date_oper, t.debet, t.kredit, t.kod_valuti,
    AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
    AND t.kod_valuti <> 0
  ORDER BY t.vid_operacii, t.recnum;
+
+-- =====================================================================
+-- R) Q BƏNDİ 0 SƏTİR VERDİ (01.12.2026) — "kod_valuti <> 0" bu bazada HEÇ VAXT
+--    baş vermir (bütün 402 sətirdə kod_valuti=0). Deməli "xarici valyutada"
+--    sütunu (Excel E/G) kod_valuti-ə görə YOX, başqa əlamətə görə hesablanıb.
+--
+--    Mühasibin rəqəmi dəqiqdir: 1 sətir, TAM 1327,50 ₼ (F64=G64=1327,50 —
+--    yəni BÜTÜN məbləğ "xarici valyutada" sayılır). Məbləğə görə BİRBAŞA
+--    axtarırıq — bütün baza populyasiyasında (vid_operacii-dən asılı olmadan)
+--    summa_v_nacval ≈ 1327,50 olan sətri tap:
+-- =====================================================================
+SELECT t.recnum, t.date_oper, t.debet, t.kredit, t.kod_valuti,
+       t.summa_v_inval, t.summa_v_nacval, t.vid_operacii,
+       t.document_source, t.primechanie
+  FROM odb.arh_dd t
+ WHERE t.otvet_ispoln = 0
+   AND t.date_oper BETWEEN TO_DATE('01-10-2026', 'dd-mm-yyyy')
+                        AND TO_DATE('31-10-2026', 'dd-mm-yyyy')
+   AND SUBSTR(t.debet, 1, 2) IN ('38', '39', '40', '41')
+   AND t.summa_v_nacval BETWEEN 1320 AND 1335
+ ORDER BY t.vid_operacii, t.recnum;
