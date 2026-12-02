@@ -16344,6 +16344,29 @@ səviyyəsində). İstifadəçi Visual Studio-da **Rebuild All** ilə, sonra rea
 ssenari ilə yoxlamalıdır: Risk-dən bir namizədi Təsdiqləyib UĞURLA
 yönləndiriləndə sidebar-ın artıq "Risk" göstərdiyini.
 
+## GOAML — Real Portalın TEST Mühiti QEYRİ-SABİTDİR (02.12.2026, OPERASİON QEYD)
+
+AML/Risk komandasından rəsmi bildiriş: **goAML-in real portalının TEST mühitində**
+hazırda (02.12.2026) dəyişikliklər aparılır, bu səbəbdən TEST mühiti VAXTAŞIRI
+QEYRİ-SABİT ola bilər — fayl yükləmə/validasiya xətası, gözlənilməz rədd kimi
+görünən hallar. **PROD mühitində belə problem YOXDUR** — bu, YALNIZ test tərəfinin
+öz keçici vəziyyətidir.
+
+**Qayda — bu modulda ("Təsdiqlə"/"Export to file") TEST mühitindən gələn qəribə
+rədd/xəta ilə qarşılaşanda:**
+1. **ƏVVƏLCƏ** bizim JSON-un özündə (sahə formatı, tipin istiqaməti, header
+   zənginləşdirməsi — bax yuxarıdakı onlarla "GOAML Export" düzəlişi) səhv axtarma —
+   əvvəlcə portalın TEST tərəfinin HAZIRDA qeyri-sabit olduğunu NƏZƏRƏ AL.
+2. Eyni faylı/ssenarini **bir az sonra YENİDƏN sına** — keçici ola bilər.
+3. Yalnız YENİDƏN-sınaqdan sonra da EYNİ, TƏKRARLANAN xəta qalırsa, onda
+   bizim ixracımızın (`JsonIxracAsync`) özünə bax — AML komandası PROD-da belə
+   problem olmadığını təsdiqlədiyi üçün, PROD-a göndərilən fayl TEST-dəkindən
+   fərqli DAVRANIŞ görməməlidir (eyni kod, eyni format).
+
+⚠️ **Bu, bizim tərəfdə heç bir kod dəyişikliyi TƏLƏB ETMİR** — sırf AML
+komandasının bu sessiyaya ÖTÜRDÜYÜ operativ məlumatdır, gələcəkdə "niyə TEST-də
+problem var, PROD-da yox" sualı YENİDƏN qaldırılanda bu qeydə bax.
+
 ## Qabaqcadan Məzuniyyət — Çox Aylı Ödənişə AVTOMATİK Əvəzləşmə Avansı (26.11.2026, KRİTİK)
 
 Real hadisə: İşçi-9-un (Fuad Qulu Zadə) noyabr ayı Avans sütunu **300,00 ₼**
