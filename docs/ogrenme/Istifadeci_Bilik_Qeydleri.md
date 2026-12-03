@@ -28,13 +28,15 @@ dəlilə görə qeyd olunur.
 | DSMF hesabat strukturu (Əlavə №1/4, bölmələr) | 🟢 | 20.11.2026 | Rəsmi şablonun özünü oxuyub çarpaz-referens qeydlərini tapıb |
 | Oracle SQL oxuma/analiz (sorğu nəticəsini şərh etmək) | 🟢 | 24.11.2026 | PL/SQL Developer-də özü sorğu işlədib nəticəni şərh edib |
 | Oracle SQL YAZMA (özü sıfırdan sorğu qurmaq) | ⚪ | — | Hələ sınanmayıb |
-| C# — metod gövdəsi yazmaq | ⚪ | — | Hələ sınanmayıb |
+| C# — metod gövdəsi yazmaq | 🟡 | 03.12.2026 | **Birinci praktiki tapşırıq keçdi.** "İri Əmanətçilər" hesabatını (DTO + interfeys imzası + servis metodu + controller action + Excel ixracı) **özü** yazdı, mən yalnız nəzərdən keçirib səhvi adlandırdım (fayl+sətir), özü düzəltdi. Təklik görmədi — bir neçə addımdan sonra `IriEmanetciTopAsync`-i özü yazdı, build 0 xəta verdi |
 | C# — əsas anlayışlar (`async/await`, DI, LINQ) | 🟡 | 27.11.2026 | Hələ yazmayıb, amma `Dictionary<int,decimal>.GetValueOrDefault(isci.Id)` + `[i]` indeksləməsi olan bir düsturu oxuyub, öz çıxardığı sətri (`AzadGuzestCemi`-nin `xst[i]` əlavəsi) kodla sözbəsöz tutuşdurub düzgün təsdiqlədi — ilk oxuma dəlili, hələ YAZMA yoxdur |
-| Razor/CSS/JS (görüntü qatı) | ⚪ | — | Hələ sınanmayıb |
-| Git əsasları (commit, branch, push) | ⚪ | — | Hələ sınanmayıb |
-| Arxitektura oxuma (layihənin Clean Architecture qatları) | ⚪ | — | Hələ sınanmayıb |
+| Razor/CSS/JS (görüntü qatı) | 🟡 | 03.12.2026 | `IriEmanetciler.cshtml`-i (tarix inputu, cədvəl, Excel linki) özü yazdı. Üç konkret tələ öz koduna düşdü, mən diaqnoz qoydum, özü düzəltdi: (1) nullable `DateTime?` parametrin default bind-i (`01.01.0001`), (2) `asp-route-X` adı ilə action parametri arasında uyğunsuzluq (səssiz bind xətası), (3) `@`/`?.` işarəsinin unudulması |
+| Git əsasları (commit, branch, push) | 🟡 | 03.12.2026 | Tam commit+push dövrəsini VS-dən özü apardı: commit mesajını düzəltdi, səhvən silinmiş bir metodu Git Changes panelindən geri qaytardı, push-un REMOTE-a çatıb-çatmadığını iki dəfə qarışdırdı (mən `git fetch`/`git log` ilə yoxlayıb təsdiqlədim) — "push etdim" demək = həqiqətən çatmaq fərqini canlı gördü |
+| Arxitektura oxuma (layihənin Clean Architecture qatları) | 🟡 | 03.12.2026 | Yeni hesabat üçün hansı qatda nə yazılacağını (DTO → Interfeys → Servis → Controller → View) ÖZÜ ardıcıl izlədi, qarışdırmadı |
 
 ## Növbəti addım
 
-Birinci praktiki tapşırıq (kiçik, təcrid olunmuş bir SQL sorğusu və ya C#
-metodu) üçün uyğun məqam gözlənilir — real iş zamanı, süni "dərs" kimi deyil.
+Birinci praktiki tapşırıq (03.12.2026, "İri Əmanətçilər" hesabatı) **keçdi** —
+istifadəçi beş qatı (DTO/İnterfeys/Servis/Controller/View) özü yazdı, mən yalnız
+nəzərdən keçirdim. Növbəti addım: Oracle SQL-i də ÖZÜ sıfırdan yazsın (hələ
+yalnız oxuma/analiz var) — uyğun, kiçik bir hesabat/filtr tapşırığı gələndə.
