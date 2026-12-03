@@ -88,30 +88,31 @@ public class MuhasibatService : IMuhasibatService
 
     // OracleSorgular-dakı sorğu adları (admin paneldən redaktə oluna bilər).
     // Tapılmasa aşağıdakı embedded SQL fallback işləyir.
-    private const string AdBalans   = "Muhasibat — Balans qaliqlari";
+    private const string AdBalans = "Muhasibat — Balans qaliqlari";
     private const string AdMuqayise = "Muhasibat — Balans muqayise";
-    private const string AdDepozit  = "Muhasibat — Depozit hesablari";
-    private const string AdElaqeli  = "Muhasibat — Elaqeli teref";
-    private const string AdKredit   = "Muhasibat — Kredit portfeli";
-    private const string AdValyuta  = "Muhasibat — Valyuta emeliyyatlari";
+    private const string AdDepozit = "Muhasibat — Depozit hesablari";
+    private const string AdElaqeli = "Muhasibat — Elaqeli teref";
+    private const string AdKredit = "Muhasibat — Kredit portfeli";
+    private const string AdValyuta = "Muhasibat — Valyuta emeliyyatlari";
     private const string AdRezident = "Muhasibat — Rezident";
     private const string AdRezidentDetal = "Muhasibat — Rezident detal";
-    private const string AdElaqeliDetal  = "Muhasibat — Elaqeli detal";
-    private const string AdMenfeet       = "Muhasibat — Menfeet zerer";
-    private const string AdMenfeetDetal  = "Muhasibat — Menfeet detal";
-    private const string AdMenfeetBaza   = "Muhasibat — Menfeet baza";
-    private const string AdMaturity          = "Muhasibat — Maturity ladder";
-    private const string AdMaturityKontekst  = "Muhasibat — Maturity kontekst";
-    private const string AdKeyfiyyet       = "Muhasibat — Kredit keyfiyyet";
-    private const string AdKeyfiyyetGirov  = "Muhasibat — Kredit girov";
-    private const string AdKeyfiyyetBaza   = "Muhasibat — Kredit keyfiyyet baza";
-    private const string AdKeyfiyyetDetal  = "Muhasibat — Kredit keyfiyyet detal";
-    private const string AdYerlesdirme     = "Muhasibat — Yerlesdirme";
-    private const string AdSonIsGunu       = "Muhasibat — Ilin son is gunu";
-    private const string AdForma0250       = "Muhasibat — Forma 0250 GL";
-    private const string AdOs61            = "Muhasibat — OS6.1 Hesablar";
-    private const string AdOs62Kocurme     = "Muhasibat — OS6.2 Kocurme";
-    private const string AdOs62Daxilolma   = "Muhasibat — OS6.2 Daxilolma";
+    private const string AdElaqeliDetal = "Muhasibat — Elaqeli detal";
+    private const string AdMenfeet = "Muhasibat — Menfeet zerer";
+    private const string AdMenfeetDetal = "Muhasibat — Menfeet detal";
+    private const string AdMenfeetBaza = "Muhasibat — Menfeet baza";
+    private const string AdMaturity = "Muhasibat — Maturity ladder";
+    private const string AdMaturityKontekst = "Muhasibat — Maturity kontekst";
+    private const string AdKeyfiyyet = "Muhasibat — Kredit keyfiyyet";
+    private const string AdKeyfiyyetGirov = "Muhasibat — Kredit girov";
+    private const string AdKeyfiyyetBaza = "Muhasibat — Kredit keyfiyyet baza";
+    private const string AdKeyfiyyetDetal = "Muhasibat — Kredit keyfiyyet detal";
+    private const string AdYerlesdirme = "Muhasibat — Yerlesdirme";
+    private const string AdSonIsGunu = "Muhasibat — Ilin son is gunu";
+    private const string AdForma0250 = "Muhasibat — Forma 0250 GL";
+    private const string AdOs61 = "Muhasibat — OS6.1 Hesablar";
+    private const string AdOs62Kocurme = "Muhasibat — OS6.2 Kocurme";
+    private const string AdOs62Daxilolma = "Muhasibat — OS6.2 Daxilolma";
+    private const string AdIriEmanetciler = "Muhasibat — Iri emanetciler";
 
     // Sorğu siyahısı bir dəfə oxunur və scoped servis ömrü boyu cache-lənir (DbContext).
     // Bu, GunlukIcmal kimi çoxlu SqlAl çağıran bölmələrdə DbContext-i təkrar-təkrar vurmur
@@ -174,33 +175,33 @@ public class MuhasibatService : IMuhasibatService
             var lkv = lkvT.Result;
             var pnl = pnlT.Result;
 
-            dto.UmumiAktiv     = bal.UmumiAktiv;
-            dto.UmumiOhdelik   = bal.UmumiOhdelik;
-            dto.Kapital        = bal.Kapital;
-            dto.XalisMenfeet   = bal.XalisMenfeet;
-            dto.Roa            = bal.Roa;
-            dto.Roe            = bal.Roe;
-            dto.KapitalAktiv   = bal.UmumiAktiv != 0 ? Math.Round(bal.Kapital / bal.UmumiAktiv * 100, 2) : 0;
-            dto.AktivDeyisme   = bal.AktivDeyisme;
+            dto.UmumiAktiv = bal.UmumiAktiv;
+            dto.UmumiOhdelik = bal.UmumiOhdelik;
+            dto.Kapital = bal.Kapital;
+            dto.XalisMenfeet = bal.XalisMenfeet;
+            dto.Roa = bal.Roa;
+            dto.Roe = bal.Roe;
+            dto.KapitalAktiv = bal.UmumiAktiv != 0 ? Math.Round(bal.Kapital / bal.UmumiAktiv * 100, 2) : 0;
+            dto.AktivDeyisme = bal.AktivDeyisme;
             dto.OhdelikDeyisme = bal.OhdelikDeyisme;
             dto.KapitalDeyisme = bal.KapitalDeyisme;
             dto.MenfeetDeyisme = bal.MenfeetDeyisme;
-            dto.MuqayiseVar    = bal.MuqayiseVar;
+            dto.MuqayiseVar = bal.MuqayiseVar;
 
             dto.DepozitPortfel = dep.UmumiPortfel;
-            dto.DepozitorSayi  = dep.MusteriSayi;
+            dto.DepozitorSayi = dep.MusteriSayi;
 
             dto.KreditPortfel = krd.UmumiPortfel;
-            dto.KreditSayi    = krd.MuqavileSayi;
-            dto.Npl           = krd.NplMebleg;
-            dto.NplFaiz       = krd.NplFaiz;
+            dto.KreditSayi = krd.MuqavileSayi;
+            dto.Npl = krd.NplMebleg;
+            dto.NplFaiz = krd.NplFaiz;
 
-            dto.Lcr          = lkv.Lcr;
-            dto.Hqla         = lkv.Hqla;
+            dto.Lcr = lkv.Lcr;
+            dto.Hqla = lkv.Hqla;
             dto.AniLikvidlik = lkv.AniLikvidlik;
 
-            dto.Nii                   = pnl.XalisFaizGeliri;
-            dto.Nim                   = pnl.Nim;
+            dto.Nii = pnl.XalisFaizGeliri;
+            dto.Nim = pnl.Nim;
             dto.EhtiyatdanEvvelMenfeet = pnl.EhtiyatdanEvvelMenfeet;
 
             dto.Ugurlu = bal.Ugurlu;
@@ -240,7 +241,7 @@ public class MuhasibatService : IMuhasibatService
                 if (m50130 == 0m && await IlinSonIsGunuMu(t)) menfeetPrefiks = "50120";
             }
 
-            var aktiv   = new Dictionary<string, decimal>();
+            var aktiv = new Dictionary<string, decimal>();
             var ohdelik = new Dictionary<string, decimal>();
             var valyuta = new Dictionary<string, decimal>();
             decimal kapital = 0m, tesnifsiz = 0m, menfeet = 0m;
@@ -292,10 +293,10 @@ public class MuhasibatService : IMuhasibatService
                 }
             }
 
-            dto.UmumiAktiv   = Math.Round(aktiv.Values.Sum(), 2);
+            dto.UmumiAktiv = Math.Round(aktiv.Values.Sum(), 2);
             dto.UmumiOhdelik = Math.Round(ohdelik.Values.Sum(), 2);
-            dto.Kapital      = Math.Round(kapital, 2);
-            dto.Tesnifsiz    = Math.Round(tesnifsiz, 2);
+            dto.Kapital = Math.Round(kapital, 2);
+            dto.Tesnifsiz = Math.Round(tesnifsiz, 2);
 
             // Gəlirlilik — ROA / ROE (YTD) + illikləşdirilmiş
             dto.XalisMenfeet = Math.Round(menfeet, 2);
@@ -313,9 +314,9 @@ public class MuhasibatService : IMuhasibatService
                 var mrows = await _oracle.SelectAsync(msql, maxRows: 5);
                 if (mrows.Count > 0 && Dec(Val(mrows[0], "aktiv")) != 0)
                 {
-                    dto.AktivDeyisme   = Math.Round(dto.UmumiAktiv   - Dec(Val(mrows[0], "aktiv")), 2);
+                    dto.AktivDeyisme = Math.Round(dto.UmumiAktiv - Dec(Val(mrows[0], "aktiv")), 2);
                     dto.OhdelikDeyisme = Math.Round(dto.UmumiOhdelik - Dec(Val(mrows[0], "ohdelik")), 2);
-                    dto.KapitalDeyisme = Math.Round(dto.Kapital      - Dec(Val(mrows[0], "kapital")), 2);
+                    dto.KapitalDeyisme = Math.Round(dto.Kapital - Dec(Val(mrows[0], "kapital")), 2);
                     dto.MenfeetDeyisme = Math.Round(dto.XalisMenfeet - Dec(Val(mrows[0], "menfeet")), 2);
                     dto.MuqayiseVar = true;
                 }
@@ -326,7 +327,8 @@ public class MuhasibatService : IMuhasibatService
                 .OrderBy(x => SiraNo(AktivSira, x.Key)).ThenByDescending(x => x.Value)
                 .Select(x => new BalansMaddeDto
                 {
-                    Ad = x.Key, Mebleg = Math.Round(x.Value, 2),
+                    Ad = x.Key,
+                    Mebleg = Math.Round(x.Value, 2),
                     Faiz = dto.UmumiAktiv != 0 ? Math.Round(x.Value / dto.UmumiAktiv * 100, 1) : 0
                 }).ToList();
 
@@ -334,7 +336,8 @@ public class MuhasibatService : IMuhasibatService
                 .OrderBy(x => SiraNo(OhdelikSira, x.Key)).ThenByDescending(x => x.Value)
                 .Select(x => new BalansMaddeDto
                 {
-                    Ad = x.Key, Mebleg = Math.Round(x.Value, 2),
+                    Ad = x.Key,
+                    Mebleg = Math.Round(x.Value, 2),
                     Faiz = dto.UmumiOhdelik != 0 ? Math.Round(x.Value / dto.UmumiOhdelik * 100, 1) : 0
                 }).ToList();
 
@@ -342,7 +345,8 @@ public class MuhasibatService : IMuhasibatService
                 .OrderByDescending(x => x.Value)
                 .Select(x => new BalansMaddeDto
                 {
-                    Ad = x.Key, Mebleg = Math.Round(x.Value, 2),
+                    Ad = x.Key,
+                    Mebleg = Math.Round(x.Value, 2),
                     Faiz = dto.UmumiAktiv != 0 ? Math.Round(x.Value / dto.UmumiAktiv * 100, 1) : 0
                 }).ToList();
 
@@ -395,11 +399,11 @@ public class MuhasibatService : IMuhasibatService
                     musteriler[key] = (ad, tip, q);
             }
 
-            dto.HuquqiCem    = Math.Round(huquqi, 2);
-            dto.FizikiCem    = Math.Round(fiziki, 2);
-            dto.SahibkarCem  = Math.Round(sahibkar, 2);
+            dto.HuquqiCem = Math.Round(huquqi, 2);
+            dto.FizikiCem = Math.Round(fiziki, 2);
+            dto.SahibkarCem = Math.Round(sahibkar, 2);
             dto.UmumiPortfel = Math.Round(huquqi + fiziki + sahibkar, 2);
-            dto.MusteriSayi  = musteriler.Count;
+            dto.MusteriSayi = musteriler.Count;
 
             // Konsentrasiya — bütün depozitorlar üzrə ən böyükləri
             var sirali = musteriler.Values.OrderByDescending(m => m.meb).ToList();
@@ -438,7 +442,8 @@ public class MuhasibatService : IMuhasibatService
                 .OrderByDescending(x => x.Value)
                 .Select(x => new BalansMaddeDto
                 {
-                    Ad = x.Key, Mebleg = Math.Round(x.Value, 2),
+                    Ad = x.Key,
+                    Mebleg = Math.Round(x.Value, 2),
                     Faiz = dto.UmumiPortfel != 0 ? Math.Round(x.Value / dto.UmumiPortfel * 100, 1) : 0
                 }).ToList();
 
@@ -446,7 +451,8 @@ public class MuhasibatService : IMuhasibatService
                 .OrderByDescending(m => m.meb).Take(10)
                 .Select(m => new BalansMaddeDto
                 {
-                    Ad = m.ad, Mebleg = Math.Round(m.meb, 2),
+                    Ad = m.ad,
+                    Mebleg = Math.Round(m.meb, 2),
                     Faiz = dto.HuquqiCem != 0 ? Math.Round(m.meb / dto.HuquqiCem * 100, 1) : 0
                 }).ToList();
 
@@ -454,7 +460,8 @@ public class MuhasibatService : IMuhasibatService
                 .OrderByDescending(m => m.meb).Take(10)
                 .Select(m => new BalansMaddeDto
                 {
-                    Ad = m.ad, Mebleg = Math.Round(m.meb, 2),
+                    Ad = m.ad,
+                    Mebleg = Math.Round(m.meb, 2),
                     Faiz = dto.FizikiCem != 0 ? Math.Round(m.meb / dto.FizikiCem * 100, 1) : 0
                 }).ToList();
 
@@ -462,7 +469,8 @@ public class MuhasibatService : IMuhasibatService
                 .OrderByDescending(m => m.meb).Take(10)
                 .Select(m => new BalansMaddeDto
                 {
-                    Ad = m.ad, Mebleg = Math.Round(m.meb, 2),
+                    Ad = m.ad,
+                    Mebleg = Math.Round(m.meb, 2),
                     Faiz = dto.SahibkarCem != 0 ? Math.Round(m.meb / dto.SahibkarCem * 100, 1) : 0
                 }).ToList();
 
@@ -529,7 +537,7 @@ public class MuhasibatService : IMuhasibatService
             dto.NplMebleg = Math.Round(npl, 2);
             dto.NplFaiz = total != 0 ? Math.Round(npl / total * 100, 2) : 0;
 
-            dto.TipBolgusu     = ToMadde(tipD, total);
+            dto.TipBolgusu = ToMadde(tipD, total);
             dto.TeyinatBolgusu = ToMadde(teyinatD, total);
             dto.ValyutaBolgusu = ToMadde(valyutaD, total);
             dto.GecikmeBolgusu = ToMaddeSira(gecikmeD, total);
@@ -559,19 +567,19 @@ public class MuhasibatService : IMuhasibatService
                 .Replace("{SON}", s.ToString("dd/MM/yyyy"));
             var bazaSql = (await SqlAl(AdMenfeetBaza)).Replace("{SON}", s.ToString("dd/MM/yyyy"));
 
-            var plTask   = _oracle.SelectAsync(plSql, maxRows: 5000);
+            var plTask = _oracle.SelectAsync(plSql, maxRows: 5000);
             var bazaTask = _oracle.SelectAsync(bazaSql, maxRows: 5);
             await Task.WhenAll(plTask, bazaTask);
-            var rows  = plTask.Result;
+            var rows = plTask.Result;
             var brows = bazaTask.Result;
 
             var gelirD = new Dictionary<string, decimal>();
-            var xercD  = new Dictionary<string, decimal>();   // ƏMƏLİYYAT xərci (ehtiyatsız)
+            var xercD = new Dictionary<string, decimal>();   // ƏMƏLİYYAT xərci (ehtiyatsız)
             decimal ehtiyatGross = 0m;                          // 89 provision — gross churn (ayrıca)
             foreach (var r in rows)
             {
-                var hesab  = Val(r, "hesab")?.ToString() ?? "";
-                var debet  = Dec(Val(r, "debet"));
+                var hesab = Val(r, "hesab")?.ToString() ?? "";
+                var debet = Dec(Val(r, "debet"));
                 var kredit = Dec(Val(r, "kredit"));
                 var (kat, gelir) = MenfeetTesnif(hesab);
                 var meb = gelir ? kredit : debet;
@@ -586,36 +594,36 @@ public class MuhasibatService : IMuhasibatService
             // qiymətləndirmə (GROSS böyük, bir-birini kompensasiya edir), dilinq = dealing.
             // Hər ikisi NET olaraq GƏLİR strukturunda göstərilir (mənfi ola bilər) və
             // ƏMƏLİYYAT XƏRCİNƏ DAXİL EDİLMİR. Pre-provision mənfəət dəyişmir (cəbri eyni).
-            var kursGelir   = gelirD.GetValueOrDefault("Kurs fərqi gəliri");
-            var kursZerer   = xercD.GetValueOrDefault("Kurs fərqi zərəri");
+            var kursGelir = gelirD.GetValueOrDefault("Kurs fərqi gəliri");
+            var kursZerer = xercD.GetValueOrDefault("Kurs fərqi zərəri");
             var dilinqGelir = gelirD.GetValueOrDefault("Dilinq fərqi gəliri");
             var dilinqZerer = xercD.GetValueOrDefault("Dilinq fərqi zərəri");
             gelirD.Remove("Kurs fərqi gəliri");
             gelirD.Remove("Dilinq fərqi gəliri");
             xercD.Remove("Kurs fərqi zərəri");
             xercD.Remove("Dilinq fərqi zərəri");
-            gelirD["Kurs fərqi"]   = kursGelir - kursZerer;
+            gelirD["Kurs fərqi"] = kursGelir - kursZerer;
             gelirD["Dilinq fərqi"] = dilinqGelir - dilinqZerer;
 
             // Faiz gəliri cəmi = 4 alt-kateqoriyanın toplamı (NII/NIM/Excel bunu istifadə edir).
-            dto.FaizGeliri   = Math.Round(FaizGelirKatlar.Sum(k => gelirD.GetValueOrDefault(k)), 2);
-            dto.FaizXerci    = Math.Round(xercD.GetValueOrDefault("Faiz xərcləri"), 2);
+            dto.FaizGeliri = Math.Round(FaizGelirKatlar.Sum(k => gelirD.GetValueOrDefault(k)), 2);
+            dto.FaizXerci = Math.Round(xercD.GetValueOrDefault("Faiz xərcləri"), 2);
             dto.EhtiyatGross = Math.Round(ehtiyatGross, 2);
-            dto.UmumiGelir   = Math.Round(gelirD.Values.Sum(), 2);            // əməliyyat gəliri
-            dto.UmumiXerc    = Math.Round(xercD.Values.Sum(), 2);            // əməliyyat xərci (ehtiyatsız)
+            dto.UmumiGelir = Math.Round(gelirD.Values.Sum(), 2);            // əməliyyat gəliri
+            dto.UmumiXerc = Math.Round(xercD.Values.Sum(), 2);            // əməliyyat xərci (ehtiyatsız)
             dto.XalisFaizGeliri = Math.Round(dto.FaizGeliri - dto.FaizXerci, 2);
             dto.EhtiyatdanEvvelMenfeet = Math.Round(dto.UmumiGelir - dto.UmumiXerc, 2);
             dto.XercGelirNisbeti = dto.UmumiGelir != 0 ? Math.Round(dto.UmumiXerc / dto.UmumiGelir * 100, 2) : 0;
             // Gəlir siyahısı: əsas gəlirlər məbləğə görə, sonda valyuta cütü YAN-YANA
             // (Kurs fərqi → Dilinq fərqi) — ikisi də FX nəticəsidir, birlikdə oxunsun.
             var gelirList = ToMadde(gelirD, dto.UmumiGelir);
-            var fxAdlar   = new[] { "Kurs fərqi", "Dilinq fərqi" };
+            var fxAdlar = new[] { "Kurs fərqi", "Dilinq fərqi" };
             var esasGelir = gelirList.Where(x => !fxAdlar.Contains(x.Ad)).ToList();
-            var fxGelir   = gelirList.Where(x => fxAdlar.Contains(x.Ad))
+            var fxGelir = gelirList.Where(x => fxAdlar.Contains(x.Ad))
                                      .OrderBy(x => Array.IndexOf(fxAdlar, x.Ad));
             esasGelir.AddRange(fxGelir);
             dto.GelirBolgusu = esasGelir;
-            dto.XercBolgusu  = ToMaddeKanonik(xercD, dto.UmumiXerc, MenfeetXercSira);
+            dto.XercBolgusu = ToMaddeKanonik(xercD, dto.UmumiXerc, MenfeetXercSira);
 
             // 2) Baza nəticəsi — işləyən aktiv (NIM məxrəci) + 50130 mənfəəti (yoxlama).
             // Kiçik aqreqat (2 rəqəm), ≤SON son iş günü — 200k sətir çəkilmir.
@@ -623,7 +631,7 @@ public class MuhasibatService : IMuhasibatService
             decimal isleyen = bazaRow != null ? Dec(Val(bazaRow, "isleyen")) : 0m;
             decimal menfeetGL = bazaRow != null ? Dec(Val(bazaRow, "menfeet")) : 0m;
             dto.IsleyenAktiv = Math.Round(isleyen, 2);
-            dto.MenfeetGL    = Math.Round(menfeetGL, 2);
+            dto.MenfeetGL = Math.Round(menfeetGL, 2);
             // Xalis ehtiyat TÖRƏDİLİR: ehtiyatdan əvvəl mənfəət − GL mənfəəti (89 gross churn əvəzinə real net).
             dto.XalisEhtiyat = Math.Round(dto.EhtiyatdanEvvelMenfeet - dto.MenfeetGL, 2);
             dto.XalisMenfeet = dto.MenfeetGL;   // GL ilə tutuşur (konstruksiyaya görə)
@@ -683,7 +691,7 @@ public class MuhasibatService : IMuhasibatService
         "90114000020000700000", "90114000030000700000"
     };
     private const string OpexMuhafize = "90073000000000700000";
-    private const string OpexHerrac   = "90112000000000700000";
+    private const string OpexHerrac = "90112000000000700000";
 
     // Əməliyyat xərci strukturu — Excel-dəki kanonik sıra (display + drill-down).
     // Qeyd: "Ehtiyat xərci" (89) burada YOXDUR — o, əməliyyat xərci deyil, ayrıca
@@ -704,12 +712,12 @@ public class MuhasibatService : IMuhasibatService
         if (hesab.StartsWith("9004")) return "Amortizasiya ayırmaları";
         if (hesab.StartsWith("9005")) return "Təmir xərcləri";
         if (OpexSigorta.Contains(hesab)) return "Sığorta xərcləri";
-        if (OpexKredit.Contains(hesab))  return "Kredit xərcləri";
-        if (hesab == OpexMuhafize)       return "Mühafizə xərcləri";
-        if (OpexEnerji.Contains(hesab))  return "Enerji xərcləri";
-        if (OpexRabite.Contains(hesab))  return "Rabitə xərcləri";
-        if (hesab == OpexHerrac)         return "Hərrac xərci";
-        if (OpexHuquq.Contains(hesab))   return "Hüquq məsrəfləri";
+        if (OpexKredit.Contains(hesab)) return "Kredit xərcləri";
+        if (hesab == OpexMuhafize) return "Mühafizə xərcləri";
+        if (OpexEnerji.Contains(hesab)) return "Enerji xərcləri";
+        if (OpexRabite.Contains(hesab)) return "Rabitə xərcləri";
+        if (hesab == OpexHerrac) return "Hərrac xərci";
+        if (OpexHuquq.Contains(hesab)) return "Hüquq məsrəfləri";
         return "Digər xərclər";   // qalan 90... və 91...
     }
 
@@ -757,8 +765,11 @@ public class MuhasibatService : IMuhasibatService
 
             var adlar = new Dictionary<int, string>
             {
-                [1] = "Standart", [2] = "Nəzarət altında", [3] = "Qeyri-standart",
-                [4] = "Şübhəli", [5] = "Ümidsiz (zərər)"
+                [1] = "Standart",
+                [2] = "Nəzarət altında",
+                [3] = "Qeyri-standart",
+                [4] = "Şübhəli",
+                [5] = "Ümidsiz (zərər)"
             };
             var katMap = new Dictionary<int, KeyfiyyetKatDto>();
             foreach (var r in rows)
@@ -774,10 +785,10 @@ public class MuhasibatService : IMuhasibatService
                 };
             }
 
-            dto.Portfel      = Math.Round(katMap.Values.Sum(x => x.Qaliq), 2);
-            dto.Ehtiyat      = Math.Round(katMap.Values.Sum(x => x.Ehtiyat), 2);
+            dto.Portfel = Math.Round(katMap.Values.Sum(x => x.Qaliq), 2);
+            dto.Ehtiyat = Math.Round(katMap.Values.Sum(x => x.Ehtiyat), 2);
             dto.MuqavileSayi = katMap.Values.Sum(x => x.Say);
-            dto.EhtiyatFaiz  = dto.Portfel != 0 ? Math.Round(dto.Ehtiyat / dto.Portfel * 100, 2) : 0;
+            dto.EhtiyatFaiz = dto.Portfel != 0 ? Math.Round(dto.Ehtiyat / dto.Portfel * 100, 2) : 0;
             // Problemli (impaired) = qeyri-standart + şübhəli + ümidsiz (kat 3-5).
             dto.ProblemliQaliq = Math.Round(
                 new[] { 3, 4, 5 }.Where(katMap.ContainsKey).Sum(k => katMap[k].Qaliq), 2);
@@ -786,7 +797,11 @@ public class MuhasibatService : IMuhasibatService
             // Kanonik sıra (1→5), rəng (yaşıl→qırmızı) + payla.
             var renglar = new Dictionary<int, string>
             {
-                [1] = "#16a34a", [2] = "#84cc16", [3] = "#f59e0b", [4] = "#f97316", [5] = "#dc2626"
+                [1] = "#16a34a",
+                [2] = "#84cc16",
+                [3] = "#f59e0b",
+                [4] = "#f97316",
+                [5] = "#dc2626"
             };
             foreach (var k in new[] { 1, 2, 3, 4, 5 })
                 if (katMap.TryGetValue(k, out var kd))
@@ -813,14 +828,17 @@ public class MuhasibatService : IMuhasibatService
                 else { dto.GirovluSay += say; dto.GirovluQaliq += qaliq; dto.GirovCem += girov; }
                 dto.GirovStrukturu.Add(new KeyfiyyetKatDto
                 {
-                    Ad = ad, Say = say, Qaliq = qaliq, Ehtiyat = girov,
+                    Ad = ad,
+                    Say = say,
+                    Qaliq = qaliq,
+                    Ehtiyat = girov,
                     Reng = kod == 8 ? "#94a3b8" : "#7c3aed"
                 });
             }
-            dto.GirovluQaliq  = Math.Round(dto.GirovluQaliq, 2);
+            dto.GirovluQaliq = Math.Round(dto.GirovluQaliq, 2);
             dto.GirovsuzQaliq = Math.Round(dto.GirovsuzQaliq, 2);
-            dto.GirovCem      = Math.Round(dto.GirovCem, 2);
-            dto.OrtaLtv       = dto.GirovCem != 0 ? Math.Round(dto.GirovluQaliq / dto.GirovCem * 100, 1) : 0;
+            dto.GirovCem = Math.Round(dto.GirovCem, 2);
+            dto.OrtaLtv = dto.GirovCem != 0 ? Math.Round(dto.GirovluQaliq / dto.GirovCem * 100, 1) : 0;
             var gtotal = dto.GirovluQaliq + dto.GirovsuzQaliq;
             foreach (var g in dto.GirovStrukturu)
                 g.Faiz = gtotal != 0 ? Math.Round(g.Qaliq / gtotal * 100, 1) : 0;
@@ -832,7 +850,7 @@ public class MuhasibatService : IMuhasibatService
             var br = brows.FirstOrDefault();
             if (br != null)
             {
-                dto.RestruktSay   = (int)Dec(Val(br, "restrukt_say"));
+                dto.RestruktSay = (int)Dec(Val(br, "restrukt_say"));
                 dto.RestruktQaliq = Math.Round(Dec(Val(br, "restrukt_qaliq")), 2);
             }
 
@@ -864,7 +882,7 @@ public class MuhasibatService : IMuhasibatService
             // kontragent adı → (AZN qalıq, say, faiz×qalıq ağırlığı, ehtiyat AZN, AMB-mi)
             var kontragentD = new Dictionary<string, (decimal qaliq, int say, decimal faizAgirliq, decimal ehtiyat, bool amb)>();
             var valyutaD = new Dictionary<string, decimal>();
-            var muddetD  = new Dictionary<string, decimal>();
+            var muddetD = new Dictionary<string, decimal>();
             decimal total = 0m, faizAgirliqCem = 0m, illikGelir = 0m, ehtiyatCem = 0m;
             int say = 0;
 
@@ -906,16 +924,16 @@ public class MuhasibatService : IMuhasibatService
                 muddetD[mad] = muddetD.GetValueOrDefault(mad) + qaliq;
             }
 
-            dto.UmumiPortfel        = Math.Round(total, 2);
-            dto.Say                 = say;
-            dto.OrtaFaiz            = total != 0 ? Math.Round(faizAgirliqCem / total, 2) : 0;
-            dto.IllikGelir          = Math.Round(illikGelir, 2);
-            dto.AmbMebleg           = Math.Round(dto.AmbMebleg, 2);
-            dto.BanklararasiMebleg  = Math.Round(dto.BanklararasiMebleg, 2);
-            dto.VaxtiKecmisMebleg   = Math.Round(dto.VaxtiKecmisMebleg, 2);
-            dto.Ehtiyat             = Math.Round(ehtiyatCem, 2);
-            dto.XalisPortfel        = Math.Round(total - ehtiyatCem, 2);
-            dto.EhtiyatFaiz         = total != 0 ? Math.Round(ehtiyatCem / total * 100, 2) : 0;
+            dto.UmumiPortfel = Math.Round(total, 2);
+            dto.Say = say;
+            dto.OrtaFaiz = total != 0 ? Math.Round(faizAgirliqCem / total, 2) : 0;
+            dto.IllikGelir = Math.Round(illikGelir, 2);
+            dto.AmbMebleg = Math.Round(dto.AmbMebleg, 2);
+            dto.BanklararasiMebleg = Math.Round(dto.BanklararasiMebleg, 2);
+            dto.VaxtiKecmisMebleg = Math.Round(dto.VaxtiKecmisMebleg, 2);
+            dto.Ehtiyat = Math.Round(ehtiyatCem, 2);
+            dto.XalisPortfel = Math.Round(total - ehtiyatCem, 2);
+            dto.EhtiyatFaiz = total != 0 ? Math.Round(ehtiyatCem / total * 100, 2) : 0;
 
             // Kontragent (bank) siyahısı — məbləğə görə, sabit rənglərlə.
             var renglar = new[] { "#0ea5e9", "#6366f1", "#8b5cf6", "#ec4899", "#f59e0b", "#10b981", "#64748b" };
@@ -925,7 +943,9 @@ public class MuhasibatService : IMuhasibatService
             {
                 dto.Kontragentler.Add(new YerlesdirmeKatDto
                 {
-                    Ad = k.Key, Say = k.Value.say, Qaliq = Math.Round(k.Value.qaliq, 2),
+                    Ad = k.Key,
+                    Say = k.Value.say,
+                    Qaliq = Math.Round(k.Value.qaliq, 2),
                     Faiz = k.Value.qaliq != 0 ? Math.Round(k.Value.faizAgirliq / k.Value.qaliq, 2) : 0,
                     Ehtiyat = Math.Round(k.Value.ehtiyat, 2),
                     Pay = total != 0 ? Math.Round(k.Value.qaliq / total * 100, 1) : 0,
@@ -937,19 +957,19 @@ public class MuhasibatService : IMuhasibatService
             // Konsentrasiya: ən böyük kontragent (adətən AMB), TOP-3 pay, AMB xaric ən böyük.
             if (sirali.Count > 0)
             {
-                dto.EnBoyukAd  = sirali[0].Key;
+                dto.EnBoyukAd = sirali[0].Key;
                 dto.EnBoyukPay = total != 0 ? Math.Round(sirali[0].Value.qaliq / total * 100, 1) : 0;
-                dto.Top3Pay    = total != 0 ? Math.Round(sirali.Take(3).Sum(x => x.Value.qaliq) / total * 100, 1) : 0;
+                dto.Top3Pay = total != 0 ? Math.Round(sirali.Take(3).Sum(x => x.Value.qaliq) / total * 100, 1) : 0;
                 var enBoyukBank = sirali.FirstOrDefault(x => !x.Value.amb);
                 if (enBoyukBank.Key != null)
                 {
-                    dto.EnBoyukBankAd     = enBoyukBank.Key;
+                    dto.EnBoyukBankAd = enBoyukBank.Key;
                     dto.EnBoyukBankMebleg = Math.Round(enBoyukBank.Value.qaliq, 2);
                 }
             }
 
             dto.ValyutaBolgusu = ToMadde(valyutaD, total);
-            dto.MuddetBolgusu  = ToMaddeMuddet(muddetD, total);
+            dto.MuddetBolgusu = ToMaddeMuddet(muddetD, total);
 
             dto.Ugurlu = true;
         }
@@ -1102,32 +1122,32 @@ ORDER BY c.stage, c.sahe_kodu";
         {
             var parametr = await Ifrs9ParametrleriAsync();
             dto.MenzilGuzest = parametr.MenzilGuzest;
-            dto.MenzilFloor  = parametr.MenzilFloor;
-            dto.Stage1Floor  = parametr.Stage1Floor;
-            dto.Stage2Floor  = parametr.Stage2Floor;
-            dto.Metod        = parametr.Metod;
+            dto.MenzilFloor = parametr.MenzilFloor;
+            dto.Stage1Floor = parametr.Stage1Floor;
+            dto.Stage2Floor = parametr.Stage2Floor;
+            dto.Metod = parametr.Metod;
             var sql = FloorTetbiq(MetodTetbiq(Ifrs9Sql, parametr).Replace("{TARIX}", t.ToString("dd/MM/yyyy")), parametr);
             var rows = await _oracle.SelectAsync(sql, maxRows: 20000);
 
             var stageD = new Dictionary<string, (int say, decimal ead, decimal ecl, decimal bank)>();
-            var saheD  = new Dictionary<string, (string ad, int say, decimal ead, decimal ecl)>();
+            var saheD = new Dictionary<string, (string ad, int say, decimal ead, decimal ecl)>();
             var saheStageD = new Dictionary<(string sahe, int stage), (decimal ead, decimal ecl)>();  // sahə×mərhələ
             decimal totEad = 0m, totEcl = 0m, totBank = 0m;
             int say = 0;
 
             foreach (var r in rows)
             {
-                var hesab    = Val(r, "hesab")?.ToString()?.Trim() ?? "";
-                var tip      = (int)Dec(Val(r, "tip"));
-                var valyuta  = Val(r, "valyuta")?.ToString()?.Trim() ?? "";
+                var hesab = Val(r, "hesab")?.ToString()?.Trim() ?? "";
+                var tip = (int)Dec(Val(r, "tip"));
+                var valyuta = Val(r, "valyuta")?.ToString()?.Trim() ?? "";
                 var saheKodu = Val(r, "sahe_kodu")?.ToString()?.Trim() ?? "";
-                var saheAdi  = Val(r, "sahe_adi")?.ToString() ?? "";
-                var stage    = Val(r, "stage")?.ToString() ?? "";
-                var dpd      = (int)Dec(Val(r, "dpd"));
-                var ead      = Dec(Val(r, "ead"));
+                var saheAdi = Val(r, "sahe_adi")?.ToString() ?? "";
+                var stage = Val(r, "stage")?.ToString() ?? "";
+                var dpd = (int)Dec(Val(r, "dpd"));
+                var ead = Dec(Val(r, "ead"));
                 var riskFaiz = Dec(Val(r, "risk_faiz"));
-                var ecl      = Dec(Val(r, "ecl"));
-                var bank     = Dec(Val(r, "bank_ehtiyat"));
+                var ecl = Dec(Val(r, "ecl"));
+                var bank = Dec(Val(r, "bank_ehtiyat"));
                 if (dto.P2 == 0) dto.P2 = Dec(Val(r, "p2"));
                 if (dto.Q2 == 0) dto.Q2 = Dec(Val(r, "q2"));
 
@@ -1146,31 +1166,43 @@ ORDER BY c.stage, c.sahe_kodu";
 
                 dto.Setirler.Add(new Ifrs9SetirDto
                 {
-                    Hesab = hesab, Tip = tip, Valyuta = valyuta, SaheKodu = saheKodu, SaheAdi = saheAdi,
-                    Stage = stage, Dpd = dpd, Ead = Math.Round(ead, 2),
-                    RiskFaiz = Math.Round(riskFaiz * 100m, 4), Ecl = Math.Round(ecl, 2),
+                    Hesab = hesab,
+                    Tip = tip,
+                    Valyuta = valyuta,
+                    SaheKodu = saheKodu,
+                    SaheAdi = saheAdi,
+                    Stage = stage,
+                    Dpd = dpd,
+                    Ead = Math.Round(ead, 2),
+                    RiskFaiz = Math.Round(riskFaiz * 100m, 4),
+                    Ecl = Math.Round(ecl, 2),
                     BankEhtiyat = Math.Round(bank, 2)
                 });
             }
 
             dto.UmumiPortfel = Math.Round(totEad, 2);
-            dto.Say          = say;
-            dto.UmumiEcl     = Math.Round(totEcl, 2);
-            dto.BankEhtiyat  = Math.Round(totBank, 2);
-            dto.EclFaiz      = totEad != 0 ? Math.Round(totEcl / totEad * 100m, 2) : 0;
+            dto.Say = say;
+            dto.UmumiEcl = Math.Round(totEcl, 2);
+            dto.BankEhtiyat = Math.Round(totBank, 2);
+            dto.EclFaiz = totEad != 0 ? Math.Round(totEcl / totEad * 100m, 2) : 0;
 
             var stageReng = new Dictionary<string, string>
             {
-                ["Stage 1"] = "#10b981", ["Stage 2"] = "#f59e0b", ["Stage 3"] = "#ef4444"
+                ["Stage 1"] = "#10b981",
+                ["Stage 2"] = "#f59e0b",
+                ["Stage 3"] = "#ef4444"
             };
             foreach (var stg in new[] { "Stage 1", "Stage 2", "Stage 3" })
             {
                 if (!stageD.TryGetValue(stg, out var v)) continue;
                 dto.Stagelar.Add(new Ifrs9StageDto
                 {
-                    Stage = stg, Say = v.say, Ead = Math.Round(v.ead, 2),
+                    Stage = stg,
+                    Say = v.say,
+                    Ead = Math.Round(v.ead, 2),
                     RiskFaiz = v.ead != 0 ? Math.Round(v.ecl / v.ead * 100m, 2) : 0,
-                    Ecl = Math.Round(v.ecl, 2), BankEhtiyat = Math.Round(v.bank, 2),
+                    Ecl = Math.Round(v.ecl, 2),
+                    BankEhtiyat = Math.Round(v.bank, 2),
                     Pay = totEad != 0 ? Math.Round(v.ead / totEad * 100m, 1) : 0,
                     Reng = stageReng.GetValueOrDefault(stg, "#64748b")
                 });
@@ -1184,11 +1216,16 @@ ORDER BY c.stage, c.sahe_kodu";
             dto.Saheler = saheD.OrderByDescending(x => x.Value.ecl)
                 .Select(x => new Ifrs9SaheDto
                 {
-                    Kod = x.Key, Ad = x.Value.ad, Say = x.Value.say,
-                    Ead = Math.Round(x.Value.ead, 2), Ecl = Math.Round(x.Value.ecl, 2),
+                    Kod = x.Key,
+                    Ad = x.Value.ad,
+                    Say = x.Value.say,
+                    Ead = Math.Round(x.Value.ead, 2),
+                    Ecl = Math.Round(x.Value.ecl, 2),
                     RiskFaiz = x.Value.ead != 0 ? Math.Round(x.Value.ecl / x.Value.ead * 100m, 2) : 0,
                     Pay = totEcl != 0 ? Math.Round(x.Value.ecl / totEcl * 100m, 1) : 0,
-                    Risk1 = StageRisk(x.Key, 1), Risk2 = StageRisk(x.Key, 2), Risk3 = StageRisk(x.Key, 3)
+                    Risk1 = StageRisk(x.Key, 1),
+                    Risk2 = StageRisk(x.Key, 2),
+                    Risk3 = StageRisk(x.Key, 3)
                 }).ToList();
 
             dto.Ugurlu = true;
@@ -1212,19 +1249,19 @@ ORDER BY c.stage, c.sahe_kodu";
         static void Add(Dictionary<string, AmbHuceyre> map, string kat, string stage, decimal ead, decimal ecl_)
         {
             if (!map.TryGetValue(kat, out var h)) { h = new AmbHuceyre(); map[kat] = h; }
-            if (stage == "Stage 1")      { h.G1 += ead; h.E1 += ecl_; }
+            if (stage == "Stage 1") { h.G1 += ead; h.E1 += ecl_; }
             else if (stage == "Stage 2") { h.G2 += ead; h.E2 += ecl_; }
-            else                         { h.G3 += ead; h.E3 += ecl_; }
+            else { h.G3 += ead; h.E3 += ecl_; }
         }
 
         static void AddDpd(Dictionary<string, AmbDpdSetir> map, string qrup, int stageNo, int dpd, decimal ead)
         {
             var key = $"{qrup}|{stageNo}";
             if (!map.TryGetValue(key, out var d)) { d = new AmbDpdSetir(); map[key] = d; }
-            if (dpd <= 0)       d.Cari   += ead;
-            else if (dpd <= 30) d.D1_30  += ead;
+            if (dpd <= 0) d.Cari += ead;
+            else if (dpd <= 30) d.D1_30 += ead;
             else if (dpd <= 90) d.D31_90 += ead;
-            else                d.D90    += ead;
+            else d.D90 += ead;
         }
 
         foreach (var s in ecl.Setirler)
@@ -1358,7 +1395,7 @@ FROM birlesme GROUP BY sahe, os, cs";
 
             // A2 — ECL bölməsi: dövr sonu + dövr əvvəli (mühərrik iki tarixdə), qrup×mərhələ.
             dto.EclBaglanis = await EclQrupUzreAsync(t);
-            dto.EclAcilis   = await EclQrupUzreAsync(dto.AcilisTarix);
+            dto.EclAcilis = await EclQrupUzreAsync(dto.AcilisTarix);
 
             dto.Ugurlu = true;
         }
@@ -1471,9 +1508,14 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                     SaheKodu = Val(r, "sahe_kodu")?.ToString()?.Trim() ?? "",
                     SaheAdi = Val(r, "sahe_adi")?.ToString() ?? "",
                     Stage = Val(r, "stage")?.ToString() ?? "",
-                    F = Dec(Val(r, "f")), G = Dec(Val(r, "g")), H = Dec(Val(r, "h")),
-                    I = Dec(Val(r, "i_col")), J = Dec(Val(r, "j")), K = Dec(Val(r, "k")),
-                    M = Dec(Val(r, "m")), N = Dec(Val(r, "n"))
+                    F = Dec(Val(r, "f")),
+                    G = Dec(Val(r, "g")),
+                    H = Dec(Val(r, "h")),
+                    I = Dec(Val(r, "i_col")),
+                    J = Dec(Val(r, "j")),
+                    K = Dec(Val(r, "k")),
+                    M = Dec(Val(r, "m")),
+                    N = Dec(Val(r, "n"))
                 });
                 if (dto.P2 == 0) dto.P2 = Dec(Val(r, "p2"));
                 if (dto.Q2 == 0) dto.Q2 = Dec(Val(r, "q2"));
@@ -1532,7 +1574,7 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
         if (k.StartsWith("32")) return "1_2";                       // kənd təsərrüfatı
         if (k.StartsWith("33")) return "1_3";                       // tikinti
         if (k.StartsWith("34")) return "1_4";                       // nəqliyyat
-        if (k == "35000")       return "1_5";                       // informasiya və rabitə
+        if (k == "35000") return "1_5";                       // informasiya və rabitə
         if (k.StartsWith("35") || k.StartsWith("36")) return "1_6"; // ticarət
         if (k.StartsWith("37")) return "1_7";                       // digər qeyri-istehsal
         return "1_7";
@@ -1546,17 +1588,21 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
     {
         if (planbaglanma is not DateTime dt) return "Müddətsiz / tələbli";
         var gun = (dt.Date - t).Days;
-        if (gun <= 7)   return "≤7 gün (overnight/qısa)";
-        if (gun <= 30)  return "8–30 gün";
-        if (gun <= 90)  return "1–3 ay";
+        if (gun <= 7) return "≤7 gün (overnight/qısa)";
+        if (gun <= 30) return "8–30 gün";
+        if (gun <= 90) return "1–3 ay";
         if (gun <= 365) return "3–12 ay";
         return "12 ay+";
     }
 
     private static List<BalansMaddeDto> ToMaddeMuddet(Dictionary<string, decimal> d, decimal total) =>
         MuddetSira.Where(a => d.ContainsKey(a))
-                  .Select(a => new BalansMaddeDto { Ad = a, Mebleg = Math.Round(d[a], 2),
-                      Faiz = total != 0 ? Math.Round(d[a] / total * 100, 1) : 0 }).ToList();
+                  .Select(a => new BalansMaddeDto
+                  {
+                      Ad = a,
+                      Mebleg = Math.Round(d[a], 2),
+                      Faiz = total != 0 ? Math.Round(d[a] / total * 100, 1) : 0
+                  }).ToList();
 
     public async Task<MuhasibatMaturityDto> MaturityAsync(DateTime? tarix = null)
     {
@@ -1599,8 +1645,8 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                     Faiz_Pay = dto.CemAxin != 0 ? Math.Round(cem / dto.CemAxin * 100, 1) : 0
                 });
             }
-            dto.Axin1Ay  = dto.Qutular[0].Cem;
-            dto.Axin3Ay  = dto.Qutular[1].Kumulyativ;
+            dto.Axin1Ay = dto.Qutular[0].Cem;
+            dto.Axin3Ay = dto.Qutular[1].Kumulyativ;
             dto.Axin12Ay = dto.Qutular[3].Kumulyativ;
 
             // Kontekst — tələbli depozit bazası + HQLA (likvid tampon).
@@ -1610,7 +1656,7 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
             if (cr != null)
             {
                 dto.TelebliDepozit = Math.Round(Dec(Val(cr, "depozit")), 2);
-                dto.Hqla           = Math.Round(Dec(Val(cr, "hqla")), 2);
+                dto.Hqla = Math.Round(Dec(Val(cr, "hqla")), 2);
             }
 
             dto.Ugurlu = true;
@@ -1671,9 +1717,9 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                 }
             }
 
-            dto.LikvidAktiv    = Math.Round(likvid, 2);
-            dto.UmumiOhdelik   = Math.Round(ohdelik, 2);
-            dto.AniLikvidlik   = ohdelik != 0 ? Math.Round(likvid / ohdelik * 100, 1) : 0;
+            dto.LikvidAktiv = Math.Round(likvid, 2);
+            dto.UmumiOhdelik = Math.Round(ohdelik, 2);
+            dto.AniLikvidlik = ohdelik != 0 ? Math.Round(likvid / ohdelik * 100, 1) : 0;
             dto.LikvidAktivPay = aktiv != 0 ? Math.Round(likvid / aktiv * 100, 1) : 0;
             dto.LikvidStruktur = ToMadde(likvidD, likvid);
             dto.ValyutaBolgusu = ToMadde(valyutaD, likvid);
@@ -1681,11 +1727,11 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
             // Təxmini LCR — Level 2 haircut valyutaya görə (IRR 50%, digər 25%); net outflow = fiziki×10% + hüquqi×40%
             var hqla = likvid - level2Kesir;
             var netMex = fizikiDep * 0.10m + huquqiDep * 0.40m;
-            dto.Hqla          = Math.Round(hqla, 2);
+            dto.Hqla = Math.Round(hqla, 2);
             dto.FizikiDepozit = Math.Round(fizikiDep, 2);
             dto.HuquqiDepozit = Math.Round(huquqiDep, 2);
-            dto.XalisMexaric  = Math.Round(netMex, 2);
-            dto.Lcr           = netMex != 0 ? Math.Round(hqla / netMex * 100, 1) : 0;
+            dto.XalisMexaric = Math.Round(netMex, 2);
+            dto.Lcr = netMex != 0 ? Math.Round(hqla / netMex * 100, 1) : 0;
 
             dto.Ugurlu = true;
         }
@@ -1765,9 +1811,12 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                 dto.Setirler.Add(new ValyutaSetirDto
                 {
                     Valyuta = v,
-                    AlisHecm = Math.Round(ah, 2), AlisAzn = Math.Round(aa, 2),
-                    SatisHecm = Math.Round(sh, 2), SatisAzn = Math.Round(sa, 2),
-                    OrtaAlisKurs = Math.Round(ortaA, 4), OrtaSatisKurs = Math.Round(ortaS, 4),
+                    AlisHecm = Math.Round(ah, 2),
+                    AlisAzn = Math.Round(aa, 2),
+                    SatisHecm = Math.Round(sh, 2),
+                    SatisAzn = Math.Round(sa, 2),
+                    OrtaAlisKurs = Math.Round(ortaA, 4),
+                    OrtaSatisKurs = Math.Round(ortaS, 4),
                     Spred = Math.Round(ortaS - ortaA, 4),
                     AcigMovqe = Math.Round(ah - sh, 2)
                 });
@@ -1829,6 +1878,34 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
         }
 
         return dto;
+    }
+
+    // Iri emanetciler uzre valyuta qaliqlari sorgusu
+    public async Task<List<IriEmanetciSatirDto>> IriEmanetciTopAsync(DateTime tarix)
+    {
+        var tar = tarix.Date;
+
+        var list = new List<IriEmanetciSatirDto>();
+
+            var sql = (await SqlAl(AdIriEmanetciler))
+                .Replace("{TARIX}", tar.ToString("dd-MM-yyyy"));
+            var rows = await _oracle.SelectAsync(sql, maxRows: 50);
+
+            foreach (var r in rows)
+            {
+                list.Add(new IriEmanetciSatirDto
+                {
+                    Tarix = tar,
+                    Regnom = Val(r, "qeyd")?.ToString() ?? "",
+                    Ad = Val(r, "ad")?.ToString() ?? "",
+                    ValyutaAzn = Dec(Val(r, "azn")),
+                    ValyutaUsdznEkvivalenti = Dec(Val(r, "usd_ekvivalentazn")),
+                    ValyutaDigerznEkvivalenti = Dec(Val(r, "diger_ekvivalentazn")),
+                    UmumiAznEkvivalenti = Dec(Val(r, "umumi_azn_ekvivalent")),
+                });
+            }
+        
+        return list;
     }
 
     // ÖS-6.1 — "Açılmış hesablar"/"Ümumi hesablar"/"Kredit hesablari" xam licsch sətirləri
@@ -1914,7 +1991,11 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
             {
                 var s = new MuhasibatOs61SetirDto
                 {
-                    BolmeNo = bolmeNo, Ad = ad, Kod = kod, AltSetir = altSetir, ElIleQeyd = elIleQeyd
+                    BolmeNo = bolmeNo,
+                    Ad = ad,
+                    Kod = kod,
+                    AltSetir = altSetir,
+                    ElIleQeyd = elIleQeyd
                 };
 
                 if (acilanShert != null)
@@ -2006,7 +2087,9 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
 
             var kod19 = new MuhasibatOs61SetirDto
             {
-                BolmeNo = "6", Ad = "Cari hesabların hüquqi statusuna görə sayı- cəmi ", Kod = 19,
+                BolmeNo = "6",
+                Ad = "Cari hesabların hüquqi statusuna görə sayı- cəmi ",
+                Kod = 19,
                 D_HesabSayiCemi = cariFizikiSetir.D_HesabSayiCemi + cariHuquqiSetir.D_HesabSayiCemi,
                 E_HesabSayiXariciValyuta = cariFizikiSetir.E_HesabSayiXariciValyuta + cariHuquqiSetir.E_HesabSayiXariciValyuta,
                 F_SahibSayi = cariFizikiSetir.F_SahibSayi + cariHuquqiSetir.F_SahibSayi,
@@ -2035,26 +2118,44 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
             kod6.K_SahibSayi = 0; // şablonda sabit 0 (dövr-sonu depozit sahib sayısı hesablanmır)
             var kod7 = new MuhasibatOs61SetirDto
             {
-                Ad = "           ondan hüquqi şəxs yaratmadan sahibkarlıq fəaliyyəti həyata keçirən ", Kod = 7, AltSetir = true,
-                D_HesabSayiCemi = 0, E_HesabSayiXariciValyuta = 0, F_SahibSayi = 0,
-                G_HesabSayiCemi = 0, H_HesabSayiXariciValyuta = 0, I_AktivCemi = 0, J_AktivXariciValyuta = 0, K_SahibSayi = 0,
+                Ad = "           ondan hüquqi şəxs yaratmadan sahibkarlıq fəaliyyəti həyata keçirən ",
+                Kod = 7,
+                AltSetir = true,
+                D_HesabSayiCemi = 0,
+                E_HesabSayiXariciValyuta = 0,
+                F_SahibSayi = 0,
+                G_HesabSayiCemi = 0,
+                H_HesabSayiXariciValyuta = 0,
+                I_AktivCemi = 0,
+                J_AktivXariciValyuta = 0,
+                K_SahibSayi = 0,
             };
             var kod8 = new MuhasibatOs61SetirDto
             {
-                BolmeNo = "2.2", Ad = "         hüquqi şəxslər", Kod = 8,
-                D_HesabSayiCemi = 0, E_HesabSayiXariciValyuta = 0, F_SahibSayi = 0,
+                BolmeNo = "2.2",
+                Ad = "         hüquqi şəxslər",
+                Kod = 8,
+                D_HesabSayiCemi = 0,
+                E_HesabSayiXariciValyuta = 0,
+                F_SahibSayi = 0,
                 G_HesabSayiCemi = movcud.Count(h => h.Qrup == "391"),
-                H_HesabSayiXariciValyuta = 0, I_AktivCemi = 0, J_AktivXariciValyuta = 0, K_SahibSayi = 0,
+                H_HesabSayiXariciValyuta = 0,
+                I_AktivCemi = 0,
+                J_AktivXariciValyuta = 0,
+                K_SahibSayi = 0,
             };
             var kod5 = new MuhasibatOs61SetirDto
             {
-                BolmeNo = "2", Ad = "Depozit hesabların hüquqi statusuna görə sayı- cəmi ", Kod = 5,
+                BolmeNo = "2",
+                Ad = "Depozit hesabların hüquqi statusuna görə sayı- cəmi ",
+                Kod = 5,
                 D_HesabSayiCemi = kod6.D_HesabSayiCemi + kod8.D_HesabSayiCemi,
                 E_HesabSayiXariciValyuta = kod6.E_HesabSayiXariciValyuta + kod8.E_HesabSayiXariciValyuta,
                 F_SahibSayi = kod6.F_SahibSayi + kod8.F_SahibSayi,
                 G_HesabSayiCemi = kod6.G_HesabSayiCemi + kod8.G_HesabSayiCemi,
                 H_HesabSayiXariciValyuta = kod6.H_HesabSayiXariciValyuta + kod8.H_HesabSayiXariciValyuta,
-                I_AktivCemi = null, J_AktivXariciValyuta = kod6.J_AktivXariciValyuta + kod8.J_AktivXariciValyuta,
+                I_AktivCemi = null,
+                J_AktivXariciValyuta = kod6.J_AktivXariciValyuta + kod8.J_AktivXariciValyuta,
                 K_SahibSayi = kod6.K_SahibSayi + kod8.K_SahibSayi,
                 ElIleQeyd = depozitManualQeyd,
             };
@@ -2069,19 +2170,30 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
             kod10.K_SahibSayi = kod5.K_SahibSayi;
             var kod11 = new MuhasibatOs61SetirDto
             {
-                BolmeNo = "3.2", Ad = "        tələbolunanadək", Kod = 11,
-                D_HesabSayiCemi = 0, E_HesabSayiXariciValyuta = 0, F_SahibSayi = 0,
-                G_HesabSayiCemi = 0, H_HesabSayiXariciValyuta = 0, I_AktivCemi = 0, J_AktivXariciValyuta = 0, K_SahibSayi = 0,
+                BolmeNo = "3.2",
+                Ad = "        tələbolunanadək",
+                Kod = 11,
+                D_HesabSayiCemi = 0,
+                E_HesabSayiXariciValyuta = 0,
+                F_SahibSayi = 0,
+                G_HesabSayiCemi = 0,
+                H_HesabSayiXariciValyuta = 0,
+                I_AktivCemi = 0,
+                J_AktivXariciValyuta = 0,
+                K_SahibSayi = 0,
             };
             var kod9 = new MuhasibatOs61SetirDto
             {
-                BolmeNo = "3", Ad = "Depozit hesabların müddətinə görə sayı- cəmi ", Kod = 9,
+                BolmeNo = "3",
+                Ad = "Depozit hesabların müddətinə görə sayı- cəmi ",
+                Kod = 9,
                 D_HesabSayiCemi = kod10.D_HesabSayiCemi + kod11.D_HesabSayiCemi,
                 E_HesabSayiXariciValyuta = kod10.E_HesabSayiXariciValyuta + kod11.E_HesabSayiXariciValyuta,
                 F_SahibSayi = kod5.F_SahibSayi,
                 G_HesabSayiCemi = kod10.G_HesabSayiCemi + kod11.G_HesabSayiCemi,
                 H_HesabSayiXariciValyuta = kod10.H_HesabSayiXariciValyuta + kod11.H_HesabSayiXariciValyuta,
-                I_AktivCemi = null, J_AktivXariciValyuta = kod10.J_AktivXariciValyuta + kod11.J_AktivXariciValyuta,
+                I_AktivCemi = null,
+                J_AktivXariciValyuta = kod10.J_AktivXariciValyuta + kod11.J_AktivXariciValyuta,
                 K_SahibSayi = kod5.K_SahibSayi,
                 ElIleQeyd = depozitManualQeyd,
             };
@@ -2100,7 +2212,9 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                 HuquqiKredit, HuquqiKredit, regnomDedup: true, jFixZero: true, aktivShert: HuquqiKreditDovrSonu);
             var kod12 = new MuhasibatOs61SetirDto
             {
-                BolmeNo = "4", Ad = "Kredit hesabların hüquqi statusuna görə sayı- cəmi", Kod = 12,
+                BolmeNo = "4",
+                Ad = "Kredit hesabların hüquqi statusuna görə sayı- cəmi",
+                Kod = 12,
                 D_HesabSayiCemi = kod13.D_HesabSayiCemi + kod15.D_HesabSayiCemi,
                 E_HesabSayiXariciValyuta = kod13.E_HesabSayiXariciValyuta + kod15.E_HesabSayiXariciValyuta,
                 F_SahibSayi = kod13.F_SahibSayi + kod15.F_SahibSayi,
@@ -2124,7 +2238,9 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                 aktivShert: h => KreditHesabiAktivDovrSonu(h) && qisaKreditQruplar.Contains(h.Qrup));
             var kod16 = new MuhasibatOs61SetirDto
             {
-                BolmeNo = "5", Ad = "Kredit hesabların müddətinə görə sayı- cəmi ", Kod = 16,
+                BolmeNo = "5",
+                Ad = "Kredit hesabların müddətinə görə sayı- cəmi ",
+                Kod = 16,
                 D_HesabSayiCemi = kod17.D_HesabSayiCemi + kod18.D_HesabSayiCemi,
                 E_HesabSayiXariciValyuta = kod17.E_HesabSayiXariciValyuta + kod18.E_HesabSayiXariciValyuta,
                 F_SahibSayi = kod12.F_SahibSayi,
@@ -2146,7 +2262,9 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
 
             var kod1 = new MuhasibatOs61SetirDto
             {
-                BolmeNo = "1", Ad = "Müştəri hesablarının hesab növünə görə sayı- cəmi ", Kod = 1,
+                BolmeNo = "1",
+                Ad = "Müştəri hesablarının hesab növünə görə sayı- cəmi ",
+                Kod = 1,
                 D_HesabSayiCemi = kod2.D_HesabSayiCemi + kod3.D_HesabSayiCemi + kod4.D_HesabSayiCemi,
                 E_HesabSayiXariciValyuta = kod2.E_HesabSayiXariciValyuta + kod3.E_HesabSayiXariciValyuta + kod4.E_HesabSayiXariciValyuta,
                 F_SahibSayi = kod4.F_SahibSayi,
@@ -2250,20 +2368,31 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                 var set = kocurmeler.Where(e => sexsShert(e) && katShert(e)).ToList();
                 setirler.Add(new MuhasibatOs62SetirDto
                 {
-                    Bolme = "Köçürmələr", SexsStatusu = sexs, Kateqoriya = kateqoriya,
-                    Sayi = set.Count, Hecm = set.Sum(e => e.Mebleg),
+                    Bolme = "Köçürmələr",
+                    SexsStatusu = sexs,
+                    Kateqoriya = kateqoriya,
+                    Sayi = set.Count,
+                    Hecm = set.Sum(e => e.Mebleg),
                 });
                 var ib = set.Where(InternetBankciligi).ToList();
                 var kagiz = set.Where(e => !InternetBankciligi(e)).ToList();
                 setirler.Add(new MuhasibatOs62SetirDto
                 {
-                    Bolme = "Köçürmələr", SexsStatusu = sexs, Kateqoriya = kateqoriya, Kanal = "İnternet bankçılıq",
-                    Sayi = ib.Count, Hecm = ib.Sum(e => e.Mebleg),
+                    Bolme = "Köçürmələr",
+                    SexsStatusu = sexs,
+                    Kateqoriya = kateqoriya,
+                    Kanal = "İnternet bankçılıq",
+                    Sayi = ib.Count,
+                    Hecm = ib.Sum(e => e.Mebleg),
                 });
                 setirler.Add(new MuhasibatOs62SetirDto
                 {
-                    Bolme = "Köçürmələr", SexsStatusu = sexs, Kateqoriya = kateqoriya, Kanal = "Kağız daşıyıcı",
-                    Sayi = kagiz.Count, Hecm = kagiz.Sum(e => e.Mebleg),
+                    Bolme = "Köçürmələr",
+                    SexsStatusu = sexs,
+                    Kateqoriya = kateqoriya,
+                    Kanal = "Kağız daşıyıcı",
+                    Sayi = kagiz.Count,
+                    Hecm = kagiz.Sum(e => e.Mebleg),
                 });
             }
 
@@ -2384,438 +2513,445 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                 case "balans-valyuta":
                 case "balans-menfeet":
                 case "likvidlik":
-                {
-                    var sql = (await SqlAl(AdBalans)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
-                    var rows = await _oracle.SelectAsync(sql, maxRows: 200000);
-                    // balans-menfeet: BalansAsync ilə EYNİ prefiks qaydası (say = siyahı) —
-                    // 50120 yalnız dekabr + 50130 bağlanıb (qalıq 0) + ildə sonrakı gün yoxdur.
-                    var menfeetPrefiks = "50130";
-                    if (s0 == "balans-menfeet" && t.Month == 12)
                     {
-                        decimal m50130 = 0m;
+                        var sql = (await SqlAl(AdBalans)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
+                        var rows = await _oracle.SelectAsync(sql, maxRows: 200000);
+                        // balans-menfeet: BalansAsync ilə EYNİ prefiks qaydası (say = siyahı) —
+                        // 50120 yalnız dekabr + 50130 bağlanıb (qalıq 0) + ildə sonrakı gün yoxdur.
+                        var menfeetPrefiks = "50130";
+                        if (s0 == "balans-menfeet" && t.Month == 12)
+                        {
+                            decimal m50130 = 0m;
+                            foreach (var r in rows)
+                                if ((Val(r, "hesab")?.ToString() ?? "").StartsWith("50130"))
+                                    m50130 += -Dec(Val(r, "qaliq"));
+                            if (m50130 == 0m && await IlinSonIsGunuMu(t)) menfeetPrefiks = "50120";
+                        }
                         foreach (var r in rows)
-                            if ((Val(r, "hesab")?.ToString() ?? "").StartsWith("50130"))
-                                m50130 += -Dec(Val(r, "qaliq"));
-                        if (m50130 == 0m && await IlinSonIsGunuMu(t)) menfeetPrefiks = "50120";
-                    }
-                    foreach (var r in rows)
-                    {
-                        var hesab = Val(r, "hesab")?.ToString() ?? "";
-                        var ad = Val(r, "ad")?.ToString() ?? "";
-                        var valKod = Val(r, "valyuta")?.ToString() ?? "";
-                        var qaliq = Dec(Val(r, "qaliq"));
-                        if (qaliq == 0m) continue;
-                        var depTip = Val(r, "dep_tip")?.ToString() ?? "X";
-                        // Öz valyutası: saldo_ish_inval AZN hesablarda 0-dır (yalnız xarici valyutada dolu),
-                        // ona görə AZN-də manat qalığını göstəririk. Digər valyutalarda inval-ı disp-in
-                        // işarəsi ilə uyğunlaşdırıb veririk (disp = ±qaliq → ±qaliq_inval).
-                        var qaliqInval = Dec(Val(r, "qaliq_inval"));
-                        decimal? InvalDisp(decimal disp) =>
-                            ValyutaAd(valKod) == "AZN" ? disp
-                            : (qaliq == 0m ? (decimal?)null : disp / qaliq * qaliqInval);
+                        {
+                            var hesab = Val(r, "hesab")?.ToString() ?? "";
+                            var ad = Val(r, "ad")?.ToString() ?? "";
+                            var valKod = Val(r, "valyuta")?.ToString() ?? "";
+                            var qaliq = Dec(Val(r, "qaliq"));
+                            if (qaliq == 0m) continue;
+                            var depTip = Val(r, "dep_tip")?.ToString() ?? "X";
+                            // Öz valyutası: saldo_ish_inval AZN hesablarda 0-dır (yalnız xarici valyutada dolu),
+                            // ona görə AZN-də manat qalığını göstəririk. Digər valyutalarda inval-ı disp-in
+                            // işarəsi ilə uyğunlaşdırıb veririk (disp = ±qaliq → ±qaliq_inval).
+                            var qaliqInval = Dec(Val(r, "qaliq_inval"));
+                            decimal? InvalDisp(decimal disp) =>
+                                ValyutaAd(valKod) == "AZN" ? disp
+                                : (qaliq == 0m ? (decimal?)null : disp / qaliq * qaliqInval);
 
-                        if (s0 == "balans-menfeet")
-                        {
-                            if (!hesab.StartsWith(menfeetPrefiks)) continue;
-                            dto.Setirler.Add(DSetir(hesab, ad, ValyutaAd(valKod), -qaliq, InvalDisp(-qaliq)));
-                            continue;
-                        }
-                        if (s0 == "likvidlik")
-                        {
-                            var lq = LikvidQrup(hesab);
-                            if (lq == null) continue;
-                            if (madde != "*" && lq != madde) continue;   // "*" → bütün likvid aktivlər
-                            var setir = DSetir(hesab, ad, ValyutaAd(valKod), qaliq, InvalDisp(qaliq));
-                            if (lq == "Cari likvid vəsaitlər")
+                            if (s0 == "balans-menfeet")
                             {
-                                // LCR haircut: IRR yalnız 50% sayılır, qalan valyutalar 75%.
-                                // Sonuncu sütun rəqəmdir (sayılan məbləğ) — başlıqda qısa qeyd,
-                                // CƏMİ də sayılan məbləğə görə hesablanır.
-                                var ceki = ValyutaAd(valKod) == "IRR" ? 0.50m : 0.75m;
-                                setir.ElaveMebleg = Math.Round(qaliq * ceki, 2);
-                                dto.ElaveReqem = true;
-                                dto.ElaveBaslik = "Sayılan";
+                                if (!hesab.StartsWith(menfeetPrefiks)) continue;
+                                dto.Setirler.Add(DSetir(hesab, ad, ValyutaAd(valKod), -qaliq, InvalDisp(-qaliq)));
+                                continue;
                             }
-                            dto.Setirler.Add(setir);
-                            continue;
-                        }
-                        if (s0 == "balans-valyuta")
-                        {
-                            if (depTip is "H" or "F") continue;      // valyuta bölgüsü yalnız aktivlərdən
-                            var (kat0, _) = Tesnif(hesab, ad);
-                            if (kat0 != "aktiv") continue;
-                            if (ValyutaAd(valKod) != madde) continue;
-                            dto.Setirler.Add(DSetir(hesab, ad, ValyutaAd(valKod), qaliq, InvalDisp(qaliq)));
-                            continue;
-                        }
+                            if (s0 == "likvidlik")
+                            {
+                                var lq = LikvidQrup(hesab);
+                                if (lq == null) continue;
+                                if (madde != "*" && lq != madde) continue;   // "*" → bütün likvid aktivlər
+                                var setir = DSetir(hesab, ad, ValyutaAd(valKod), qaliq, InvalDisp(qaliq));
+                                if (lq == "Cari likvid vəsaitlər")
+                                {
+                                    // LCR haircut: IRR yalnız 50% sayılır, qalan valyutalar 75%.
+                                    // Sonuncu sütun rəqəmdir (sayılan məbləğ) — başlıqda qısa qeyd,
+                                    // CƏMİ də sayılan məbləğə görə hesablanır.
+                                    var ceki = ValyutaAd(valKod) == "IRR" ? 0.50m : 0.75m;
+                                    setir.ElaveMebleg = Math.Round(qaliq * ceki, 2);
+                                    dto.ElaveReqem = true;
+                                    dto.ElaveBaslik = "Sayılan";
+                                }
+                                dto.Setirler.Add(setir);
+                                continue;
+                            }
+                            if (s0 == "balans-valyuta")
+                            {
+                                if (depTip is "H" or "F") continue;      // valyuta bölgüsü yalnız aktivlərdən
+                                var (kat0, _) = Tesnif(hesab, ad);
+                                if (kat0 != "aktiv") continue;
+                                if (ValyutaAd(valKod) != madde) continue;
+                                dto.Setirler.Add(DSetir(hesab, ad, ValyutaAd(valKod), qaliq, InvalDisp(qaliq)));
+                                continue;
+                            }
 
-                        // s0 == "balans": bucket etiketi BalansAsync ilə eyni.
-                        // madde "*aktiv"/"*ohdelik"/"*kapital" → total kartı (bütün kat hesabları).
-                        string kat2, bucket; decimal disp;
-                        if (depTip == "H") { kat2 = "ohdelik"; bucket = "Hüquqi şəxs depozitləri"; disp = -qaliq; }
-                        else if (depTip == "F") { kat2 = "ohdelik"; bucket = "Fiziki şəxs depozitləri"; disp = -qaliq; }
-                        else
-                        {
-                            // Faiz artıq ayrıca sətir deyil — Tesnif-dən "Müştərilərə kreditlər" qalır.
-                            var (kat, qrup) = Tesnif(hesab, ad);
-                            kat2 = kat;
-                            if (kat == "aktiv") { bucket = qrup; disp = qaliq; }
-                            else if (kat == "ohdelik") { bucket = qrup; disp = -qaliq; }
-                            else if (kat == "kapital") { bucket = "Kapital və ehtiyatlar"; disp = -qaliq; }
-                            else { bucket = "Təsnif edilməmiş"; disp = qaliq; }
+                            // s0 == "balans": bucket etiketi BalansAsync ilə eyni.
+                            // madde "*aktiv"/"*ohdelik"/"*kapital" → total kartı (bütün kat hesabları).
+                            string kat2, bucket; decimal disp;
+                            if (depTip == "H") { kat2 = "ohdelik"; bucket = "Hüquqi şəxs depozitləri"; disp = -qaliq; }
+                            else if (depTip == "F") { kat2 = "ohdelik"; bucket = "Fiziki şəxs depozitləri"; disp = -qaliq; }
+                            else
+                            {
+                                // Faiz artıq ayrıca sətir deyil — Tesnif-dən "Müştərilərə kreditlər" qalır.
+                                var (kat, qrup) = Tesnif(hesab, ad);
+                                kat2 = kat;
+                                if (kat == "aktiv") { bucket = qrup; disp = qaliq; }
+                                else if (kat == "ohdelik") { bucket = qrup; disp = -qaliq; }
+                                else if (kat == "kapital") { bucket = "Kapital və ehtiyatlar"; disp = -qaliq; }
+                                else { bucket = "Təsnif edilməmiş"; disp = qaliq; }
+                            }
+                            bool match = madde.StartsWith("*") ? ("*" + kat2 == madde) : (bucket == madde);
+                            if (!match) continue;
+                            dto.Setirler.Add(DSetir(hesab, ad, ValyutaAd(valKod), disp, InvalDisp(disp)));
                         }
-                        bool match = madde.StartsWith("*") ? ("*" + kat2 == madde) : (bucket == madde);
-                        if (!match) continue;
-                        dto.Setirler.Add(DSetir(hesab, ad, ValyutaAd(valKod), disp, InvalDisp(disp)));
+                        break;
                     }
-                    break;
-                }
 
                 case "depozit":
-                {
-                    // madde: "tip:huquqi" | "tip:fiziki" | "valyuta:<VAL>" | "musteri:<tip>:<qeyd>"
-                    var sql = (await SqlAl(AdDepozit)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
-                    var rows = await _oracle.SelectAsync(sql, maxRows: 300000);
-                    var parts = (madde ?? "").Split(':');
-                    var mod = parts.Length > 0 ? parts[0] : "";
+                    {
+                        // madde: "tip:huquqi" | "tip:fiziki" | "valyuta:<VAL>" | "musteri:<tip>:<qeyd>"
+                        var sql = (await SqlAl(AdDepozit)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
+                        var rows = await _oracle.SelectAsync(sql, maxRows: 300000);
+                        var parts = (madde ?? "").Split(':');
+                        var mod = parts.Length > 0 ? parts[0] : "";
 
-                    // Öz valyutası: AZN-də manat qalığı (inval 0-dır), digər valyutada qaliq_inval.
-                    if (mod == "musteri")
-                    {
-                        var mtip = parts.Length > 1 ? parts[1] : "";
-                        var mqeyd = parts.Length > 2 ? parts[2] : "";
-                        var accs = new List<(string hesab, string ad, string vk, decimal q, decimal? inval)>();
-                        foreach (var r in rows)
+                        // Öz valyutası: AZN-də manat qalığı (inval 0-dır), digər valyutada qaliq_inval.
+                        if (mod == "musteri")
                         {
-                            if ((Val(r, "tip")?.ToString() ?? "") != mtip) continue;
-                            if ((Val(r, "qeyd")?.ToString() ?? "") != mqeyd) continue;
-                            var q = Dec(Val(r, "qaliq"));
-                            if (q == 0m) continue;
-                            var ad = Val(r, "musteri")?.ToString() ?? "(adsız)";
-                            var vk = Val(r, "valyuta")?.ToString() ?? "";
-                            var hesab = Val(r, "hesab")?.ToString() ?? mqeyd;
-                            decimal? inval = ValyutaAd(vk) == "AZN" ? q : Dec(Val(r, "qaliq_inval"));
-                            accs.Add((hesab, ad, vk, q, inval));
-                        }
-                        // Hesab koduna görə sıralı
-                        foreach (var a in accs.OrderBy(a => a.hesab, StringComparer.Ordinal))
-                            dto.Setirler.Add(DSetir(a.hesab, a.ad, ValyutaAd(a.vk), a.q, a.inval));
-                        dto.Baslik = "Depozitor hesabları";
-                    }
-                    else
-                    {
-                        var arg = parts.Length > 1 ? parts[1] : "";
-                        // Müştəri + VALYUTA üzrə aqreqasiya — hər valyuta AYRICA sətir (qarışıq yoxdur),
-                        // öz valyutası həmişə dolur.
-                        var qruplar = new Dictionary<string, (string qeyd, string ad, string tip, string val, decimal meb, decimal inval)>();
-                        foreach (var r in rows)
-                        {
-                            var tip = Val(r, "tip")?.ToString() ?? "";
-                            var qeyd = Val(r, "qeyd")?.ToString() ?? "";
-                            var vk = Val(r, "valyuta")?.ToString() ?? "";
-                            var vad = ValyutaAd(vk);
-                            var q = Dec(Val(r, "qaliq"));
-                            if (q == 0m) continue;
-                            if (mod == "tip" && tip != arg) continue;
-                            if (mod == "valyuta" && vad != arg) continue;
-                            var ad = Val(r, "musteri")?.ToString() ?? "(adsız)";
-                            var qInval = vad == "AZN" ? q : Dec(Val(r, "qaliq_inval"));
-                            var key = tip + "|" + qeyd + "|" + vad;
-                            if (qruplar.TryGetValue(key, out var cur))
-                                qruplar[key] = (cur.qeyd, cur.ad, cur.tip, cur.val, cur.meb + q, cur.inval + qInval);
-                            else
-                                qruplar[key] = (qeyd, ad, tip, vad, q, qInval);
-                        }
-                        foreach (var g in qruplar.Values
-                                     .OrderBy(x => x.qeyd, StringComparer.Ordinal).ThenBy(x => x.val, StringComparer.Ordinal))
-                        {
-                            dto.Setirler.Add(new MuhasibatDetalSetirDto
+                            var mtip = parts.Length > 1 ? parts[1] : "";
+                            var mqeyd = parts.Length > 2 ? parts[2] : "";
+                            var accs = new List<(string hesab, string ad, string vk, decimal q, decimal? inval)>();
+                            foreach (var r in rows)
                             {
-                                Kod = g.qeyd, Ad = g.ad, Valyuta = g.val,
-                                Mebleg = Math.Round(g.meb, 2),
-                                MeblegInval = Math.Round(g.inval, 2),
-                                Elave = g.tip == "fiziki" ? "fiziki"
-                                      : g.tip == "sahibkar" ? "sahibkar" : "hüquqi"
-                            });
+                                if ((Val(r, "tip")?.ToString() ?? "") != mtip) continue;
+                                if ((Val(r, "qeyd")?.ToString() ?? "") != mqeyd) continue;
+                                var q = Dec(Val(r, "qaliq"));
+                                if (q == 0m) continue;
+                                var ad = Val(r, "musteri")?.ToString() ?? "(adsız)";
+                                var vk = Val(r, "valyuta")?.ToString() ?? "";
+                                var hesab = Val(r, "hesab")?.ToString() ?? mqeyd;
+                                decimal? inval = ValyutaAd(vk) == "AZN" ? q : Dec(Val(r, "qaliq_inval"));
+                                accs.Add((hesab, ad, vk, q, inval));
+                            }
+                            // Hesab koduna görə sıralı
+                            foreach (var a in accs.OrderBy(a => a.hesab, StringComparer.Ordinal))
+                                dto.Setirler.Add(DSetir(a.hesab, a.ad, ValyutaAd(a.vk), a.q, a.inval));
+                            dto.Baslik = "Depozitor hesabları";
                         }
+                        else
+                        {
+                            var arg = parts.Length > 1 ? parts[1] : "";
+                            // Müştəri + VALYUTA üzrə aqreqasiya — hər valyuta AYRICA sətir (qarışıq yoxdur),
+                            // öz valyutası həmişə dolur.
+                            var qruplar = new Dictionary<string, (string qeyd, string ad, string tip, string val, decimal meb, decimal inval)>();
+                            foreach (var r in rows)
+                            {
+                                var tip = Val(r, "tip")?.ToString() ?? "";
+                                var qeyd = Val(r, "qeyd")?.ToString() ?? "";
+                                var vk = Val(r, "valyuta")?.ToString() ?? "";
+                                var vad = ValyutaAd(vk);
+                                var q = Dec(Val(r, "qaliq"));
+                                if (q == 0m) continue;
+                                if (mod == "tip" && tip != arg) continue;
+                                if (mod == "valyuta" && vad != arg) continue;
+                                var ad = Val(r, "musteri")?.ToString() ?? "(adsız)";
+                                var qInval = vad == "AZN" ? q : Dec(Val(r, "qaliq_inval"));
+                                var key = tip + "|" + qeyd + "|" + vad;
+                                if (qruplar.TryGetValue(key, out var cur))
+                                    qruplar[key] = (cur.qeyd, cur.ad, cur.tip, cur.val, cur.meb + q, cur.inval + qInval);
+                                else
+                                    qruplar[key] = (qeyd, ad, tip, vad, q, qInval);
+                            }
+                            foreach (var g in qruplar.Values
+                                         .OrderBy(x => x.qeyd, StringComparer.Ordinal).ThenBy(x => x.val, StringComparer.Ordinal))
+                            {
+                                dto.Setirler.Add(new MuhasibatDetalSetirDto
+                                {
+                                    Kod = g.qeyd,
+                                    Ad = g.ad,
+                                    Valyuta = g.val,
+                                    Mebleg = Math.Round(g.meb, 2),
+                                    MeblegInval = Math.Round(g.inval, 2),
+                                    Elave = g.tip == "fiziki" ? "fiziki"
+                                          : g.tip == "sahibkar" ? "sahibkar" : "hüquqi"
+                                });
+                            }
+                        }
+                        break;
                     }
-                    break;
-                }
 
                 case "kredit":
-                {
-                    // madde: "tip:<Ad>" | "teyinat:<Ad>" | "valyuta:<VAL>" | "age:<Ad>"
-                    var sql = (await SqlAl(AdKredit)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
-                    var rows = await _oracle.SelectAsync(sql, maxRows: 300000);
-                    var parts = (madde ?? "").Split(':', 2);
-                    var mod = parts.Length > 0 ? parts[0] : "";
-                    var mval = parts.Length > 1 ? parts[1] : "";
-                    foreach (var r in rows)
                     {
-                        var kurs = Dec(Val(r, "kurs"));
-                        var esas = Dec(Val(r, "esas"));
-                        var vk = Dec(Val(r, "vk"));
-                        var gec = (int)Dec(Val(r, "gec_gun"));
-                        var qaliq = (esas + vk) * kurs;
-                        // Açıq müqavilə qalığı 0 olsa belə görünür — say drill-down ilə tutuşsun.
-                        bool uygun = mod switch
+                        // madde: "tip:<Ad>" | "teyinat:<Ad>" | "valyuta:<VAL>" | "age:<Ad>"
+                        var sql = (await SqlAl(AdKredit)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
+                        var rows = await _oracle.SelectAsync(sql, maxRows: 300000);
+                        var parts = (madde ?? "").Split(':', 2);
+                        var mod = parts.Length > 0 ? parts[0] : "";
+                        var mval = parts.Length > 1 ? parts[1] : "";
+                        foreach (var r in rows)
                         {
-                            "tip"      => TipAd((int)Dec(Val(r, "tip"))) == mval,
-                            "teyinat"  => (Val(r, "teyinat")?.ToString() ?? "(təyinatsız)") == mval,
-                            "valyuta"  => ValyutaAd(Val(r, "valyuta")?.ToString() ?? "") == mval,
-                            "age"      => AgeAd(gec) == mval,
-                            _          => false
-                        };
-                        if (!uygun) continue;
-                        var muq = Val(r, "muqavile")?.ToString() ?? "";
-                        // Müştəri adı — regnom.name_regnom (substr(licschkre,10,6)=regnom).
-                        // Ad boşdursa (regnom tapılmasa) müştəri tipinə düş ki, sətir adsız qalmasın.
-                        var musteri = Val(r, "musteri")?.ToString()?.Trim() ?? "";
-                        var tipAdi  = TipAd((int)Dec(Val(r, "tip")));
-                        dto.Setirler.Add(new MuhasibatDetalSetirDto
-                        {
-                            Kod = muq,
-                            Ad = string.IsNullOrWhiteSpace(musteri) ? tipAdi : musteri,
-                            Valyuta = ValyutaAd(Val(r, "valyuta")?.ToString() ?? ""),
-                            Mebleg = Math.Round(qaliq, 2),
-                            Elave = gec > 0 ? $"{tipAdi} · DPD {gec}" : tipAdi
-                        });
+                            var kurs = Dec(Val(r, "kurs"));
+                            var esas = Dec(Val(r, "esas"));
+                            var vk = Dec(Val(r, "vk"));
+                            var gec = (int)Dec(Val(r, "gec_gun"));
+                            var qaliq = (esas + vk) * kurs;
+                            // Açıq müqavilə qalığı 0 olsa belə görünür — say drill-down ilə tutuşsun.
+                            bool uygun = mod switch
+                            {
+                                "tip" => TipAd((int)Dec(Val(r, "tip"))) == mval,
+                                "teyinat" => (Val(r, "teyinat")?.ToString() ?? "(təyinatsız)") == mval,
+                                "valyuta" => ValyutaAd(Val(r, "valyuta")?.ToString() ?? "") == mval,
+                                "age" => AgeAd(gec) == mval,
+                                _ => false
+                            };
+                            if (!uygun) continue;
+                            var muq = Val(r, "muqavile")?.ToString() ?? "";
+                            // Müştəri adı — regnom.name_regnom (substr(licschkre,10,6)=regnom).
+                            // Ad boşdursa (regnom tapılmasa) müştəri tipinə düş ki, sətir adsız qalmasın.
+                            var musteri = Val(r, "musteri")?.ToString()?.Trim() ?? "";
+                            var tipAdi = TipAd((int)Dec(Val(r, "tip")));
+                            dto.Setirler.Add(new MuhasibatDetalSetirDto
+                            {
+                                Kod = muq,
+                                Ad = string.IsNullOrWhiteSpace(musteri) ? tipAdi : musteri,
+                                Valyuta = ValyutaAd(Val(r, "valyuta")?.ToString() ?? ""),
+                                Mebleg = Math.Round(qaliq, 2),
+                                Elave = gec > 0 ? $"{tipAdi} · DPD {gec}" : tipAdi
+                            });
+                        }
+                        dto.Setirler = dto.Setirler.OrderByDescending(x => x.Mebleg).ToList();
+                        break;
                     }
-                    dto.Setirler = dto.Setirler.OrderByDescending(x => x.Mebleg).ToList();
-                    break;
-                }
 
                 case "valyuta":
-                {
-                    // madde: "val:<VAL>" | "val:<VAL>:alis" | "val:<VAL>:satis"
-                    var sv = (son ?? DateTime.Now.Date).Date;
-                    var bv = (bas ?? sv.AddDays(-30)).Date;
-                    var sql = (await SqlAl(AdValyuta))
-                        .Replace("{BAS}", bv.ToString("dd/MM/yyyy"))
-                        .Replace("{SON}", sv.ToString("dd/MM/yyyy"));
-                    var rows = await _oracle.SelectAsync(sql, maxRows: 500000);
-                    var parts = (madde ?? "").Split(':');
-                    var mval = parts.Length > 1 ? parts[1] : "";
-                    var myon = parts.Length > 2 ? parts[2] : "";
-                    foreach (var r in rows)
                     {
-                        var yon = Val(r, "yon")?.ToString() ?? "";
-                        var val = ValyutaAd(Val(r, "val")?.ToString() ?? "");
-                        if (val != mval) continue;
-                        if (!string.IsNullOrEmpty(myon) && yon != myon) continue;
-                        var hecm = Dec(Val(r, "hecm"));
-                        var azn = Dec(Val(r, "azn"));
-                        var tarixStr = Val(r, "tarix") is DateTime dtv ? dtv.ToString("dd.MM.yyyy") : "";
-                        dto.Setirler.Add(new MuhasibatDetalSetirDto
+                        // madde: "val:<VAL>" | "val:<VAL>:alis" | "val:<VAL>:satis"
+                        var sv = (son ?? DateTime.Now.Date).Date;
+                        var bv = (bas ?? sv.AddDays(-30)).Date;
+                        var sql = (await SqlAl(AdValyuta))
+                            .Replace("{BAS}", bv.ToString("dd/MM/yyyy"))
+                            .Replace("{SON}", sv.ToString("dd/MM/yyyy"));
+                        var rows = await _oracle.SelectAsync(sql, maxRows: 500000);
+                        var parts = (madde ?? "").Split(':');
+                        var mval = parts.Length > 1 ? parts[1] : "";
+                        var myon = parts.Length > 2 ? parts[2] : "";
+                        foreach (var r in rows)
                         {
-                            Kod = tarixStr, Ad = yon == "alis" ? "Alış" : "Satış", Valyuta = val,
-                            Mebleg = Math.Round(azn, 2),
-                            Elave = $"{Math.Round(hecm, 2)} {val}"
-                        });
+                            var yon = Val(r, "yon")?.ToString() ?? "";
+                            var val = ValyutaAd(Val(r, "val")?.ToString() ?? "");
+                            if (val != mval) continue;
+                            if (!string.IsNullOrEmpty(myon) && yon != myon) continue;
+                            var hecm = Dec(Val(r, "hecm"));
+                            var azn = Dec(Val(r, "azn"));
+                            var tarixStr = Val(r, "tarix") is DateTime dtv ? dtv.ToString("dd.MM.yyyy") : "";
+                            dto.Setirler.Add(new MuhasibatDetalSetirDto
+                            {
+                                Kod = tarixStr,
+                                Ad = yon == "alis" ? "Alış" : "Satış",
+                                Valyuta = val,
+                                Mebleg = Math.Round(azn, 2),
+                                Elave = $"{Math.Round(hecm, 2)} {val}"
+                            });
+                        }
+                        break;
                     }
-                    break;
-                }
 
                 case "elaqeli":
-                {
-                    // əlaqəli tərəf — hesab-səviyyə (aqreqat "elaqeli" ilə eyni filtr).
-                    var sql = (await SqlAl(AdElaqeliDetal)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
-                    var rows = await _oracle.SelectAsync(sql, maxRows: 200000);
-                    foreach (var r in rows)
                     {
-                        var meb = Dec(Val(r, "mebleg"));
-                        if (meb == 0m) continue;
-                        // Əlaqəli tərəf adı SQL-dən gəlir (prefiks C#-da — Oracle SQL mətnində
-                        // ə hərfi client charset-də "?"-ə çevrilir, ona görə literal burada verilir).
-                        var rel = Val(r, "elave")?.ToString();
-                        dto.Setirler.Add(new MuhasibatDetalSetirDto
+                        // əlaqəli tərəf — hesab-səviyyə (aqreqat "elaqeli" ilə eyni filtr).
+                        var sql = (await SqlAl(AdElaqeliDetal)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
+                        var rows = await _oracle.SelectAsync(sql, maxRows: 200000);
+                        foreach (var r in rows)
                         {
-                            Kod = Val(r, "hesab")?.ToString() ?? "",
-                            Ad = Val(r, "ad")?.ToString() ?? "",
-                            Valyuta = ValyutaAd(Val(r, "valyuta")?.ToString() ?? ""),
-                            Mebleg = Math.Round(meb, 2),
-                            Elave = string.IsNullOrWhiteSpace(rel) ? "—" : "Əlaqəli: " + rel
-                        });
+                            var meb = Dec(Val(r, "mebleg"));
+                            if (meb == 0m) continue;
+                            // Əlaqəli tərəf adı SQL-dən gəlir (prefiks C#-da — Oracle SQL mətnində
+                            // ə hərfi client charset-də "?"-ə çevrilir, ona görə literal burada verilir).
+                            var rel = Val(r, "elave")?.ToString();
+                            dto.Setirler.Add(new MuhasibatDetalSetirDto
+                            {
+                                Kod = Val(r, "hesab")?.ToString() ?? "",
+                                Ad = Val(r, "ad")?.ToString() ?? "",
+                                Valyuta = ValyutaAd(Val(r, "valyuta")?.ToString() ?? ""),
+                                Mebleg = Math.Round(meb, 2),
+                                Elave = string.IsNullOrWhiteSpace(rel) ? "—" : "Əlaqəli: " + rel
+                            });
+                        }
+                        dto.Baslik = "Əlaqəli tərəf hesabları";
+                        break;   // SQL-dəki qrup sıralaması saxlanılır (abs re-sort yox)
                     }
-                    dto.Baslik = "Əlaqəli tərəf hesabları";
-                    break;   // SQL-dəki qrup sıralaması saxlanılır (abs re-sort yox)
-                }
 
                 case "rezident":
-                {
-                    // per-account rezident detalı — ayrıca stored sorğu (eyni case məntiqi).
-                    var sql = (await SqlAl(AdRezidentDetal)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
-                    var rows = await _oracle.SelectAsync(sql, maxRows: 200000);
-                    foreach (var r in rows)
                     {
-                        if ((Val(r, "tip")?.ToString() ?? "") != madde) continue;
-                        var meb = Dec(Val(r, "mebleg"));
-                        if (meb == 0m) continue;
-                        dto.Setirler.Add(DSetir(Val(r, "hesab")?.ToString() ?? "",
-                            Val(r, "ad")?.ToString() ?? "", null, Math.Round(meb, 2)));
+                        // per-account rezident detalı — ayrıca stored sorğu (eyni case məntiqi).
+                        var sql = (await SqlAl(AdRezidentDetal)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
+                        var rows = await _oracle.SelectAsync(sql, maxRows: 200000);
+                        foreach (var r in rows)
+                        {
+                            if ((Val(r, "tip")?.ToString() ?? "") != madde) continue;
+                            var meb = Dec(Val(r, "mebleg"));
+                            if (meb == 0m) continue;
+                            dto.Setirler.Add(DSetir(Val(r, "hesab")?.ToString() ?? "",
+                                Val(r, "ad")?.ToString() ?? "", null, Math.Round(meb, 2)));
+                        }
+                        break;
                     }
-                    break;
-                }
 
                 case "menfeet":
-                {
-                    // P&L drill-down — madde = kateqoriya adı (məs. "Kreditlər üzrə faiz").
-                    // Faiz alt-kateqoriyaları (60/61/63-64/65) ayrıca drill olunur.
-                    // Hesab-səviyyə dövriyyə, aqreqat ilə EYNİ MenfeetTesnif təsnifatı.
-                    var bb = (bas ?? new DateTime((son ?? t).Year, 1, 1)).Date;
-                    var ss = (son ?? t).Date;
-                    var sql = (await SqlAl(AdMenfeetDetal))
-                        .Replace("{BAS}", bb.ToString("dd/MM/yyyy"))
-                        .Replace("{SON}", ss.ToString("dd/MM/yyyy"));
-                    var rows = await _oracle.SelectAsync(sql, maxRows: 20000);
-                    var kursNet   = madde == "Kurs fərqi";     // 66 gəlir − 86 xərc
-                    var dilinqNet = madde == "Dilinq fərqi";   // 68 gəlir − 88 xərc
-                    // KPI kart drill-down-ları (say = kart rəqəmi):
-                    //   *nii   → faiz gəliri hesabları (+) − faiz xərci (84, −)      = NII / NIM
-                    //   *gelir → bütün gəlir hesabları (net, Kurs/Dilinq daxil)      = Əməliyyat gəliri
-                    //   *pl    → gəlir (+) − əməliyyat xərci (−, ehtiyatsız)         = Ehtiyatdan əvvəl mənfəət
-                    var kNii   = madde == "*nii";
-                    var kGelir = madde == "*gelir";
-                    var kPl    = madde == "*pl";
-                    foreach (var r in rows)
                     {
-                        var hesab = Val(r, "hesab")?.ToString() ?? "";
-                        var (kat, gelir) = MenfeetTesnif(hesab);
-                        decimal meb;
-                        if (kNii || kGelir || kPl)
+                        // P&L drill-down — madde = kateqoriya adı (məs. "Kreditlər üzrə faiz").
+                        // Faiz alt-kateqoriyaları (60/61/63-64/65) ayrıca drill olunur.
+                        // Hesab-səviyyə dövriyyə, aqreqat ilə EYNİ MenfeetTesnif təsnifatı.
+                        var bb = (bas ?? new DateTime((son ?? t).Year, 1, 1)).Date;
+                        var ss = (son ?? t).Date;
+                        var sql = (await SqlAl(AdMenfeetDetal))
+                            .Replace("{BAS}", bb.ToString("dd/MM/yyyy"))
+                            .Replace("{SON}", ss.ToString("dd/MM/yyyy"));
+                        var rows = await _oracle.SelectAsync(sql, maxRows: 20000);
+                        var kursNet = madde == "Kurs fərqi";     // 66 gəlir − 86 xərc
+                        var dilinqNet = madde == "Dilinq fərqi";   // 68 gəlir − 88 xərc
+                                                                   // KPI kart drill-down-ları (say = kart rəqəmi):
+                                                                   //   *nii   → faiz gəliri hesabları (+) − faiz xərci (84, −)      = NII / NIM
+                                                                   //   *gelir → bütün gəlir hesabları (net, Kurs/Dilinq daxil)      = Əməliyyat gəliri
+                                                                   //   *pl    → gəlir (+) − əməliyyat xərci (−, ehtiyatsız)         = Ehtiyatdan əvvəl mənfəət
+                        var kNii = madde == "*nii";
+                        var kGelir = madde == "*gelir";
+                        var kPl = madde == "*pl";
+                        foreach (var r in rows)
                         {
-                            if (kat == "Ehtiyat xərci") continue;   // ehtiyat heç birinə daxil deyil
-                            if (kNii && !(gelir && FaizGelirKatlar.Contains(kat)) && kat != "Faiz xərcləri") continue;
-                            // *gelir: kartda Kurs/Dilinq NET sayılır → zərər tərəfi (86/88) siyahıya
-                            // MƏNFİ sətir kimi daxil olmalıdır, yoxsa cəm karta bərabər olmur (say=siyahı).
-                            if (kGelir && !gelir && kat != "Kurs fərqi zərəri" && kat != "Dilinq fərqi zərəri") continue;
-                            meb = gelir ? Dec(Val(r, "kredit")) : -Dec(Val(r, "debet"));
+                            var hesab = Val(r, "hesab")?.ToString() ?? "";
+                            var (kat, gelir) = MenfeetTesnif(hesab);
+                            decimal meb;
+                            if (kNii || kGelir || kPl)
+                            {
+                                if (kat == "Ehtiyat xərci") continue;   // ehtiyat heç birinə daxil deyil
+                                if (kNii && !(gelir && FaizGelirKatlar.Contains(kat)) && kat != "Faiz xərcləri") continue;
+                                // *gelir: kartda Kurs/Dilinq NET sayılır → zərər tərəfi (86/88) siyahıya
+                                // MƏNFİ sətir kimi daxil olmalıdır, yoxsa cəm karta bərabər olmur (say=siyahı).
+                                if (kGelir && !gelir && kat != "Kurs fərqi zərəri" && kat != "Dilinq fərqi zərəri") continue;
+                                meb = gelir ? Dec(Val(r, "kredit")) : -Dec(Val(r, "debet"));
+                            }
+                            else if (kursNet)
+                            {
+                                // net kateqoriya: gəlir tərəf (66) +kredit, zərər tərəf (86) −debet.
+                                if (kat == "Kurs fərqi gəliri") meb = Dec(Val(r, "kredit"));
+                                else if (kat == "Kurs fərqi zərəri") meb = -Dec(Val(r, "debet"));
+                                else continue;
+                            }
+                            else if (dilinqNet)
+                            {
+                                // net kateqoriya: gəlir tərəf (68) +kredit, zərər tərəf (88) −debet.
+                                if (kat == "Dilinq fərqi gəliri") meb = Dec(Val(r, "kredit"));
+                                else if (kat == "Dilinq fərqi zərəri") meb = -Dec(Val(r, "debet"));
+                                else continue;
+                            }
+                            else
+                            {
+                                if (kat != madde) continue;
+                                meb = gelir ? Dec(Val(r, "kredit")) : Dec(Val(r, "debet"));
+                            }
+                            if (meb == 0m) continue;
+                            dto.Setirler.Add(DSetir(Val(r, "hesab")?.ToString() ?? "",
+                                Val(r, "ad")?.ToString() ?? "", null, Math.Round(meb, 2)));
                         }
-                        else if (kursNet)
-                        {
-                            // net kateqoriya: gəlir tərəf (66) +kredit, zərər tərəf (86) −debet.
-                            if (kat == "Kurs fərqi gəliri") meb = Dec(Val(r, "kredit"));
-                            else if (kat == "Kurs fərqi zərəri") meb = -Dec(Val(r, "debet"));
-                            else continue;
-                        }
-                        else if (dilinqNet)
-                        {
-                            // net kateqoriya: gəlir tərəf (68) +kredit, zərər tərəf (88) −debet.
-                            if (kat == "Dilinq fərqi gəliri") meb = Dec(Val(r, "kredit"));
-                            else if (kat == "Dilinq fərqi zərəri") meb = -Dec(Val(r, "debet"));
-                            else continue;
-                        }
-                        else
-                        {
-                            if (kat != madde) continue;
-                            meb = gelir ? Dec(Val(r, "kredit")) : Dec(Val(r, "debet"));
-                        }
-                        if (meb == 0m) continue;
-                        dto.Setirler.Add(DSetir(Val(r, "hesab")?.ToString() ?? "",
-                            Val(r, "ad")?.ToString() ?? "", null, Math.Round(meb, 2)));
+                        dto.Setirler = dto.Setirler.OrderByDescending(x => x.Mebleg).ToList();
+                        break;
                     }
-                    dto.Setirler = dto.Setirler.OrderByDescending(x => x.Mebleg).ToList();
-                    break;
-                }
 
                 case "kredit-keyfiyyet":
-                {
-                    // madde = təsnifat kateqoriyası (Standart/Şübhəli/...) və ya girovlu/girovsuz/restrukt.
-                    var adlar = new Dictionary<int, string>
                     {
-                        [1] = "Standart", [2] = "Nəzarət altında", [3] = "Qeyri-standart",
-                        [4] = "Şübhəli", [5] = "Ümidsiz (zərər)"
-                    };
-                    var kateqoriyaMi = adlar.Values.Contains(madde);
-                    var sql = (await SqlAl(AdKeyfiyyetDetal)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
-                    var rows = await _oracle.SelectAsync(sql, maxRows: 100000);
-                    foreach (var r in rows)
-                    {
-                        // Açıq kredit (date_close null) qalığı 0 olsa belə görünür.
-                        var qaliq = Dec(Val(r, "qaliq"));
-                        var rez = Dec(Val(r, "rez"));
-                        var restrukt = (int)Dec(Val(r, "restrukt"));
-                        var kod = (int)Dec(Val(r, "kod"));
-                        var girov = Dec(Val(r, "girov"));
-                        var girovnov = Val(r, "ad")?.ToString();
-                        if (string.IsNullOrWhiteSpace(girovnov)) girovnov = kod == 8 ? "Girovsuz" : $"Digər (#{kod})";
-                        string? elave;
-                        if (kateqoriyaMi)
+                        // madde = təsnifat kateqoriyası (Standart/Şübhəli/...) və ya girovlu/girovsuz/restrukt.
+                        var adlar = new Dictionary<int, string>
                         {
-                            if (adlar[KeyfiyyetKat(rez)] != madde) continue;
-                            elave = $"Ehtiyat: {rez:0}%";
-                        }
-                        else if (madde == "restrukt")
+                            [1] = "Standart",
+                            [2] = "Nəzarət altında",
+                            [3] = "Qeyri-standart",
+                            [4] = "Şübhəli",
+                            [5] = "Ümidsiz (zərər)"
+                        };
+                        var kateqoriyaMi = adlar.Values.Contains(madde);
+                        var sql = (await SqlAl(AdKeyfiyyetDetal)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
+                        var rows = await _oracle.SelectAsync(sql, maxRows: 100000);
+                        foreach (var r in rows)
                         {
-                            if (restrukt != 1) continue;
-                            elave = $"Ehtiyat: {rez:0}%";
+                            // Açıq kredit (date_close null) qalığı 0 olsa belə görünür.
+                            var qaliq = Dec(Val(r, "qaliq"));
+                            var rez = Dec(Val(r, "rez"));
+                            var restrukt = (int)Dec(Val(r, "restrukt"));
+                            var kod = (int)Dec(Val(r, "kod"));
+                            var girov = Dec(Val(r, "girov"));
+                            var girovnov = Val(r, "ad")?.ToString();
+                            if (string.IsNullOrWhiteSpace(girovnov)) girovnov = kod == 8 ? "Girovsuz" : $"Digər (#{kod})";
+                            string? elave;
+                            if (kateqoriyaMi)
+                            {
+                                if (adlar[KeyfiyyetKat(rez)] != madde) continue;
+                                elave = $"Ehtiyat: {rez:0}%";
+                            }
+                            else if (madde == "restrukt")
+                            {
+                                if (restrukt != 1) continue;
+                                elave = $"Ehtiyat: {rez:0}%";
+                            }
+                            else
+                            {
+                                // Girov növü üzrə.
+                                if (girovnov != madde) continue;
+                                var girovStr = girov.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture).Replace(",", " ");
+                                var ltv = girov > 0m ? $" · LTV {Math.Round(qaliq / girov * 100, 0):0}%" : "";
+                                elave = girov > 0m ? $"Girov: {girovStr} ₼{ltv}" : "—";
+                            }
+                            var setir = DSetir(Val(r, "muqavile")?.ToString() ?? "",
+                                "Tip " + (Val(r, "tip")?.ToString() ?? ""), null, Math.Round(qaliq, 2));
+                            setir.Elave = elave;
+                            dto.Setirler.Add(setir);
                         }
-                        else
-                        {
-                            // Girov növü üzrə.
-                            if (girovnov != madde) continue;
-                            var girovStr = girov.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture).Replace(",", " ");
-                            var ltv = girov > 0m ? $" · LTV {Math.Round(qaliq / girov * 100, 0):0}%" : "";
-                            elave = girov > 0m ? $"Girov: {girovStr} ₼{ltv}" : "—";
-                        }
-                        var setir = DSetir(Val(r, "muqavile")?.ToString() ?? "",
-                            "Tip " + (Val(r, "tip")?.ToString() ?? ""), null, Math.Round(qaliq, 2));
-                        setir.Elave = elave;
-                        dto.Setirler.Add(setir);
+                        dto.Setirler = dto.Setirler.OrderByDescending(x => x.Mebleg).ToList();
+                        dto.ElaveBaslik = kateqoriyaMi || madde == "restrukt" ? "Ehtiyat dərəcəsi" : "Girov / LTV";
+                        break;
                     }
-                    dto.Setirler = dto.Setirler.OrderByDescending(x => x.Mebleg).ToList();
-                    dto.ElaveBaslik = kateqoriyaMi || madde == "restrukt" ? "Ehtiyat dərəcəsi" : "Girov / LTV";
-                    break;
-                }
 
                 case "yerlesdirme":
-                {
-                    // madde: "kontragent:<Ad>" | "valyuta:<VAL>" | "muddet:<qutu>" | "amb" | "banklararasi" | "vaxti-kecmis"
-                    var sql = (await SqlAl(AdYerlesdirme)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
-                    var rows = await _oracle.SelectAsync(sql, maxRows: 5000);
-                    var parts = (madde ?? "").Split(':', 2);
-                    var mod = parts.Length > 0 ? parts[0] : "";
-                    var mval = parts.Length > 1 ? parts[1] : "";
-                    foreach (var r in rows)
                     {
-                        var hesab5 = Val(r, "hesab5")?.ToString() ?? "";
-                        var kurs = Dec(Val(r, "kurs"));
-                        var esas = Dec(Val(r, "esas"));
-                        var faiz = Dec(Val(r, "faiz"));
-                        var ehtiyatFaiz = Dec(Val(r, "ehtiyat_faiz"));
-                        var qaliq = esas * kurs;
-                        var ad = Val(r, "ad")?.ToString();
-                        if (string.IsNullOrWhiteSpace(ad)) ad = $"Hesab {hesab5}";
-                        var vad = ValyutaAd(Val(r, "valyuta")?.ToString() ?? "");
-                        var mad = MuddetQrup(Val(r, "planbaglanma"), t);
-                        var vaxtiKecmis = Val(r, "planbaglanma") is DateTime pbd && pbd.Date < t;
-                        // Açıq yerləşdirmə qalığı 0 olsa belə görünür (say drill-down ilə tutuşsun).
-                        bool uygun = mod switch
+                        // madde: "kontragent:<Ad>" | "valyuta:<VAL>" | "muddet:<qutu>" | "amb" | "banklararasi" | "vaxti-kecmis"
+                        var sql = (await SqlAl(AdYerlesdirme)).Replace("{TARIX}", t.ToString("dd/MM/yyyy"));
+                        var rows = await _oracle.SelectAsync(sql, maxRows: 5000);
+                        var parts = (madde ?? "").Split(':', 2);
+                        var mod = parts.Length > 0 ? parts[0] : "";
+                        var mval = parts.Length > 1 ? parts[1] : "";
+                        foreach (var r in rows)
                         {
-                            "kontragent"   => ad == mval,
-                            "valyuta"      => vad == mval,
-                            "muddet"       => mad == mval,
-                            "amb"          => hesab5.StartsWith("11"),
-                            "banklararasi" => !hesab5.StartsWith("11"),
-                            "vaxti-kecmis" => vaxtiKecmis,
-                            _              => false
-                        };
-                        if (!uygun) continue;
-                        var muq = Val(r, "muqavile")?.ToString() ?? "";
-                        // öz valyutası = esas (öz valyutasında qalıq); AZN-də manata bərabər.
-                        var setir = DSetir(muq, ad, vad, Math.Round(qaliq, 2), Math.Round(esas, 2));
-                        var pb = Val(r, "planbaglanma") is DateTime dtp ? dtp.ToString("dd.MM.yyyy") : "müddətsiz";
-                        // Kompakt: faiz · ehtiyat (varsa) · plan/⚠tarix.
-                        var bits = new List<string> { $"{faiz:0.##}%" };
-                        if (ehtiyatFaiz > 0) bits.Add($"ehtiyat {ehtiyatFaiz:0.##}%");
-                        bits.Add(vaxtiKecmis ? $"⚠ {pb}" : pb);
-                        setir.Elave = string.Join(" · ", bits);
-                        dto.Setirler.Add(setir);
+                            var hesab5 = Val(r, "hesab5")?.ToString() ?? "";
+                            var kurs = Dec(Val(r, "kurs"));
+                            var esas = Dec(Val(r, "esas"));
+                            var faiz = Dec(Val(r, "faiz"));
+                            var ehtiyatFaiz = Dec(Val(r, "ehtiyat_faiz"));
+                            var qaliq = esas * kurs;
+                            var ad = Val(r, "ad")?.ToString();
+                            if (string.IsNullOrWhiteSpace(ad)) ad = $"Hesab {hesab5}";
+                            var vad = ValyutaAd(Val(r, "valyuta")?.ToString() ?? "");
+                            var mad = MuddetQrup(Val(r, "planbaglanma"), t);
+                            var vaxtiKecmis = Val(r, "planbaglanma") is DateTime pbd && pbd.Date < t;
+                            // Açıq yerləşdirmə qalığı 0 olsa belə görünür (say drill-down ilə tutuşsun).
+                            bool uygun = mod switch
+                            {
+                                "kontragent" => ad == mval,
+                                "valyuta" => vad == mval,
+                                "muddet" => mad == mval,
+                                "amb" => hesab5.StartsWith("11"),
+                                "banklararasi" => !hesab5.StartsWith("11"),
+                                "vaxti-kecmis" => vaxtiKecmis,
+                                _ => false
+                            };
+                            if (!uygun) continue;
+                            var muq = Val(r, "muqavile")?.ToString() ?? "";
+                            // öz valyutası = esas (öz valyutasında qalıq); AZN-də manata bərabər.
+                            var setir = DSetir(muq, ad, vad, Math.Round(qaliq, 2), Math.Round(esas, 2));
+                            var pb = Val(r, "planbaglanma") is DateTime dtp ? dtp.ToString("dd.MM.yyyy") : "müddətsiz";
+                            // Kompakt: faiz · ehtiyat (varsa) · plan/⚠tarix.
+                            var bits = new List<string> { $"{faiz:0.##}%" };
+                            if (ehtiyatFaiz > 0) bits.Add($"ehtiyat {ehtiyatFaiz:0.##}%");
+                            bits.Add(vaxtiKecmis ? $"⚠ {pb}" : pb);
+                            setir.Elave = string.Join(" · ", bits);
+                            dto.Setirler.Add(setir);
+                        }
+                        dto.Setirler = dto.Setirler.OrderByDescending(x => x.Mebleg).ToList();
+                        dto.ElaveBaslik = "Faiz · ehtiyat · müddət";
+                        break;
                     }
-                    dto.Setirler = dto.Setirler.OrderByDescending(x => x.Mebleg).ToList();
-                    dto.ElaveBaslik = "Faiz · ehtiyat · müddət";
-                    break;
-                }
 
                 default:
                     throw new InvalidOperationException($"Naməlum sahə: {sahe}");
@@ -2845,7 +2981,9 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
     private static MuhasibatDetalSetirDto DSetir(string kod, string ad, string? val, decimal meb, decimal? invalMeb = null) =>
         new()
         {
-            Kod = kod, Ad = ad, Valyuta = val,
+            Kod = kod,
+            Ad = ad,
+            Valyuta = val,
             Mebleg = Math.Round(meb, 2),
             MeblegInval = invalMeb.HasValue ? Math.Round(invalMeb.Value, 2) : (decimal?)null
         };
@@ -2884,14 +3022,22 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
 
     private static List<BalansMaddeDto> ToMadde(Dictionary<string, decimal> d, decimal total) =>
         d.Where(x => Math.Abs(x.Value) > 0.005m).OrderByDescending(x => x.Value)
-         .Select(x => new BalansMaddeDto { Ad = x.Key, Mebleg = Math.Round(x.Value, 2),
-             Faiz = total != 0 ? Math.Round(x.Value / total * 100, 1) : 0 }).ToList();
+         .Select(x => new BalansMaddeDto
+         {
+             Ad = x.Key,
+             Mebleg = Math.Round(x.Value, 2),
+             Faiz = total != 0 ? Math.Round(x.Value / total * 100, 1) : 0
+         }).ToList();
 
     // Kanonik sıra (verilmiş massiv) ilə; siyahıda olmayan qalanlar sonda məbləğə görə.
     private static List<BalansMaddeDto> ToMaddeKanonik(Dictionary<string, decimal> d, decimal total, string[] sira)
     {
-        BalansMaddeDto Mk(string ad, decimal v) => new() { Ad = ad, Mebleg = Math.Round(v, 2),
-            Faiz = total != 0 ? Math.Round(v / total * 100, 1) : 0 };
+        BalansMaddeDto Mk(string ad, decimal v) => new()
+        {
+            Ad = ad,
+            Mebleg = Math.Round(v, 2),
+            Faiz = total != 0 ? Math.Round(v / total * 100, 1) : 0
+        };
         var res = new List<BalansMaddeDto>();
         foreach (var ad in sira)
             if (d.TryGetValue(ad, out var v) && Math.Abs(v) > 0.005m) res.Add(Mk(ad, v));
@@ -2905,8 +3051,12 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
     private static readonly string[] AgeSira = { "Cari (0 gün)", "1–30 gün", "31–90 gün", "90+ gün (NPL)" };
     private static List<BalansMaddeDto> ToMaddeSira(Dictionary<string, decimal> d, decimal total) =>
         AgeSira.Where(a => d.ContainsKey(a))
-               .Select(a => new BalansMaddeDto { Ad = a, Mebleg = Math.Round(d[a], 2),
-                   Faiz = total != 0 ? Math.Round(d[a] / total * 100, 1) : 0 }).ToList();
+               .Select(a => new BalansMaddeDto
+               {
+                   Ad = a,
+                   Mebleg = Math.Round(d[a], 2),
+                   Faiz = total != 0 ? Math.Round(d[a] / total * 100, 1) : 0
+               }).ToList();
 
     private static string TipAd(int kod) => kod switch
     {
@@ -3020,4 +3170,6 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
     // DateTime-a çevirir (18.11.2026).
     private static DateTime? DateVal(object? o) =>
         (o == null || o == DBNull.Value) ? null : Convert.ToDateTime(o);
+
+
 }

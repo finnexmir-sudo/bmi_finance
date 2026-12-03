@@ -108,6 +108,9 @@ public class HesabatController : Controller
         // istifadəçi: "heleki islenilmir" (modul hələ real istifadədə deyil).
         // Yenidən lazım olsa, yalnız bura geri əlavə et (Kod="xerc-hesabati",
         // Kateqoriya="Xərclər", Area="HR", Controller="XercHesabat", Action="Index").
+
+        new() { Kod="IriEmanetciler",Ad= "Top 20 Prudensial",Tesvir="Ən böyük qalığı olan ilk 20 müştəri — valyuta üzrə (AZN/USD/Digər) və ümumi AZN ekvivalenti ilə",
+        Kateqoriya="Aylıq",Ikon="bi-trophy",Area="Muhasibat",Controller="Hesabat",Action="IriEmanetciler"}
     };
 
     private async Task<bool> IcazeVarAsync()
@@ -654,9 +657,28 @@ public class HesabatController : Controller
     // YERLƏŞMƏ dəyişir, ona görə Kod-un ÖZÜNƏ güvənmək olmaz, bu xəritə LAZIMDIR.
     private static readonly Dictionary<int, int> Os61YeniKodXeritesi = new()
     {
-        [1] = 1, [2] = 2, [3] = 6, [4] = 4, [5] = 8, [6] = 9, [7] = 10, [8] = 11,
-        [9] = 12, [10] = 13, [11] = 14, [12] = 15, [13] = 16, [14] = 17, [15] = 18,
-        [16] = 19, [17] = 20, [18] = 21, [19] = 22, [20] = 23, [21] = 25, [22] = 27,
+        [1] = 1,
+        [2] = 2,
+        [3] = 6,
+        [4] = 4,
+        [5] = 8,
+        [6] = 9,
+        [7] = 10,
+        [8] = 11,
+        [9] = 12,
+        [10] = 13,
+        [11] = 14,
+        [12] = 15,
+        [13] = 16,
+        [14] = 17,
+        [15] = 18,
+        [16] = 19,
+        [17] = 20,
+        [18] = 21,
+        [19] = 22,
+        [20] = 23,
+        [21] = 25,
+        [22] = 27,
     };
 
     // Rəsmi AMB şablonuna ("ÖS-6" köhnə / "ÖS-Bank-6" yeni) yazır. `kodXeritesi` null-dursa
@@ -935,6 +957,55 @@ public class HesabatController : Controller
         return File(ms.ToArray(), "application/vnd.ms-excel", $"DSMF_Elave1_Hisse1_{il}_R{rub}.xls");
     }
 
+    // Iri qaliqlari olan musteriler
+    public async Task<IActionResult> IriEmanetciler(DateTime? tarix)
+    {
+        if (!await IcazeVarAsync())
+            return Forbid();
+
+        var tar = tarix ?? DateTime.Today;
+
+        var siyahi = await _service.IriEmanetciTopAsync(tar);
+
+        ViewBag.Tarix = tar;  
+        return View(siyahi);
+    }
+
+    public async Task<IActionResult> IriEmanetcilerExcel(DateTime? tarix)
+    {
+        if (!await IcazeVarAsync()) return Forbid();
+
+        var tar = tarix ?? DateTime.Today;
+        var siyahi = await _service.IriEmanetciTopAsync(tar);
+
+        var wb = new HSSFWorkbook();
+        var sh = wb.CreateSheet("Iri Emanetciler");
+        int r = 0;
+
+        Setir(sh, r++, $"İri Əmanətçilər — {tar:dd.MM.yyyy}");
+        r++;
+
+        var basliq = sh.CreateRow(r++);
+        basliq.CreateCell(0).SetCellValue("Hesab");
+        basliq.CreateCell(1).SetCellValue("Ad");
+        basliq.CreateCell(2).SetCellValue("AZN");
+        basliq.CreateCell(3).SetCellValue("USD ekvivalenti (AZN)");
+        basliq.CreateCell(4).SetCellValue("Digər ekvivalenti (AZN)");
+        basliq.CreateCell(5).SetCellValue("Ümumi AZN ekvivalenti");
+
+        foreach (var x in siyahi)
+        {
+            var row = sh.CreateRow(r++);
+            row.CreateCell(0).SetCellValue(x.Regnom);
+            row.CreateCell(1).SetCellValue(x.Ad);
+            row.CreateCell(2).SetCellValue((double)x.ValyutaAzn);
+            row.CreateCell(3).SetCellValue((double)x.ValyutaUsdznEkvivalenti);
+            row.CreateCell(4).SetCellValue((double)x.ValyutaDigerznEkvivalenti);
+            row.CreateCell(5).SetCellValue((double)x.UmumiAznEkvivalenti);
+        }
+
+        return Yukle(wb, "Iri_Emanetciler");
+    }
     // Rəsmi şablonu (UNIFIED_APPENDIX_1_EMPLOYEE_LIST.xlsx) doldur. ⚠️ Vərəqin
     // öz adı "Əlavə1_Hissə1_Muzdlu işə"dir (hüceyrə A1-dəki mətn "Hissə 1" deyir,
     // vərəq adı da bu dəfə mətnlə UYĞUNDUR — Bölmə 2-nin "Hissə 1" adlı tab-ı
@@ -1001,6 +1072,14 @@ public class HesabatController : Controller
         using var ms = new MemoryStream();
         wb.Write(ms, true);
         return ms.ToArray();
+    }
+    private static void Setir(ISheet sh, int r, string mətn) =>
+        sh.CreateRow(r).CreateCell(0).SetCellValue(mətn);
+    private FileContentResult Yukle(HSSFWorkbook wb, string ad)
+    {
+        using var ms = new MemoryStream();
+        wb.Write(ms, true);
+        return File(ms.ToArray(), "application/vnd.ms-excel", $"{ad}_{DateTime.Now:yyyyMMdd}.xls");
     }
 
     // ── DSMF Vahid Hesabat Forması — Əlavə №1 Hissə 3 (29.10.2026, pilot) ──
@@ -1357,7 +1436,7 @@ public class HesabatController : Controller
                 (11,"1_1"),(12,"1_2"),(13,"1_3"),(14,"1_4"),(15,"1_5"),(16,"1_6"),(17,"1_7"),
                 (19,"2_1"),(20,"2_2"),(21,"2_3"),(22,"2_4"),(23,"2_5"),(24,"3"),(25,"4")
             };
-            foreach (var (satir, kat) in leaf) AmbLeafYaz(ws, satir - 1,      AmbAl(m.Butun, kat));   // A
+            foreach (var (satir, kat) in leaf) AmbLeafYaz(ws, satir - 1, AmbAl(m.Butun, kat));   // A
             foreach (var (satir, kat) in leaf) AmbLeafYaz(ws, satir - 1 + 25, AmbAl(m.Xarici, kat));  // B
         }
 
@@ -1372,7 +1451,7 @@ public class HesabatController : Controller
                 (19,"dasinmaz",1),(20,"dasinmaz",2),(21,"dasinmaz",3),
                 (23,"diger",1),(24,"diger",2),(25,"diger",3),
             };
-            foreach (var (satir, qrup, stage) in dpdLeaf) AmbDpdYaz(ws12, satir - 1,      AmbDpdAl(m.Dpd, qrup, stage));        // A
+            foreach (var (satir, qrup, stage) in dpdLeaf) AmbDpdYaz(ws12, satir - 1, AmbDpdAl(m.Dpd, qrup, stage));        // A
             foreach (var (satir, qrup, stage) in dpdLeaf) AmbDpdYaz(ws12, satir - 1 + 23, AmbDpdAl(m.DpdXarici, qrup, stage));  // B
         }
 
@@ -1392,7 +1471,7 @@ public class HesabatController : Controller
                 var g = rf.Qruplar.TryGetValue(qrup, out var x) ? x : new AmbRollForward();
                 int b = aRow - 1;   // NPOI 0-əsaslı açılış sətri
                 // Cari ilin əvvəlinə qalıq / Verilmiş / Ödənilmiş — E(M1) F(M2) G(M3)
-                AmbCell(ws11, b,     4, g.A1); AmbCell(ws11, b,     5, g.A2); AmbCell(ws11, b,     6, g.A3);
+                AmbCell(ws11, b, 4, g.A1); AmbCell(ws11, b, 5, g.A2); AmbCell(ws11, b, 6, g.A3);
                 AmbCell(ws11, b + 1, 4, g.V1); AmbCell(ws11, b + 1, 5, g.V2); AmbCell(ws11, b + 1, 6, g.V3);
                 AmbCell(ws11, b + 2, 4, g.O1); AmbCell(ws11, b + 2, 5, g.O2); AmbCell(ws11, b + 2, 6, g.O3);
                 // Köçürmələr — mənbə mərhələ sütunu MƏNFİ, hədəf sütunu şablon formulu ilə (əl vurma).

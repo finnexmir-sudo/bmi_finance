@@ -76,4 +76,6 @@ public interface IMuhasibatService
     // Cem müvafiq kartdakı rəqəmlə üst-üstə düşür (eyni sorğu + eyni təsnifat).
     Task<MuhasibatDetalDto> DetalAsync(string sahe, string madde,
         DateTime? tarix = null, DateTime? bas = null, DateTime? son = null);
+    //Iri qaliqli musterilerin top siyahisi,AZN ekvivalenti uzre
+    Task<List<IriEmanetciSatirDto>> IriEmanetciTopAsync(DateTime tarix);
 }
