@@ -2238,8 +2238,7 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
             var kod17 = Setir("5.1", "        uzunmüddətli", 17, false,
                 h => KreditHesabiAktivMenbe(h) && uzunKreditQruplar.Contains(h.Qrup), h => KreditHesabiAktivMenbe(h) && uzunKreditQruplar.Contains(h.Qrup),
                 aktivShert: h => KreditHesabiAktivDovrSonu(h) && uzunKreditQruplar.Contains(h.Qrup));
-            kod17.J_AktivXariciValyuta = null;
-            kod17.ElIleQeyd = j17ManualQeyd;
+            
             var kod18 = Setir("5.2", "        qısamüddətli (360 günə qədər)", 18, false,
                 h => KreditHesabiAktivMenbe(h) && qisaKreditQruplar.Contains(h.Qrup), h => KreditHesabiAktivMenbe(h) && qisaKreditQruplar.Contains(h.Qrup),
                 jFixZero: true,
@@ -2256,7 +2255,7 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                 H_HesabSayiXariciValyuta = kod17.H_HesabSayiXariciValyuta + kod18.H_HesabSayiXariciValyuta,
                 I_AktivCemi = kod17.I_AktivCemi + kod18.I_AktivCemi,
                 J_AktivXariciValyuta = (kod17.J_AktivXariciValyuta ?? 0) + (kod18.J_AktivXariciValyuta ?? 0),
-                K_SahibSayi = kod17.K_SahibSayi + kod18.K_SahibSayi,
+                K_SahibSayi = kod12.K_SahibSayi,
             };
 
             // Kod 3 (1.2, "kredit hesabları") — D/E/F öz-özünə, G..K = Kod12-nin cəmi.
