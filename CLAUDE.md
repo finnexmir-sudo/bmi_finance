@@ -14250,6 +14250,71 @@ yenidən açıb: Kod 3-ün "HESAB SAYI" (dövrün sonuna)=643-ə, "ONDAN AKTİV"
 yaxın (31-günlük pəncərə kiçik fərq yarada bilər, bax ALTINCI DALĞA)
 çıxdığını, HƏR İKİ sütunun artıq FƏRQLİ olduğunu təsdiqləməlidir.
 
+## ÖS-6.1 — Depozit "I" Sütunu (Dövrün Sonuna Aktiv) ƏL İLƏ QEYD İDİ, İNDİ KREDİTİN ÖZ FORMULU İLƏ HESABLANIR (18-19.11.2026, KRİTİK — DÜZƏLDİLDİ)
+
+Yuxarıdaki kredit-hissəsi düzəlişlərindən (18.11.2026) sonra eyni "dövrün
+sonuna aktiv" sualı **depozit** sətirləri üçün də qoyuldu. Əvvəl Depozit
+qrupunun (`Qrup IN ('411','412')`) `I_AktivCemi`/`F_SahibSayi` sütunları
+`ElIleQeyd` (operator əl ilə yazırdı) idi — kreditdə artıq sınanmış,
+Oracle-əsaslı hesablama YOX idi.
+
+**Düzəliş — kreditin ARTIQ TƏSDİQLƏNMİŞ "dövrün sonuna aktiv" formulu
+(`movcud_dovr_sonu` bayrağı, bax yuxarı) birbaşa Depozit qrupuna da
+tətbiq edildi, yeni düstur İCAD EDİLMƏDİ:**
+
+```csharp
+bool DepozitQrup(Os61Hesab h) => h.Qrup is "411" or "412";
+...
+kod6.I_AktivCemi = SahibSayi(movcud.Where(DepozitQrup).ToList(), regnom: true);
+```
+
+`SahibSayi(..., regnom: true)` — hər depozitçinin **2 hesabı** (depozit +
+faiz hesabı) olduğu üçün REGNOM üzrə dedup edilir (`Distinct()`), kreditin
+öz sahib-sayma metodunun TƏKRAR işlədilməsi — yeni kod yazılmadı.
+
+### Canlı doğrulama — iki fərqli tarix, iki fərqli (DOĞRU) nəticə
+
+İstifadəçi real Oracle-da (PL/SQL Developer) sınadı, **ayın ortası (03-09-2023)
+ilə ayın SONU (30-09-2023) arasındaki fərqi** test edərək:
+
+| Tarix | Nəticə | Niyə |
+|---|---|---|
+| 03-09-2023 (mühasibin "Depozit" vərəqinin tarixi) | **7** | mühasibin əl ilə saxladığı tarixi siyahı ilə BİRƏ-BİR üst-üstə düşdü |
+| 30-09-2023 (ayın SON təqvim günü, ÖS-6.1-in ÖZ `D2`-si) | **0** | HƏR 7 depozitçinin 14 `licsch` sətri DƏ `date_close_licsch=04-09-2023` daşıyır — hamısı 03-09-dan 1 gün sonra bağlanıb |
+
+**İkinci sorğu şərtsiz idi** (yalnız bilinən 7 regnom-a YOX, `Qrup IN
+('411','412')`-ə uyğun gələn BÜTÜN `odb.licsch` sətirlərinə) — Oracle-un
+ÖZÜ, 30-09-2023-ə heç bir açıq depozit QALMADIĞINI təsdiqlədi. Bu, kodun
+bugu DEYİL — "dövrün sonuna aktiv" sualının DƏQIQ, gözlənilən cavabıdır.
+
+⚠️ **Mühasibin tarixi Exceli üçün "8" rəqəmi aşkar oldu, AMMA bu, KODUN
+SƏHVİ DEYİL.** İstifadəçi mühasibin sentyabr 2026-dakı Excel sənədində "8"
+yazıldığını gördü — nə 7-yə (03-09), nə 0-a (30-09) uyğun gəlmirdi.
+İstifadəçi ƏLAVƏ, ŞƏRTSİZ sorğu ilə 30-09-2023-ə DƏQIQ sıfır depozit
+olduğunu BİR DƏ təsdiqlədi və öz nəticəsinə gəldi: **"bele cixirki sehv
+yazibda, 30-09-2023 de hec bir hesab cixmadi"** — mühasibin "8" rəqəmi
+TARIXI, ƏL İLƏ yazılmış bir qeyddə SƏHV ÇIXIB, Oracle/sayt rəqəmi (0)
+DÜZGÜNDÜR.
+
+**Qayda:** tarixi, əl ilə saxlanmış bir mühasibat rəqəmi ilə Oracle-dan
+canlı hesablanan bir rəqəm UYĞUNSUZ çıxanda, əvvəlcə "kodda səhv var"
+fərziyyəsinə tələsmə — ƏVVƏLCƏ ŞƏRTSİZ, birbaşa Oracle sorğusu ilə
+HƏQİQƏTƏN nə qədər sətir olduğunu YOXLA. Bu halda Oracle-un ÖZÜ sıfır
+göstərdi — deməli səhv tarixi qeydin ÖZÜNDƏ idi, hesablama düsturunda YOX.
+
+### Əlavə — İl seçimi dropdown-u genişləndirildi
+
+`Os61.cshtml`-in il `<select>`-i `cariIl-2..cariIl+1` (2024-2027) idi —
+2023-ü (yeganə doğrulanmış test datası olan dövrü) seçmək MÜMKÜN deyildi.
+`cariIl-5..cariIl+1`-ə (2021-2027) genişləndirildi.
+
+⚠️ **Bu sessiyada `dotnet build` mümkün olmadığı üçün yalnız əl ilə
+yoxlanıldı.** İstifadəçi Visual Studio-da **Rebuild All** ilə, sonra real
+ssenari ilə yoxlamalıdır: Sentyabr 2023-ü seçib Depozit sətrinin "I"
+sütununun 0 göstərdiyini (30-09-2023-ə heç bir açıq depozit qalmadığı
+üçün — gözlənilən, düzgün nəticədir), başqa, HƏQİQƏTƏN aktiv depoziti olan
+bir ayda isə düzgün, sıfırdan böyük bir rəqəm göstərdiyini təsdiqləməlidir.
+
 ## DSMF Bölmə 2 — Şəxsi Güzəştlər HEÇ Nəzərə Alınmırdı + Maaşı Olmayan İşçiyə 200 AZN Yazılırdı (20.11.2026, KRİTİK — DÜZƏLDİLDİ)
 
 İstifadəçi iki ayrı bug bildirdi birlikdə: *"DSMF hesabatında, azad güzəştdə sən
