@@ -49,7 +49,7 @@
             <div class="mh-datef-f">
                 <label>İl</label>
                 <select name="il">
-                    @for (int y = cariIl - 2; y <= cariIl + 1; y++)
+                    @for (int y = cariIl - 5; y <= cariIl + 1; y++)
                     {
                         <option value="@y" selected="@(y == Model.Il)">@y</option>
                     }
