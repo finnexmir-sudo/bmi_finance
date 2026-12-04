@@ -2110,12 +2110,14 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
             kod4.J_AktivXariciValyuta = kod19.J_AktivXariciValyuta;
             kod4.K_SahibSayi = kod19.K_SahibSayi;
 
-            // Kod 2/5/6/9/10 (depozit) — H/J/K şablonda sabit 0, I "Depozit" vərəqindən
-            // əl ilə yazılır (Oracle-da qarşılığı yoxdur).
-            const string depozitManualQeyd = "Mənbə şablonda (Depozit vərəqi) əl ilə yazılan say — Oracle-dan avtomatik hesablanmır.";
+            // Kod 2/5/6/9/10 (depozit) — H/J şablonda sabit 0. I isə 26.12.2026-dan
+            // Oracle-dan hesablanır: licsch-in öz date_open_licsch/date_close_licsch-i
+            // (movcud → DepozitQrup) REGNOM üzrə DEDUP edilir — hər depozitçi 2 sətir
+            // (depozit+faiz) daşıyır, canlı 03-09-2023 testi ilə təsdiqlənib (7 depozitçi).
             var kod6 = Setir("2.1", "        fiziki şəxslər", 6, false,
-                DepozitQrup, h => DepozitQrup(h), hFixZero: true, jFixZero: true, elIleQeyd: depozitManualQeyd);
+                DepozitQrup, h => DepozitQrup(h), hFixZero: true, jFixZero: true);
             kod6.K_SahibSayi = 0; // şablonda sabit 0 (dövr-sonu depozit sahib sayısı hesablanmır)
+            kod6.I_AktivCemi = SahibSayi(movcud.Where(DepozitQrup).ToList(), regnom: true);
             var kod7 = new MuhasibatOs61SetirDto
             {
                 Ad = "           ondan hüquqi şəxs yaratmadan sahibkarlıq fəaliyyəti həyata keçirən ",
@@ -2154,20 +2156,23 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                 F_SahibSayi = kod6.F_SahibSayi + kod8.F_SahibSayi,
                 G_HesabSayiCemi = kod6.G_HesabSayiCemi + kod8.G_HesabSayiCemi,
                 H_HesabSayiXariciValyuta = kod6.H_HesabSayiXariciValyuta + kod8.H_HesabSayiXariciValyuta,
-                I_AktivCemi = null,
+                I_AktivCemi = kod6.I_AktivCemi + kod8.I_AktivCemi,
                 J_AktivXariciValyuta = kod6.J_AktivXariciValyuta + kod8.J_AktivXariciValyuta,
                 K_SahibSayi = kod6.K_SahibSayi + kod8.K_SahibSayi,
-                ElIleQeyd = depozitManualQeyd,
             };
             var kod2 = Setir("1.1", "       depozit hesabları (cari hesablar istisna olmaqla)", 2, false,
                 DepozitQrup, h => h.Qrup is "411" or "412" or "391",
-                hFixZero: true, jFixZero: true, elIleQeyd: depozitManualQeyd);
+                hFixZero: true, jFixZero: true);
             kod2.K_SahibSayi = kod5.K_SahibSayi;
             var kod10 = Setir("3.1", "        müddətli", 10, false,
                 DepozitQrup, h => h.Qrup is "411" or "412" or "391",
-                hFixZero: true, jFixZero: true, elIleQeyd: depozitManualQeyd);
+                hFixZero: true, jFixZero: true);
             kod10.F_SahibSayi = kod5.F_SahibSayi;
             kod10.K_SahibSayi = kod5.K_SahibSayi;
+            // "Depozit" vərəqi YALNIZ fiziki+müddətli sahibləri sayır (I16 şablonda
+            // I12 İLƏ EYNİ düstur) — kod10.I öz (391-daxil) dəstindən YOX, kod6-dan
+            // köçürülür (F/K-nın artıq yuxarıda kod5-dən köçürülməsi İLƏ EYNİ üslub).
+            kod10.I_AktivCemi = kod6.I_AktivCemi;
             var kod11 = new MuhasibatOs61SetirDto
             {
                 BolmeNo = "3.2",
@@ -2192,11 +2197,14 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                 F_SahibSayi = kod5.F_SahibSayi,
                 G_HesabSayiCemi = kod10.G_HesabSayiCemi + kod11.G_HesabSayiCemi,
                 H_HesabSayiXariciValyuta = kod10.H_HesabSayiXariciValyuta + kod11.H_HesabSayiXariciValyuta,
-                I_AktivCemi = null,
+                I_AktivCemi = kod10.I_AktivCemi + kod11.I_AktivCemi,
                 J_AktivXariciValyuta = kod10.J_AktivXariciValyuta + kod11.J_AktivXariciValyuta,
                 K_SahibSayi = kod5.K_SahibSayi,
-                ElIleQeyd = depozitManualQeyd,
             };
+            // Şablonda I8 = I15 (kod2.I = kod9.I) — kod2-nin öz (391-daxil) dəstindən YOX,
+            // "Depozit hesabların müddətinə görə cəmi"-dən (K-nın yuxarıda artıq etdiyi
+            // "kod5-dən köçür" üslubunun eynisi, fərqli bir sütun üzrə).
+            kod2.I_AktivCemi = kod9.I_AktivCemi;
 
             // Kod 13/14/15 (kredit — fiziki/sahibkar/hüquqi) — regnom-əsaslı dedup.
             // acilanShert = "bu ay açılan" (ledger-açılma tarixi), movcudShert =
