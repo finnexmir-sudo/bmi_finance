@@ -12,6 +12,7 @@ public class HRMeslehetciService : IHRMeslehetciService
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<HRMeslehetciService> _logger;
+    private readonly IAiIstifadeJurnaliService _aiJurnal;
     private readonly string _apiKey;
 
     private const string ApiUrl    = "https://api.anthropic.com/v1/messages";
@@ -65,11 +66,12 @@ hamisi
 
 Sual: {1}";
 
-    public HRMeslehetciService(IHttpClientFactory httpClientFactory, IConfiguration config, ILogger<HRMeslehetciService> logger)
+    public HRMeslehetciService(IHttpClientFactory httpClientFactory, IConfiguration config, ILogger<HRMeslehetciService> logger, IAiIstifadeJurnaliService aiJurnal)
     {
         _httpClientFactory = httpClientFactory;
         _apiKey = config["Anthropic:ApiKey"] ?? "";
         _logger = logger;
+        _aiJurnal = aiJurnal;
     }
 
     // ── Mərhələ 1: Kateqoriya təyini ─────────────────────────────────────────
@@ -84,7 +86,8 @@ Sual: {1}";
         var raw = await CallApiAsync(
             systemPrompt: "Yalnız verilmiş siyahıdan bir söz qaytar. Heç bir izahat yazma.",
             userMessage: prompt,
-            maxTokens: 20);
+            maxTokens: 20,
+            aciqlama: $"Kateqoriya təyini: {sual}");
 
         var result = (raw ?? "hamisi").Trim().ToLowerInvariant();
         var gecerli = movcudKateqoriyalar.Select(k => k.ToLowerInvariant().Trim()).ToHashSet();
@@ -133,20 +136,20 @@ Cavabının SONUNA mütləq bu cümləni əlavə et: ""Mənbə: {menbeAdi ?? "Y�
 
         messages.Add(new { role = "user", content = sual });
 
-        var cavab = await CallApiAsync(systemPrompt, messages, MaxTokens);
+        var cavab = await CallApiAsync(systemPrompt, messages, MaxTokens, aciqlama: $"Sual-cavab: {sual}");
         return cavab ?? "AI cavabı alınmadı. Zəhmət olmasa yenidən cəhd edin.";
     }
 
     // ── Köməkçi: Tək mesaj sorğusu ───────────────────────────────────────────
-    private async Task<string?> CallApiAsync(string systemPrompt, string userMessage, int maxTokens)
+    private async Task<string?> CallApiAsync(string systemPrompt, string userMessage, int maxTokens, string aciqlama)
     {
         return await CallApiAsync(systemPrompt,
             new List<object> { new { role = "user", content = userMessage } },
-            maxTokens);
+            maxTokens, aciqlama);
     }
 
     // ── Köməkçi: Çox mesajlı sorğu ───────────────────────────────────────────
-    private async Task<string?> CallApiAsync(string systemPrompt, List<object> messages, int maxTokens)
+    private async Task<string?> CallApiAsync(string systemPrompt, List<object> messages, int maxTokens, string aciqlama)
     {
         var request = new { model = Model, max_tokens = maxTokens, system = systemPrompt, messages };
 
@@ -166,6 +169,7 @@ Cavabının SONUNA mütləq bu cümləni əlavə et: ""Mənbə: {menbeAdi ?? "Y�
         catch (Exception ex)
         {
             _logger.LogError(ex, "HR Məsləhətçi AI çağırışı — api.anthropic.com-a bağlantı qurula bilmədi.");
+            await _aiJurnal.QeydEtAsync(AiModulAdi.HRMeslehetci, aciqlama, Model, ugurlu: false, xetaMetni: "Bağlantı xətası: " + ex.Message);
             return null;
         }
 
@@ -173,17 +177,31 @@ Cavabının SONUNA mütləq bu cümləni əlavə et: ""Mənbə: {menbeAdi ?? "Y�
         if (!response.IsSuccessStatusCode)
         {
             _logger.LogWarning("HR Məsləhətçi AI çağırışı uğursuz — HTTP {Status}: {Body}", (int)response.StatusCode, body);
+            await _aiJurnal.QeydEtAsync(AiModulAdi.HRMeslehetci, aciqlama, Model, ugurlu: false,
+                xetaMetni: $"HTTP {(int)response.StatusCode}: {body}");
             return null;
         }
 
         try
         {
             using var doc = JsonDocument.Parse(body);
-            return doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString();
+
+            int? inputToken = null, outputToken = null;
+            if (doc.RootElement.TryGetProperty("usage", out var usageEl))
+            {
+                if (usageEl.TryGetProperty("input_tokens", out var inTok)) inputToken = inTok.GetInt32();
+                if (usageEl.TryGetProperty("output_tokens", out var outTok)) outputToken = outTok.GetInt32();
+            }
+
+            var text = doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString();
+            await _aiJurnal.QeydEtAsync(AiModulAdi.HRMeslehetci, aciqlama, Model, ugurlu: true, inputToken, outputToken);
+            return text;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "HR Məsləhətçi AI cavabı gözlənilən formatda deyil: {Body}", body);
+            await _aiJurnal.QeydEtAsync(AiModulAdi.HRMeslehetci, aciqlama, Model, ugurlu: false,
+                xetaMetni: "Cavab formatı gözlənilmədik: " + ex.Message);
             return null;
         }
     }

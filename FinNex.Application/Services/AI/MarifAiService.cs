@@ -1,6 +1,7 @@
 using FinNex.Application.Common.Results;
 using FinNex.Application.DTOs.Marif;
 using FinNex.Application.Interfaces.AI;
+using FinNex.Domain.Entities.AI;
 using FinNex.Domain.Entities.Marif;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -20,17 +21,19 @@ namespace FinNex.Application.Services.AI
     {
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly ILogger<MarifAiService> _logger;
+        private readonly IAiIstifadeJurnaliService _aiJurnal;
         private readonly string _apiKey;
 
         private const string ApiUrl = "https://api.anthropic.com/v1/messages";
         private const string Model = "claude-opus-4-7";
         private const int MaxKontekstChar = 150_000;
 
-        public MarifAiService(IHttpClientFactory httpClientFactory, IConfiguration config, ILogger<MarifAiService> logger)
+        public MarifAiService(IHttpClientFactory httpClientFactory, IConfiguration config, ILogger<MarifAiService> logger, IAiIstifadeJurnaliService aiJurnal)
         {
             _httpClientFactory = httpClientFactory;
             _apiKey = config["Anthropic:ApiKey"] ?? "";
             _logger = logger;
+            _aiJurnal = aiJurnal;
         }
 
         private const string SystemPrompt = @"Sən bankın daxili maarifləndirmə mütəxəssisisən. Sənə bir qayda/sənəd mətni
@@ -125,7 +128,8 @@ yox, QAYDANI bilərək tapmalıdır:
             // pullu çağırış boşa getdi, Parse() sakit null qaytarırdı. Hədd
             // qaldırmaq ƏLAVƏ XƏRC DEYİL — Anthropic yalnız HƏQİQƏTƏN istifadə
             // olunan tokenə görə hesablayır, max_tokens sadəcə tavandır.
-            var raw = await CallApiAsync(userMessage, Math.Min(8000, Math.Max(3000, sualSayi * 900)));
+            var raw = await CallApiAsync(userMessage, Math.Min(8000, Math.Max(3000, sualSayi * 900)),
+                $"{sualSayi} sual, mənbə {menbeMetn.Length} simvol");
             if (raw == null)
                 return Result<List<MarifSualDto>>.Fail("AI cavabı alınmadı. Zəhmət olmasa yenidən cəhd edin.");
 
@@ -242,7 +246,7 @@ yox, QAYDANI bilərək tapmalıdır:
         private static string S(JsonElement e, string prop) =>
             e.TryGetProperty(prop, out var v) ? (v.GetString() ?? "") : "";
 
-        private async Task<string?> CallApiAsync(string userMessage, int maxTokens)
+        private async Task<string?> CallApiAsync(string userMessage, int maxTokens, string aciqlama)
         {
             var request = new
             {
@@ -271,6 +275,7 @@ yox, QAYDANI bilərək tapmalıdır:
                 // bilmədi (firewall, outbound proxy və s.). "AI cavabı alınmadı" mesajı
                 // bunu göstərmir — kök səbəb YALNIZ bu logda görünür.
                 _logger.LogError(ex, "Marif AI çağırışı — api.anthropic.com-a bağlantı qurula bilmədi.");
+                await _aiJurnal.QeydEtAsync(AiModulAdi.Marif, aciqlama, Model, ugurlu: false, xetaMetni: "Bağlantı xətası: " + ex.Message);
                 return null;
             }
 
@@ -281,6 +286,8 @@ yox, QAYDANI bilərək tapmalıdır:
                 // status kodu + Anthropic-in əsl xəta mətni (açar səhvdir / kredit
                 // bitib / model adı səhvdir / rate limit...) logda qalır.
                 _logger.LogWarning("Marif AI çağırışı uğursuz — HTTP {Status}: {Body}", (int)response.StatusCode, body);
+                await _aiJurnal.QeydEtAsync(AiModulAdi.Marif, aciqlama, Model, ugurlu: false,
+                    xetaMetni: $"HTTP {(int)response.StatusCode}: {body}");
                 return null;
             }
 
@@ -299,11 +306,22 @@ yox, QAYDANI bilərək tapmalıdır:
                     _logger.LogWarning("Marif AI cavabı max_tokens həddinə görə YARIMÇIQ KƏSİLİB — JSON tamamlanmamış qalacaq.");
                 }
 
-                return doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString();
+                int? inputToken = null, outputToken = null;
+                if (doc.RootElement.TryGetProperty("usage", out var usageEl))
+                {
+                    if (usageEl.TryGetProperty("input_tokens", out var inTok)) inputToken = inTok.GetInt32();
+                    if (usageEl.TryGetProperty("output_tokens", out var outTok)) outputToken = outTok.GetInt32();
+                }
+
+                var text = doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString();
+                await _aiJurnal.QeydEtAsync(AiModulAdi.Marif, aciqlama, Model, ugurlu: true, inputToken, outputToken);
+                return text;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Marif AI cavabı gözlənilən formatda deyil: {Body}", body);
+                await _aiJurnal.QeydEtAsync(AiModulAdi.Marif, aciqlama, Model, ugurlu: false,
+                    xetaMetni: "Cavab formatı gözlənilmədik: " + ex.Message);
                 return null;
             }
         }

@@ -1,5 +1,6 @@
 using FinNex.Application.DTOs.AI;
 using FinNex.Application.Interfaces.AI;
+using FinNex.Domain.Entities.AI;
 using FinNex.Domain.Enums;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -13,15 +14,17 @@ public class SenedAiService : ISenedAiService
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<SenedAiService> _logger;
+    private readonly IAiIstifadeJurnaliService _aiJurnal;
     private readonly string _apiKey;
     private const string ApiUrl = "https://api.anthropic.com/v1/messages";
     private const string Model = "claude-opus-4-7";
 
-    public SenedAiService(IHttpClientFactory httpClientFactory, IConfiguration config, ILogger<SenedAiService> logger)
+    public SenedAiService(IHttpClientFactory httpClientFactory, IConfiguration config, ILogger<SenedAiService> logger, IAiIstifadeJurnaliService aiJurnal)
     {
         _httpClientFactory = httpClientFactory;
         _apiKey = config["Anthropic:ApiKey"] ?? "";
         _logger = logger;
+        _aiJurnal = aiJurnal;
     }
 
     public async Task<RiskAnalizResult> AnalyzeRiskAsync(string text, string fileName)
@@ -29,7 +32,8 @@ public class SenedAiService : ISenedAiService
         if (string.IsNullOrWhiteSpace(_apiKey))
             return new RiskAnalizResult { Xeta = "AI açarı konfiqurasiya edilməyib." };
 
-        var raw = await CallApiAsync(BuildRiskPrompt(text, fileName), 2000);
+        var raw = await CallApiAsync(BuildRiskPrompt(text, fileName), 2000,
+            AiModulAdi.SenedRiskTehlili, $"Risk analizi: {fileName}");
         if (raw == null)
             return new RiskAnalizResult { Xeta = "AI cavabı alınmadı." };
 
@@ -65,7 +69,10 @@ public class SenedAiService : ISenedAiService
             prompt = BuildParametrikPrompt(senedNovu, musteriAd, gecikmeGun, meble, elaveMelumat);
         }
 
-        var raw = await CallApiAsync(prompt, 2000);
+        var aciqlama = tercumeEdilsinmi
+            ? $"Tərcümə ({hedafDil}): {senedNovu}"
+            : $"Sənəd hazırlama: {senedNovu}";
+        var raw = await CallApiAsync(prompt, 2000, AiModulAdi.SenedKonstruktoru, aciqlama);
         if (raw == null)
             return new KonstruktorResult { Xeta = "AI cavabı alınmadı." };
 
@@ -74,7 +81,7 @@ public class SenedAiService : ISenedAiService
 
     // ── HTTP ─────────────────────────────────────────────────────────────────
 
-    private async Task<string?> CallApiAsync(string prompt, int maxTokens)
+    private async Task<string?> CallApiAsync(string prompt, int maxTokens, AiModulAdi modul, string aciqlama)
     {
         var request = new
         {
@@ -99,6 +106,7 @@ public class SenedAiService : ISenedAiService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Sənəd AI çağırışı — api.anthropic.com-a bağlantı qurula bilmədi.");
+            await _aiJurnal.QeydEtAsync(modul, aciqlama, Model, ugurlu: false, xetaMetni: "Bağlantı xətası: " + ex.Message);
             return null;
         }
 
@@ -106,17 +114,31 @@ public class SenedAiService : ISenedAiService
         if (!response.IsSuccessStatusCode)
         {
             _logger.LogWarning("Sənəd AI çağırışı uğursuz — HTTP {Status}: {Body}", (int)response.StatusCode, body);
+            await _aiJurnal.QeydEtAsync(modul, aciqlama, Model, ugurlu: false,
+                xetaMetni: $"HTTP {(int)response.StatusCode}: {body}");
             return null;
         }
 
         try
         {
             using var doc = JsonDocument.Parse(body);
-            return doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString();
+
+            int? inputToken = null, outputToken = null;
+            if (doc.RootElement.TryGetProperty("usage", out var usageEl))
+            {
+                if (usageEl.TryGetProperty("input_tokens", out var inTok)) inputToken = inTok.GetInt32();
+                if (usageEl.TryGetProperty("output_tokens", out var outTok)) outputToken = outTok.GetInt32();
+            }
+
+            var text = doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString();
+            await _aiJurnal.QeydEtAsync(modul, aciqlama, Model, ugurlu: true, inputToken, outputToken);
+            return text;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Sənəd AI cavabı gözlənilən formatda deyil: {Body}", body);
+            await _aiJurnal.QeydEtAsync(modul, aciqlama, Model, ugurlu: false,
+                xetaMetni: "Cavab formatı gözlənilmədik: " + ex.Message);
             return null;
         }
     }
@@ -249,14 +271,15 @@ public class SenedAiService : ISenedAiService
             return new KonstruktorResult { Xeta = "AI açarı konfiqurasiya edilməyib." };
 
         var prompt = BuildOcrPrompt(tercumeEdilsinmi, hedafDil);
-        var raw = await CallApiWithImageAsync(imageBytes, mediaType, prompt, 3000);
+        var aciqlama = tercumeEdilsinmi ? $"OCR + tərcümə ({hedafDil})" : "OCR";
+        var raw = await CallApiWithImageAsync(imageBytes, mediaType, prompt, 3000, aciqlama);
         if (raw == null)
             return new KonstruktorResult { Xeta = "AI cavabı alınmadı." };
 
         return new KonstruktorResult { GeneratedContent = raw.Trim(), IsHtml = tercumeEdilsinmi };
     }
 
-    private async Task<string?> CallApiWithImageAsync(byte[] imageBytes, string mediaType, string textPrompt, int maxTokens)
+    private async Task<string?> CallApiWithImageAsync(byte[] imageBytes, string mediaType, string textPrompt, int maxTokens, string aciqlama)
     {
         var request = new
         {
@@ -301,6 +324,7 @@ public class SenedAiService : ISenedAiService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Sənəd AI (OCR) çağırışı — api.anthropic.com-a bağlantı qurula bilmədi.");
+            await _aiJurnal.QeydEtAsync(AiModulAdi.SenedOcr, aciqlama, Model, ugurlu: false, xetaMetni: "Bağlantı xətası: " + ex.Message);
             return null;
         }
 
@@ -308,17 +332,31 @@ public class SenedAiService : ISenedAiService
         if (!response.IsSuccessStatusCode)
         {
             _logger.LogWarning("Sənəd AI (OCR) çağırışı uğursuz — HTTP {Status}: {Body}", (int)response.StatusCode, body);
+            await _aiJurnal.QeydEtAsync(AiModulAdi.SenedOcr, aciqlama, Model, ugurlu: false,
+                xetaMetni: $"HTTP {(int)response.StatusCode}: {body}");
             return null;
         }
 
         try
         {
             using var doc = JsonDocument.Parse(body);
-            return doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString();
+
+            int? inputToken = null, outputToken = null;
+            if (doc.RootElement.TryGetProperty("usage", out var usageEl))
+            {
+                if (usageEl.TryGetProperty("input_tokens", out var inTok)) inputToken = inTok.GetInt32();
+                if (usageEl.TryGetProperty("output_tokens", out var outTok)) outputToken = outTok.GetInt32();
+            }
+
+            var text = doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString();
+            await _aiJurnal.QeydEtAsync(AiModulAdi.SenedOcr, aciqlama, Model, ugurlu: true, inputToken, outputToken);
+            return text;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Sənəd AI (OCR) cavabı gözlənilən formatda deyil: {Body}", body);
+            await _aiJurnal.QeydEtAsync(AiModulAdi.SenedOcr, aciqlama, Model, ugurlu: false,
+                xetaMetni: "Cavab formatı gözlənilmədik: " + ex.Message);
             return null;
         }
     }

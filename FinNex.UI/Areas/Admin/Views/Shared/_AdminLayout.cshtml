@@ -167,6 +167,12 @@
                 <i class="bi bi-clock-history"></i>
                 Fəaliyyət Jurnalı
             </a>
+
+            <a class="nav-link @(currentController == "AiIstifadeJurnali" ? "active" : "")"
+               asp-area="Admin" asp-controller="AiIstifadeJurnali" asp-action="Index">
+                <i class="bi bi-robot"></i>
+                AI İstifadə Jurnalı
+            </a>
         </nav>
 
         <a class="admin-back-link" asp-area="User" asp-controller="Dashboard" asp-action="Index">

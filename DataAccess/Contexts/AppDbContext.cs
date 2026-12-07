@@ -262,6 +262,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, int>
     public DbSet<MarifSual> MarifSuallar { get; set; }
     public DbSet<MarifTesyinat> MarifTesyinatlar { get; set; }
     public DbSet<MarifCavab> MarifCavablar { get; set; }
+    public DbSet<AiIstifadeJurnali> AiIstifadeJurnalilari { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

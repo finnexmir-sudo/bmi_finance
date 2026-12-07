@@ -1,5 +1,7 @@
 using FinNex.Application.DTOs.Communication;
+using FinNex.Application.Interfaces.AI;
 using FinNex.Application.Interfaces.Communication;
+using FinNex.Domain.Entities.AI;
 using Microsoft.Extensions.Configuration;
 using System.Net.Http;
 using System.Text;
@@ -10,14 +12,16 @@ namespace FinNex.Application.Services.Communication;
 public class AnthropicService : IAnthropicService
 {
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IAiIstifadeJurnaliService _aiJurnal;
     private readonly string _apiKey;
     private const string ApiUrl = "https://api.anthropic.com/v1/messages";
     private const string Model = "claude-opus-4-7";
 
-    public AnthropicService(IHttpClientFactory httpClientFactory, IConfiguration config)
+    public AnthropicService(IHttpClientFactory httpClientFactory, IConfiguration config, IAiIstifadeJurnaliService aiJurnal)
     {
         _httpClientFactory = httpClientFactory;
         _apiKey = config["Anthropic:ApiKey"] ?? "";
+        _aiJurnal = aiJurnal;
     }
 
     public async Task<AIMailTahlilNetic> MailTahlilEtAsync(string kimden, string movzu, string metin,
@@ -42,14 +46,38 @@ public class AnthropicService : IAnthropicService
 
         var json = JsonSerializer.Serialize(request);
         var content = new StringContent(json, Encoding.UTF8, "application/json");
+        var aciqlama = $"Mail təhlili: {movzu}";
 
-        var response = await client.PostAsync(ApiUrl, content);
+        HttpResponseMessage response;
+        try
+        {
+            response = await client.PostAsync(ApiUrl, content);
+        }
+        catch (Exception ex)
+        {
+            await _aiJurnal.QeydEtAsync(AiModulAdi.MailTehlili, aciqlama, Model, ugurlu: false, xetaMetni: "Bağlantı xətası: " + ex.Message);
+            throw;
+        }
+
         if (!response.IsSuccessStatusCode)
+        {
+            var errBody = await response.Content.ReadAsStringAsync();
+            await _aiJurnal.QeydEtAsync(AiModulAdi.MailTehlili, aciqlama, Model, ugurlu: false,
+                xetaMetni: $"HTTP {(int)response.StatusCode}: {errBody}");
             return new AIMailTahlilNetic { Xulase = $"AI cavabı alınmadı (HTTP {(int)response.StatusCode})." };
+        }
 
         var body = await response.Content.ReadAsStringAsync();
         using var doc = JsonDocument.Parse(body);
         var text = doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString() ?? "";
+
+        int? inputToken = null, outputToken = null;
+        if (doc.RootElement.TryGetProperty("usage", out var usageEl))
+        {
+            if (usageEl.TryGetProperty("input_tokens", out var inTok)) inputToken = inTok.GetInt32();
+            if (usageEl.TryGetProperty("output_tokens", out var outTok)) outputToken = outTok.GetInt32();
+        }
+        await _aiJurnal.QeydEtAsync(AiModulAdi.MailTehlili, aciqlama, Model, ugurlu: true, inputToken, outputToken);
 
         return ParseResponse(text);
     }
@@ -123,14 +151,40 @@ public class AnthropicService : IAnthropicService
 
         var json = JsonSerializer.Serialize(request);
         var content = new StringContent(json, Encoding.UTF8, "application/json");
+        var aciqlama = $"Mail cavabı: {movzu}";
 
-        var response = await client.PostAsync(ApiUrl, content);
+        HttpResponseMessage response;
+        try
+        {
+            response = await client.PostAsync(ApiUrl, content);
+        }
+        catch (Exception ex)
+        {
+            await _aiJurnal.QeydEtAsync(AiModulAdi.MailCavabHazirlama, aciqlama, Model, ugurlu: false, xetaMetni: "Bağlantı xətası: " + ex.Message);
+            throw;
+        }
+
         if (!response.IsSuccessStatusCode)
+        {
+            var errBody = await response.Content.ReadAsStringAsync();
+            await _aiJurnal.QeydEtAsync(AiModulAdi.MailCavabHazirlama, aciqlama, Model, ugurlu: false,
+                xetaMetni: $"HTTP {(int)response.StatusCode}: {errBody}");
             return $"AI cavabı alınmadı (HTTP {(int)response.StatusCode}). Cavabı özünüz yazın.";
+        }
 
         var body = await response.Content.ReadAsStringAsync();
         using var doc = JsonDocument.Parse(body);
-        return doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString() ?? "";
+        var text = doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString() ?? "";
+
+        int? inputToken = null, outputToken = null;
+        if (doc.RootElement.TryGetProperty("usage", out var usageEl))
+        {
+            if (usageEl.TryGetProperty("input_tokens", out var inTok)) inputToken = inTok.GetInt32();
+            if (usageEl.TryGetProperty("output_tokens", out var outTok)) outputToken = outTok.GetInt32();
+        }
+        await _aiJurnal.QeydEtAsync(AiModulAdi.MailCavabHazirlama, aciqlama, Model, ugurlu: true, inputToken, outputToken);
+
+        return text;
     }
 
     private static string BuildPrompt(string kimden, string movzu, string metin,

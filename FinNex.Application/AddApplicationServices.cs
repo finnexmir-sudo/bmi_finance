@@ -220,6 +220,9 @@ public static class ServiceRegistration // Class mütəq mütəq static olmalıd
         // ── AI Sənəd Modulları ─────────────────────────────
         services.AddScoped<ISenedAiService, SenedAiService>();
 
+        // ── AI İstifadə Jurnalı (07.12.2026) — Admin siyahısının mənbəyi ──
+        services.AddScoped<FinNex.Application.Interfaces.AI.IAiIstifadeJurnaliService, FinNex.Application.Services.AI.AiIstifadeJurnaliService>();
+
         // ── HR Məsləhətçi AI Modulu ────────────────────────
         services.AddScoped<IHRMeslehetciService, HRMeslehetciService>();
 

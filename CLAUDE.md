@@ -16915,3 +16915,99 @@ dəyişmədiyini; (3) YALNIZ fayl(lar) yükləyib HEÇ bir təlimat yazmadan
 "Sənədi Yarat"a basanda sənədin HAZIRLANDIĞINI (AI-nin məzmuna uyğun
 sənəd növünü özü seçdiyini); (4) HƏM fayl(lar), HƏM öz təlimatı birlikdə
 olanda nəticənin hər ikisini nəzərə aldığını təsdiqləməlidir.
+
+## Admin → "AI İstifadə Jurnalı" — Hər AI Çağırışının Modul/İstifadəçi/Token İzi (07.12.2026)
+
+İstifadəçi sualı: *"indi de gorum, bizde hemin AI nece yanasacaq tapsiriga ve
+istifade edeceyi tokeni ve ya kimlerin istifade etdiyini gore bilecem? siyahi
+olaraq? bu mumkundur?"* — audit göstərdi ki, layihədə AI (Anthropic) çağırışının
+token/istifadəçi/uğur izini saxlayan **HEÇ bir mexanizm yox idi** — sıfırdan
+quruldu.
+
+### Struktur
+
+`AiIstifadeJurnali` (yeni entity, `FinNex.Domain/Entities/AI/`) **BaseEntity-dən
+MİRAS ALIR** — `FealiyyetJurnali`-nin öz, ayrıca `User` nav-property-li
+modelindən QƏSDƏN FƏRQLİ: "kim" sualının cavabı (`YaradanIcraciId`)
+`AppDbContext.SaveChangesAsync`-in audit interceptoru ilə **AVTOMATİK**, əlavə
+kod yazmadan gəlir (bax yuxarı "YaradanIcraciId ƏL İLƏ YAZILMIR" qaydası) —
+bu dəyər `FealiyyetJurnali.UserId`-in də istifadə etdiyi EYNİ
+`GetCurrentUserId()` → `ClaimTypes.NameIdentifier` zəncirindən gəlir, deməli
+**`AppUser.Id`**-dir ("İcraçı" adına baxmayaraq, `Isci.Id` DEYİL).
+
+BaseEntity-dən miras alması `IUnitOfWork.Repository<T>()`-in (`where T :
+BaseEntity`) işlək yazma/oxuma yolunu TƏKRAR istifadə etməyə imkan verir —
+`FealiyyetJurnaliController`-in Clean Architecture-i pozan birbaşa `AppDbContext`
+inject etməsi BU modulda TƏKRARLANMADI, YENİ controller YALNIZ
+`IAiIstifadeJurnaliService`-i inject edir.
+
+**`AiModulAdi` enum** (7 dəyər: `SenedRiskTehlili`, `SenedKonstruktoru`,
+`SenedOcr`, `HRMeslehetci`, `Marif`, `MailTehlili`, `MailCavabHazirlama`) +
+`AiModulAdiExtensions.Etiket()` (TƏK mənbə, filtr dropdown-u VƏ cədvəl sütunu
+EYNİ mətni oxuyur).
+
+### Yazma tərəfi — 4 MÜSTƏQİL Anthropic-çağıran servisin HAMISI
+
+`IAiIstifadeJurnaliService.QeydEtAsync(...)` **ÇAĞIRAN TƏRƏFƏ HEÇ VAXT istisna
+ATMIR** — jurnal yazıla bilməsə belə, işçinin aldığı əsl AI cavabı bundan
+TƏSİRLƏNMİR (daxili `try/catch` + öz `ILogger`-i).
+
+Aşağıdakı DÖRD, bir-birindən TAM MÜSTƏQİL Anthropic-çağıran servisin HƏR
+BİRİNİN HƏR bir çağırış yolunda (uğur, HTTP-uğursuzluq, şəbəkə xətası, JSON-
+parse xətası) bu jurnal yazılır:
+
+| Servis | Modul | Qeyd |
+|---|---|---|
+| `SenedAiService.cs` | `SenedRiskTehlili`, `SenedKonstruktoru`, `SenedOcr` | Risk → Sənəd Analizi, Sənəd Konstruktoru, OCR |
+| `HRMeslehetciService.cs` | `HRMeslehetci` | kateqoriya təyini + sual-cavab |
+| `MarifAiService.cs` | `Marif` | sual qaralaması |
+| `AnthropicService.cs` (Communication) | `MailTehlili`, `MailCavabHazirlama` | Gələn Mail təhlili/cavab |
+
+`AnthropicService.cs`-in ÖZ, ƏVVƏLKİ **"istisna ÇAĞIRANA ötürülür"**
+davranışı (nə `ILogger`, nə `try/catch` var idi — `GelenMailController.cs`-ə
+PROPAGATE olunurdu) BİRƏ-BİR SAXLANILDI — instrumentasiya `catch (Exception
+ex) { await _aiJurnal.QeydEtAsync(...); throw; }` ilə (catch-THEN-rethrow,
+catch-and-SWALLOW YOX) edildi ki, mövcud çağıranın gözlədiyi exception-
+propagation müqaviləsi POZULMASIN.
+
+### Oxuma tərəfi — `SiyahiGetirAsync`, N+1 YOX
+
+`AiIstifadeJurnali`-nin `YaradanIcraciId`-i (int?) ilə birbaşa `AppUser`
+nav-property-si YOXDUR (BaseEntity-nin konvensiyası) — İstifadəçi adına görə
+axtarış/göstərmə **`ReytingService.cs`-in ARTIQ SINANMIŞ, TOPLU
+`UserManager<AppUser>` naxışı** ilə həll olunur:
+1. Axtarış mətni veriləndə — ƏVVƏLCƏ uyğun `AppUser.Id`-ləri BİR sorğu ilə
+   tap, SONRA jurnalı bu ID-lərə görə süz.
+2. Nəticə səhifəsi hazır olandan SONRA — sətirlərdəki bütün DİSTİNCT
+   `YaradanIcraciId`-ləri BİR DƏFƏYƏ `UserManager`-dən oxu, `Dictionary<int,
+   string>` qur, hər sətrə ad elə BU lüğətdən yapışdır. **Heç bir N+1 sorğu
+   yoxdur.**
+
+Filtrlər: Modul (enum), İstifadəçi (ad/soyad/login substring), Uğurlu/Uğursuz,
+Tarix aralığı. `QueryAll()` (filtrsiz) işlədilir — bu cədvəldə hazırda heç
+nə silinmir, amma gələcəkdə bir sətir yumşaq silinsə belə audit tarixçəsindən
+itməsin deyə ehtiyatlı seçim.
+
+### Admin ekranı
+
+`Areas/Admin/Controllers/AiIstifadeJurnaliController.cs` (`[Authorize(Roles =
+RoleNames.Admin)]`, YALNIZ servisi inject edir) + `Views/AiIstifadeJurnali/
+Index.cshtml` — `FealiyyetJurnali/Index.cshtml`-in filtr-bar/cədvəl/pagination
+strukturunu (`admin-filter-bar`, `admin-table-card`, `admin-pagination`
+siniflərini) TƏKRAR işlədir, sütunlar: Tarix, İstifadəçi, Modul, Açıqlama,
+Model, Token (In→Out), Status (uğur/uğursuzluq bədgisi, uğursuzluqda xəta
+mətni açılan alt-sətirdə). Sidebar-a "Fəaliyyət Jurnalı"nın DƏRHAL ardınca,
+EYNİ "System" bölməsinə əlavə olundu.
+
+⚠️ **Bu sessiyada `dotnet build` mümkün olmadığı üçün yalnız əl ilə
+yoxlanıldı** (DTO↔servis↔interfeys↔controller↔view beş qatının sahə adları
+bir-bir tutuşduruldu, migration-un sütun adları/tipi entity ilə bir-bir
+təsdiqləndi, DI qeydiyyatı VƏ `DbSet<AiIstifadeJurnali>`-nin mövcudluğu
+yoxlanıldı, heç bir əl ilə `new AiIstifadeJurnaliService(...)` çağırışı
+tapılmadı). İstifadəçi Visual Studio-da **Rebuild All**, `Update-Database`,
+sonra real ssenari ilə yoxlamalıdır: hər bir AI giriş nöqtəsini (Risk → Sənəd
+Analizi, Sənəd Konstruktoru, Sənəd OCR, HR Məsləhətçi, Daxili Maarifləndirmə
+sual hazırlama, Gələn Mail təhlili, Gələn Mail cavab hazırlama) işlədib,
+sonra Admin → "AI İstifadə Jurnalı" səhifəsində hər çağırışın düzgün modul/
+istifadəçi adı/model/token sayı/status ilə göründüyünü, filtrlərin
+(xüsusən İstifadəçi axtarışının) düzgün işlədiyini təsdiqləməlidir.

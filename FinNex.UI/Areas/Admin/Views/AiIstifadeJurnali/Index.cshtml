@@ -1,0 +1,273 @@
+@using FinNex.Application.DTOs.AI
+@using FinNex.Domain.Entities.AI
+@{
+    ViewData["Title"] = "AI İstifadə Jurnalı";
+
+    var netice = ViewBag.Netice as AiIstifadeJurnaliSiyahiDto ?? new AiIstifadeJurnaliSiyahiDto();
+    var setirler = netice.Setirler;
+    var total     = netice.Total;
+    var page      = netice.Page;
+    var pageCount = netice.PageCount;
+
+    var filterModul   = ViewBag.FilterModul as AiModulAdi?;
+    var filterUser     = ViewBag.FilterUser    as string ?? "";
+    var filterUgurlu    = ViewBag.FilterUgurlu   as string ?? "";
+    var filterBas       = ViewBag.FilterBas      as string ?? "";
+    var filterSon       = ViewBag.FilterSon      as string ?? "";
+
+    var ugurlu = Math.Max(0, setirler.Count(x => x.Ugurlu));
+    var uğursuz = setirler.Count - ugurlu;
+    var cemiInput = setirler.Sum(x => x.InputToken ?? 0);
+    var cemiOutput = setirler.Sum(x => x.OutputToken ?? 0);
+}
+
+<!-- Filter Bar -->
+<div class="admin-filter-bar">
+    <form method="get" asp-action="Index">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">İstifadəçi</label>
+                <input type="text" name="user" class="form-control form-control-sm"
+                       placeholder="Ad, soyad, login..." value="@filterUser" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Modul</label>
+                <select name="modul" class="form-select form-select-sm">
+                    <option value="">Hamısı</option>
+                    @foreach (var m in Enum.GetValues<AiModulAdi>())
+                    {
+                        <option value="@((int)m)" selected="@(filterModul == m)">@m.Etiket()</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Nəticə</label>
+                <select name="ugurlu" class="form-select form-select-sm">
+                    <option value="">Hamısı</option>
+                    <option value="1" selected="@(filterUgurlu == "1")">Uğurlu</option>
+                    <option value="0" selected="@(filterUgurlu == "0")">Uğursuz</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Başlanğıc</label>
+                <input type="date" name="basTarix" class="form-control form-control-sm" value="@filterBas" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Son tarix</label>
+                <input type="date" name="sonTarix" class="form-control form-control-sm" value="@filterSon" />
+            </div>
+        </div>
+        <div class="row g-2 mt-1">
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="bi bi-search"></i> Axtar
+                </button>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i> Təmizlə
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Table Card -->
+<div class="admin-table-card">
+    <div class="card-header">
+        <h5><i class="bi bi-robot me-2"></i>AI İstifadə Jurnalı</h5>
+        <span class="text-muted small">
+            Cəmi: <strong>@total</strong> qeyd
+            @if (pageCount > 1)
+            {
+                <span> · Səhifə @(page) / @(pageCount)</span>
+            }
+            @if (setirler.Count > 0)
+            {
+                <span> · Bu səhifədə: <span class="text-success">@ugurlu uğurlu</span>, <span class="text-danger">@uğursuz uğursuz</span>
+                    · <span class="aj-token">@cemiInput→@cemiOutput token</span></span>
+            }
+        </span>
+    </div>
+
+    @if (setirler.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table table-sm admin-table mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:130px">Tarix</th>
+                        <th>İstifadəçi</th>
+                        <th>Modul</th>
+                        <th>Açıqlama</th>
+                        <th style="width:110px">Model</th>
+                        <th style="width:100px" class="text-end">Token (In→Out)</th>
+                        <th style="width:80px">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in setirler)
+                    {
+                        <tr>
+                            <td class="text-nowrap text-muted small">
+                                @item.Tarix.ToString("dd.MM.yyyy HH:mm")
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.IstifadeciAdi))
+                                {
+                                    <span class="fw-semibold">@item.IstifadeciAdi</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="aj-modul-badge">@item.ModulAdi</span>
+                            </td>
+                            <td class="aj-aciq-cell" title="@item.Aciqlama">
+                                @if (!string.IsNullOrWhiteSpace(item.Aciqlama))
+                                {
+                                    @item.Aciqlama
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                                @if (!item.Ugurlu && !string.IsNullOrWhiteSpace(item.XetaMetni))
+                                {
+                                    <div class="aj-xeta-metni" title="@item.XetaMetni">@item.XetaMetni</div>
+                                }
+                            </td>
+                            <td class="text-muted small">@item.Model</td>
+                            <td class="text-end small">
+                                @if (item.InputToken.HasValue || item.OutputToken.HasValue)
+                                {
+                                    @($"{item.InputToken ?? 0}→{item.OutputToken ?? 0}")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Ugurlu)
+                                {
+                                    <span class="aj-badge aj-badge--ok"><i class="bi bi-check-circle"></i> Uğurlu</span>
+                                }
+                                else
+                                {
+                                    <span class="aj-badge aj-badge--fail"><i class="bi bi-x-circle"></i> Uğursuz</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (pageCount > 1)
+        {
+            <div class="card-footer">
+                <nav>
+                    <ul class="pagination admin-pagination justify-content-center mb-0">
+                        <li class="page-item @(page <= 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(page - 1)"
+                               asp-route-user="@filterUser"
+                               asp-route-modul="@filterModul"
+                               asp-route-ugurlu="@filterUgurlu"
+                               asp-route-basTarix="@filterBas"
+                               asp-route-sonTarix="@filterSon">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+
+                        @{
+                            var startP = Math.Max(1, page - 2);
+                            var endP   = Math.Min(pageCount, page + 2);
+                        }
+                        @for (int i = startP; i <= endP; i++)
+                        {
+                            <li class="page-item @(i == page ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@i"
+                                   asp-route-user="@filterUser"
+                                   asp-route-modul="@filterModul"
+                                   asp-route-ugurlu="@filterUgurlu"
+                                   asp-route-basTarix="@filterBas"
+                                   asp-route-sonTarix="@filterSon">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        <li class="page-item @(page >= pageCount ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(page + 1)"
+                               asp-route-user="@filterUser"
+                               asp-route-modul="@filterModul"
+                               asp-route-ugurlu="@filterUgurlu"
+                               asp-route-basTarix="@filterBas"
+                               asp-route-sonTarix="@filterSon">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="p-5 text-center">
+            <i class="bi bi-robot d-block mb-3" style="font-size:2.5rem;color:var(--admin-text-muted)"></i>
+            <h6 class="text-muted">Qeyd tapılmadı</h6>
+            <p class="text-muted small mb-0">Seçilmiş filterlərə uyğun AI çağırışı tapılmadı.</p>
+        </div>
+    }
+</div>
+
+@section Styles {
+<style>
+.aj-modul-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: #ede9fe;
+    color: #5b21b6;
+    white-space: nowrap;
+}
+.aj-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.aj-badge--ok   { background: #d1fae5; color: #065f46; }
+.aj-badge--fail { background: #fee2e2; color: #991b1b; }
+
+.aj-token { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+
+.aj-aciq-cell {
+    font-size: 0.8rem;
+    max-width: 340px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.aj-xeta-metni {
+    margin-top: 2px;
+    color: #991b1b;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+</style>
+}
