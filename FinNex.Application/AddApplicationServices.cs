@@ -28,6 +28,8 @@ using FinNex.DataAccess.UnitOfWorks;
 using FinNex.Domain.Entities.HR;
 using FinNex.Domain.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
+using FinNex.Application.Interfaces.Pid;
+using FinNex.Application.Services.Pid;
 
 namespace FinNex.Application;
 
@@ -230,5 +232,8 @@ public static class ServiceRegistration // Class mütəq mütəq static olmalıd
         services.AddScoped<FinNex.Application.Interfaces.AI.IMarifAiService, FinNex.Application.Services.AI.MarifAiService>();
         services.AddScoped<FinNex.Application.Interfaces.Marif.IMarifService, FinNex.Application.Services.Marif.MarifService>();
         services.AddScoped<FinNex.Application.Interfaces.Paylasim.IPaylasimService, FinNex.Application.Services.Paylasim.PaylasimService>();
+
+        // Sikayet Modulu ──────
+        services.AddScoped<ISikayetService, SikayetService>();
     }
 }

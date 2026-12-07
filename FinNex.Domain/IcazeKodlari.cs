@@ -32,4 +32,5 @@ public static class IcazeKodlari
     /// keçir (`ElaveRol` YOXDUR) — qalan hər kəs, Rəhbər daxil, açıq icazə alır.
     /// </summary>
     public const string GoamlBax = "goaml_bax";
+    public const string SikayetPid = "sikayet_pid";
 }

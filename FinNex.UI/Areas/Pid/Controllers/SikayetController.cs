@@ -1,0 +1,175 @@
+﻿using FinNex.Application.DTOs.Sikayet;
+using FinNex.Application.Interfaces.Pid;
+using FinNex.Application.Interfaces.Structur;
+using FinNex.Application.Services.Pid;
+using FinNex.Domain;
+using FinNex.Domain.Entities.Communication;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FinNex.UI.Areas.Pid.Controllers
+{
+    [Area("Pid")]
+    [Authorize("Admin,Pid")]
+    public class SikayetController : Controller
+    {
+        private readonly ISikayetService _sikayetService;
+        private readonly IDepartmentService _departmentService;
+        private readonly UserManager<AppUser> _userManager;
+
+        public SikayetController(ISikayetService sikayetService, IDepartmentService departmentService, UserManager<AppUser> userManager)
+        {
+            _sikayetService = sikayetService;
+            _departmentService = departmentService;
+            _userManager = userManager;
+        }
+
+        private async Task<int> CurrentIsciIdAsync()
+        {
+            var u = await _userManager.GetUserAsync(User);
+            return u?.IsciId ?? 0;
+        }
+
+        public async Task<IActionResult> Index(SikayetFiltrDto sikayetFiltrDto)
+        {
+            var siyahi = await _sikayetService.HamisiniGetirAsync(sikayetFiltrDto);
+            ViewBag.YeniSay = await _sikayetService.YeniSayAsync();
+            ViewBag.Filter = sikayetFiltrDto;
+            return View(siyahi);
+        }
+        public async Task<IActionResult> Detail(int id)
+        {
+            var dto = await _sikayetService.IdIleGetirAsync(id);
+            if (dto == null)
+                return NotFound();
+
+            ViewBag.Departamentler = await _departmentService.HamisiniGetirAsync();
+            return View(dto);
+        }
+        public IActionResult Yarat()
+        {
+            return View(new SikayetYaratDto());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Yarat(SikayetYaratDto dto)
+        {
+            if (!ModelState.IsValid)
+                return View(dto);
+            var isciId = await CurrentIsciIdAsync();
+            var id = await _sikayetService.YaratAsync(dto, isciId);
+
+            TempData["Success"] = "Şikayət qeydə alındı.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Unvanla(SikayetUnvanlaDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["Error"] = "Departament seçilməyib.";
+                return RedirectToAction(nameof(Detail), new { id = dto.SikayetId });
+            }
+
+            var isciId = await CurrentIsciIdAsync();
+            var netice = await _sikayetService.UnvanlaAsync(dto, isciId);
+            if (!netice)
+            {
+                TempData["Error"] = "Ünvanlama zamanı xəta baş verdi.";
+                return RedirectToAction(nameof(Detail), new { id = dto.SikayetId });
+            }
+            TempData["Success"] = "Şikayət ünvanlandı.";
+            return RedirectToAction(nameof(Detail), new { id = dto.SikayetId });
+        }
+
+        public async Task<IActionResult> Redakte(int id)
+        {
+            var dto= await _sikayetService.IdIleGetirAsync(id);
+            if (dto == null)
+                return NotFound();
+            if (dto.Status != SikayetStatus.Yeni)
+            {
+                TempData["Error"] = "Yalnız hələ ünvanlanmamış (Yeni) şikayət redaktə edilə bilər.";
+                return RedirectToAction(nameof(Detail), new { id });
+            }
+
+            return View(new SikayetEditDto
+            {
+                Id = dto.Id,
+                MusteriAdSoyad = dto.MusteriAdSoyad,
+                MusteriTelefon = dto.MusteriTelefon,
+                MusteriEmail = dto.MusteriEmail,
+                MusteriUnvan = dto.MusteriUnvan,
+                Metn = dto.Metn,
+                Kanali = dto.Kanali,
+                DaxilOlmaTarixi = dto.DaxilOlmaTarixi
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        //sil metodunu yazaq
+        public async Task<IActionResult> Sil(int id)
+        {
+            var isciId = await CurrentIsciIdAsync();
+            var netice = await _sikayetService.SilAsync(id, isciId);
+            if (!netice)
+            {
+                TempData["Error"] = "Şikayət silinə bilmədi.";
+                return RedirectToAction(nameof(Detail), new { id });
+            }
+            TempData["Success"] = "Şikayət silindi.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SenedYukle(int sikayetId, IFormFile fayl)
+        {
+            if (fayl == null || fayl.Length == 0)
+            {
+                TempData["Error"] = "Fayl seçilməyib.";
+                return RedirectToAction(nameof(Detail), new { id = sikayetId });
+            }
+
+            var dmsRoot = Path.Combine(@"C:\FinNex_DMS", "sikayetler");
+            Directory.CreateDirectory(dmsRoot);
+
+            var diskAdi = $"{Guid.NewGuid()}{Path.GetExtension(fayl.FileName)}";
+            await using (var fs = new FileStream(Path.Combine(dmsRoot, diskAdi), FileMode.Create))
+            {
+                await fayl.CopyToAsync(fs);
+            }
+
+            var isciId = await CurrentIsciIdAsync();
+            await _sikayetService.SenedYukleAsync(sikayetId, new SikayetSenedDto
+            {
+                FaylAdi = fayl.FileName,
+                FaylYolu = Path.Combine("sikayetler", diskAdi)
+            }, isciId);
+
+            TempData["Success"] = "Sənəd yükləndi.";
+            return RedirectToAction(nameof(Detail), new { id = sikayetId });
+        }
+
+        //Senedi sil metodu
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SenedSil(int senedId, int sikayetId)
+        {
+            var isciId = await CurrentIsciIdAsync();
+            var netice = await _sikayetService.SenedSilAsync(senedId, isciId);
+            if (!netice)
+            {
+                TempData["Error"] = "Sənəd silinə bilmədi.";
+                return RedirectToAction(nameof(Detail), new { id = sikayetId });
+            }
+            TempData["Success"] = "Sənəd silindi.";
+            return RedirectToAction(nameof(Detail), new { id = sikayetId });
+        }
+    }
+}

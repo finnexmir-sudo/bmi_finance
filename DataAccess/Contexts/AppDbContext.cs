@@ -264,6 +264,12 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, int>
     public DbSet<MarifCavab> MarifCavablar { get; set; }
     public DbSet<AiIstifadeJurnali> AiIstifadeJurnalilari { get; set; }
 
+    // =====================
+    // Sikayet
+    // =====================
+    public DbSet<Sikayet> Sikayetler { get; set; }
+    public DbSet<SikayetSened> SikayetSenedleri { get; set; }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

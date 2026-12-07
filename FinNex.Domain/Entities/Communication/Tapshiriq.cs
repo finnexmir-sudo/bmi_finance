@@ -22,6 +22,7 @@ namespace FinNex.Domain.Entities.Communication
         public string? Qeyd { get; set; }
 
         public ICollection<TapshiriqSherh> Sherhler { get; set; } = new List<TapshiriqSherh>();
+        public int? GelenMailId { get; set; }
     }
 
     public enum TapshiriqPrioritet
