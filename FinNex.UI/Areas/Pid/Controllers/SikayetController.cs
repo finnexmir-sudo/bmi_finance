@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace FinNex.UI.Areas.Pid.Controllers
 {
     [Area("Pid")]
-    [Authorize("Admin,Pid")]
+    [Authorize(Roles = "Admin,PID")]
     public class SikayetController : Controller
     {
         private readonly ISikayetService _sikayetService;
@@ -108,6 +108,25 @@ namespace FinNex.UI.Areas.Pid.Controllers
                 Kanali = dto.Kanali,
                 DaxilOlmaTarixi = dto.DaxilOlmaTarixi
             });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Redakte(SikayetEditDto dto)
+        {
+            if (!ModelState.IsValid)
+                return View(dto);
+
+            var isciId = await CurrentIsciIdAsync();
+            var netice = await _sikayetService.YenileAsync(dto, isciId);
+            if (!netice)
+            {
+                TempData["Error"] = "Yadda saxlanıla bilmədi — yalnız 'Yeni' statuslu şikayət redaktə edilə bilər.";
+                return RedirectToAction(nameof(Detail), new { id = dto.Id });
+            }
+
+            TempData["Success"] = "Şikayət yeniləndi.";
+            return RedirectToAction(nameof(Detail), new { id = dto.Id });
         }
 
         [HttpPost]

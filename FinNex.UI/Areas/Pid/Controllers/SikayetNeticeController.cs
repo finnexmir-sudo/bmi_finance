@@ -23,9 +23,7 @@ namespace FinNex.UI.Areas.Pid.Controllers
         private async Task<int> CurrentIsciIdAsync()
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-                throw new Exception("İstifadəçi tapılmadı.");
-            return user.Id;
+            return user?.IsciId ?? 0;
         }
         public async Task<IActionResult> Index()
         {
