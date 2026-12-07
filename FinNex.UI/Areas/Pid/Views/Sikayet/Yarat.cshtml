@@ -1,0 +1,85 @@
+@using FinNex.Application.DTOs.Sikayet
+@using FinNex.Domain.Entities.Communication
+@model SikayetYaratDto
+@{
+    ViewData["Title"] = "Yeni Şikayət";
+}
+
+<div class="fn-page fn-tint">
+    <div class="fn-page-head">
+        <div>
+            <div class="fn-page-title">Yeni şikayət qeydə al</div>
+            <div class="fn-page-sub">Şəxsən, telefon və ya məktubla daxil olan şikayəti qeydə alın</div>
+        </div>
+        <a asp-action="Index" class="fn-back-btn"><i class="bi bi-arrow-left"></i> Siyahıya qayıt</a>
+    </div>
+
+    <div class="fn-card fn-card--form" style="max-width:640px">
+        <form asp-action="Yarat" method="post">
+            <div asp-validation-summary="ModelOnly" class="fn-val-msg"></div>
+
+            @if (Model.TapshiriqId.HasValue)
+            {
+                <input type="hidden" asp-for="TapshiriqId" />
+                <div class="fn-info-box">
+                    <i class="bi bi-info-circle"></i>
+                    <span>Bu şikayət #@Model.TapshiriqId nömrəli tapşırıq əsasında yaradılır.</span>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" asp-for="TapshiriqId" />
+            }
+
+            <div class="fn-form-row">
+                <div class="fn-form-group">
+                    <label class="fn-label">Ad Soyad <span class="fn-required">*</span></label>
+                    <input asp-for="MusteriAdSoyad" class="fn-input" placeholder="Müştərinin adı və soyadı" />
+                    <span asp-validation-for="MusteriAdSoyad" class="fn-val-msg"></span>
+                </div>
+                <div class="fn-form-group">
+                    <label class="fn-label">Kanal <span class="fn-required">*</span></label>
+                    <select asp-for="Kanali" class="fn-select">
+                        @foreach (SikayetKanali k in Enum.GetValues(typeof(SikayetKanali)))
+                        {
+                            <option value="@((int)k)">@k.ToString()</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="fn-form-row">
+                <div class="fn-form-group">
+                    <label class="fn-label">Telefon</label>
+                    <input asp-for="MusteriTelefon" class="fn-input" placeholder="+994 ..." />
+                </div>
+                <div class="fn-form-group">
+                    <label class="fn-label">E-poçt</label>
+                    <input asp-for="MusteriEmail" class="fn-input" placeholder="example@mail.com" />
+                </div>
+            </div>
+
+            <div class="fn-form-group">
+                <label class="fn-label">Ünvan</label>
+                <input asp-for="MusteriUnvan" class="fn-input" placeholder="Müştərinin ünvanı" />
+            </div>
+
+            <div class="fn-form-group">
+                <label class="fn-label">Daxil olma tarixi <span class="fn-required">*</span></label>
+                <input type="datetime-local" name="DaxilOlmaTarixi" id="DaxilOlmaTarixi" class="fn-input"
+                       value="@Model.DaxilOlmaTarixi.ToString("yyyy-MM-ddTHH:mm")" />
+            </div>
+
+            <div class="fn-form-group">
+                <label class="fn-label">Şikayətin mətni <span class="fn-required">*</span></label>
+                <textarea asp-for="Metn" class="fn-textarea" rows="5" placeholder="Şikayətin ətraflı təsviri"></textarea>
+                <span asp-validation-for="Metn" class="fn-val-msg"></span>
+            </div>
+
+            <div class="fn-form-actions" style="display:flex;justify-content:flex-end;gap:10px">
+                <a asp-action="Index" class="fn-btn fn-btn--outline">Ləğv et</a>
+                <button type="submit" class="fn-btn fn-btn--primary"><i class="bi bi-check-lg"></i> Qeydə al</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,187 @@
+@using FinNex.Application.Common.Results
+@using FinNex.Application.DTOs.Sikayet
+@using FinNex.Application.DTOs.Structur
+@using FinNex.Domain.Entities.Communication
+@model SikayetDetailDto
+@{
+    ViewData["Title"] = "Şikayət #" + Model.Id;
+    var depResult = ViewBag.Departamentler as Result<IList<DepartmentListDto>>;
+    var departamentlar = depResult?.Data ?? new List<DepartmentListDto>();
+    var netice = Model.Netice;
+    var isClosed = Model.Status == SikayetStatus.Neticelendi || Model.Status == SikayetStatus.Redd;
+}
+
+<div class="fn-page">
+    <div class="fn-page-head">
+        <div>
+            <div class="fn-page-title">
+                Şikayət #@Model.Id
+                <span class="fn-badge @SkStatusBadge(Model.Status)" style="margin-left:6px">@SkStatusMetn(Model.Status)</span>
+            </div>
+            <div class="fn-page-sub">@Model.MusteriAdSoyad — @SkKanaliMetn(Model.Kanali) kanalı ilə, @Dt(Model.DaxilOlmaTarixi)</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+            @if (Model.Status == SikayetStatus.Yeni)
+            {
+                <a asp-action="Redakte" asp-route-id="@Model.Id" class="fn-btn fn-btn--outline fn-btn--sm"><i class="bi bi-pencil"></i> Redaktə et</a>
+                <form asp-action="Sil" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Bu şikayəti silmək istədiyinizə əminsiniz?');" style="display:inline">
+                    <button type="submit" class="fn-btn--danger-sm" style="width:auto;padding:8px 14px"><i class="bi bi-trash"></i> Sil</button>
+                </form>
+            }
+            <a asp-action="Index" class="fn-back-btn"><i class="bi bi-arrow-left"></i> Siyahıya qayıt</a>
+        </div>
+    </div>
+
+    <div class="fn-grid2">
+        <div class="fn-card">
+            <div class="fn-card-head"><div class="fn-card-title">Müştəri məlumatları</div></div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+                <div><span style="color:#8a93a8">Ad Soyad:</span> <strong>@Model.MusteriAdSoyad</strong></div>
+                <div><span style="color:#8a93a8">Telefon:</span> @(Model.MusteriTelefon ?? "—")</div>
+                <div><span style="color:#8a93a8">E-poçt:</span> @(Model.MusteriEmail ?? "—")</div>
+                <div><span style="color:#8a93a8">Ünvan:</span> @(Model.MusteriUnvan ?? "—")</div>
+                <div><span style="color:#8a93a8">Kanal:</span> <i class="bi @SkKanaliIcon(Model.Kanali)"></i> @SkKanaliMetn(Model.Kanali)</div>
+                <div><span style="color:#8a93a8">Daxil olma tarixi:</span> @Dt(Model.DaxilOlmaTarixi)</div>
+                @if (Model.TapshiriqId.HasValue)
+                {
+                    <div><span style="color:#8a93a8">Mənbə tapşırıq:</span> #@Model.TapshiriqId</div>
+                }
+            </div>
+        </div>
+
+        <div class="fn-card">
+            <div class="fn-card-head"><div class="fn-card-title">Ünvanlama məlumatı</div></div>
+            @if (Model.DepartamentId.HasValue)
+            {
+                <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+                    <div><span style="color:#8a93a8">Departament:</span> <strong>@Model.DepartamentAdi</strong></div>
+                    <div><span style="color:#8a93a8">Ünvanlayan:</span> @(Model.TeyinEdenAdi ?? "—")</div>
+                    <div><span style="color:#8a93a8">Ünvanlanma tarixi:</span> @Dt(Model.TeyinTarixi)</div>
+                    @if (!string.IsNullOrWhiteSpace(Model.TeyinQeyd))
+                    {
+                        <div><span style="color:#8a93a8">Qeyd:</span> @Model.TeyinQeyd</div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="fn-empty">Bu şikayət hələ heç bir şöbəyə ünvanlanmayıb.</div>
+            }
+
+            <form asp-action="Unvanla" method="post" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+                <input type="hidden" name="SikayetId" value="@Model.Id" />
+                <div class="fn-form-group">
+                    <label class="fn-label">Departament seç</label>
+                    <select name="DepartamentId" class="fn-select" required>
+                        <option value="">— Seçin —</option>
+                        @foreach (var d in departamentlar)
+                        {
+                            <option value="@d.Id" selected="@(Model.DepartamentId == d.Id)">@d.Ad</option>
+                        }
+                    </select>
+                </div>
+                <div class="fn-form-group">
+                    <label class="fn-label">Qeyd</label>
+                    <textarea name="TeyinQeyd" class="fn-textarea" rows="2" placeholder="İstəyə görə qeyd"></textarea>
+                </div>
+                <button type="submit" class="fn-btn fn-btn--primary" style="align-self:flex-start"><i class="bi bi-send"></i> Ünvanla</button>
+            </form>
+        </div>
+
+        <div class="fn-card fn-card--full">
+            <div class="fn-card-head"><div class="fn-card-title">Şikayətin mətni</div></div>
+            <div style="font-size:13px;color:#1a2332;white-space:pre-wrap;line-height:1.6">@Model.Metn</div>
+        </div>
+
+        @if (isClosed)
+        {
+            <div class="fn-card fn-card--full">
+                <div class="fn-card-head"><div class="fn-card-title">Nəticə</div></div>
+                <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+                    <div><span style="color:#8a93a8">Nəticələndirən:</span> @(Model.NeticeYazanAdi ?? "—")</div>
+                    <div><span style="color:#8a93a8">Tarix:</span> @Dt(Model.NeticeTarixi)</div>
+                    <div><span style="color:#8a93a8">Nəticə:</span></div>
+                    <div style="white-space:pre-wrap;line-height:1.6">@(netice ?? "—")</div>
+                </div>
+            </div>
+        }
+
+        <div class="fn-card fn-card--full">
+            <div class="fn-card-head"><div class="fn-card-title">Sənədlər</div></div>
+
+            @if (!Model.Sendeler.Any())
+            {
+                <div class="fn-empty">Hələ heç bir sənəd yüklənməyib.</div>
+            }
+            else
+            {
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+                    @foreach (var s in Model.Sendeler)
+                    {
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#f8f9fc;border:1px solid #e4e8f0;border-radius:8px;font-size:13px">
+                            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                                <i class="bi bi-file-earmark-text" style="color:#8a93a8"></i>
+                                <a href="/dms/@s.FaylYolu" target="_blank" style="color:#1a2332;text-decoration:none;font-weight:500">@s.FaylAdi</a>
+                                <span style="color:#aab0bf;font-size:11px">— @(s.YukleyenAdi) · @D(s.YaradilmaTarixi)</span>
+                            </div>
+                            <form asp-action="SenedSil" method="post" onsubmit="return confirm('Bu sənədi silmək istədiyinizə əminsiniz?');">
+                                <input type="hidden" name="senedId" value="@s.Id" />
+                                <input type="hidden" name="sikayetId" value="@Model.Id" />
+                                <button type="submit" class="fn-btn--danger-sm" style="width:auto;padding:4px 10px"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+
+            <form asp-action="SenedYukle" method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center">
+                <input type="hidden" name="sikayetId" value="@Model.Id" />
+                <input type="file" name="fayl" class="fn-input" style="flex:1" required />
+                <button type="submit" class="fn-btn fn-btn--outline"><i class="bi bi-upload"></i> Yüklə</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string SkKanaliMetn(SikayetKanali k) => k switch
+    {
+        SikayetKanali.Mail => "Mail",
+        SikayetKanali.Mektub => "Məktub",
+        SikayetKanali.Telefon => "Telefon",
+        SikayetKanali.Sexsen => "Şəxsən",
+        _ => k.ToString()
+    };
+
+    string SkKanaliIcon(SikayetKanali k) => k switch
+    {
+        SikayetKanali.Mail => "bi-envelope",
+        SikayetKanali.Mektub => "bi-mailbox2",
+        SikayetKanali.Telefon => "bi-telephone",
+        SikayetKanali.Sexsen => "bi-person-fill",
+        _ => "bi-question-circle"
+    };
+
+    string SkStatusMetn(SikayetStatus s) => s switch
+    {
+        SikayetStatus.Yeni => "Yeni",
+        SikayetStatus.Unvanlandi => "Ünvanlandı",
+        SikayetStatus.Baxilir => "Baxılır",
+        SikayetStatus.Neticelendi => "Nəticələndi",
+        SikayetStatus.Redd => "Rədd edildi",
+        _ => s.ToString()
+    };
+
+    string SkStatusBadge(SikayetStatus s) => s switch
+    {
+        SikayetStatus.Yeni => "fn-badge--wait",
+        SikayetStatus.Unvanlandi => "fn-badge--review",
+        SikayetStatus.Baxilir => "fn-badge--review",
+        SikayetStatus.Neticelendi => "fn-badge--approved",
+        SikayetStatus.Redd => "fn-badge--rejected",
+        _ => "fn-badge--wait"
+    };
+
+    string D(DateTime? d) => d.HasValue ? d.Value.ToString("dd.MM.yyyy") : "—";
+    string Dt(DateTime? d) => d.HasValue ? d.Value.ToString("dd.MM.yyyy HH:mm") : "—";
+}

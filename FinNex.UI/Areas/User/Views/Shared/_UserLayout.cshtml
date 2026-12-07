@@ -142,6 +142,7 @@
         if (currentArea == "Kassa") return "kassa";
         if (currentArea == "Avtopark") return "avtopark";
         if (currentArea == "Goaml") return "goaml";
+        if (currentArea == "Pid") return "pid";
         if (currentArea == "Risk") return "risk";
         if (currentArea == "Muhasibat") return "muhasibat";
         if (currentController == "Tesdiq") return "tesdiq";
@@ -150,7 +151,7 @@
         if (currentController == "Hesabat" || currentController == "HesabatIzleme") return "hesabat";
         if (currentController == "Icaze" && currentAction is "Izleme" or "Dovriyye") return "hr";
         if (currentController is "Davamiyyet" or "Takvim" or "Mezuniyyet" or "Muraciet"
-            or "Tapshiriq" or "Gorush" or "Icaze" or "Maas" or "Xerc" or "Avans")
+            or "Tapshiriq" or "Gorush" or "Icaze" or "Maas" or "Xerc" or "Avans" or "SikayetNetice")
             return "emekdas";
         if (currentController == "Teklif" && currentAction != "Idare")
             return "emekdas";
@@ -580,7 +581,7 @@
 
             case "emekdas":
                 {
-                    var emekPortalActive = currentController is "Davamiyyet" or "Takvim" or "Mezuniyyet" or "Icaze" or "EzamiyyetMuraciet" or "Muraciet" or "Tapshiriq" or "Gorush" or "Performans"
+                    var emekPortalActive = currentController is "Davamiyyet" or "Takvim" or "Mezuniyyet" or "Icaze" or "EzamiyyetMuraciet" or "Muraciet" or "Tapshiriq" or "Gorush" or "Performans" or "SikayetNetice"
                         || (currentController == "Teklif" && currentAction != "Idare");
                     var emekMaliyyeActive = currentArea == "User" && (currentController == "Maas" || currentController == "Avans" || currentController == "Xerc");
                     var emekJetonActive = currentArea == "User" && currentController == "Jeton";
@@ -606,6 +607,10 @@
                             <a asp-area="User" asp-controller="Tapshiriq" asp-action="Index"
                                class="fn-nav-item @(currentController == "Tapshiriq" ? "active" : "")">
                                 <i class="bi bi-list-check"></i> Tapşırıqlar
+                            </a>
+                            <a asp-area="User" asp-controller="SikayetNetice" asp-action="Index"
+                               class="fn-nav-item @(currentController == "SikayetNetice" ? "active" : "")">
+                                <i class="bi bi-exclamation-octagon"></i> Şöbə Şikayətləri
                             </a>
                             <a asp-area="User" asp-controller="Gorush" asp-action="Index"
                                class="fn-nav-item @(currentController == "Gorush" ? "active" : "")">
@@ -801,6 +806,7 @@
                     var pidMehkHazirActive = currentController == "MehkemeIsi" && currentAction == "MehkemeHazirliq";
                     var pidMehkActive  = (currentController == "MehkemeIsi" && currentAction != "Monitorinq" && currentAction != "Kataloq" && currentAction != "Bildirisler" && currentAction != "BildirisWord" && currentAction != "CoxsayliZaminlik" && currentAction != "CoxsayliZaminlikExcel")
                                          || currentController is "OdenisNezareti" or "MehkemeCedvel";
+                    var pidSikayetActive = currentController == "Sikayet";
 
                     IList<FinNex.Application.DTOs.Pid.KataloqSecimDto> pidSorgular = new List<FinNex.Application.DTOs.Pid.KataloqSecimDto>();
                     try { pidSorgular = await _pidSorguSvc.KataloqlarAsync(); } catch { }
@@ -812,6 +818,10 @@
                     <a asp-area="User" asp-controller="MehkemeIsi" asp-action="Monitorinq"
                        class="fn-nav-item @(pidMonitorActive ? "active" : "")" style="margin-bottom:4px">
                         <i class="bi bi-speedometer2"></i> Monitorinq
+                    </a>
+                    <a asp-area="Pid" asp-controller="Sikayet" asp-action="Index"
+                       class="fn-nav-item @(pidSikayetActive ? "active" : "")" style="margin-bottom:4px">
+                        <i class="bi bi-exclamation-octagon"></i> Şikayətlər
                     </a>
                     <div class="fn-nav-g @((pidKataloqActive || pidBildirisActive || pidCoxZaminActive) ? "open" : "")">
                         <button type="button" class="fn-nav-g-head">
