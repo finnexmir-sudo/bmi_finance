@@ -110,7 +110,7 @@ public class SenedAiController : Controller
     [HttpPost]
     public async Task<IActionResult> SenedYaratPost(
         string? serbestMovzu, bool tercumeEdilsinmi, string? hedafDil,
-        IFormFile? yuklenenFayl)
+        IFormFile? yuklenenFayl, string? menbeMetn)
     {
         var userIdStr = _userManager.GetUserId(User);
         if (userIdStr == null)
@@ -145,25 +145,26 @@ public class SenedAiController : Controller
             }
         }
 
-        if (string.IsNullOrWhiteSpace(serbestMovzu))
-            return Json(new { ok = false, xeta = "Sənəd mövzusu daxil edilməyib." });
+        if (string.IsNullOrWhiteSpace(serbestMovzu) && string.IsNullOrWhiteSpace(menbeMetn))
+            return Json(new { ok = false, xeta = "Sənəd mövzusu və ya mənbə sənəd daxil edilməyib." });
 
         var userId = int.Parse(userIdStr);
         try
         {
             var result = await _ai.ConstructDocumentAsync(
-                "", "", 0, 0, null, serbestMovzu, tercumeEdilsinmi, hedafDil);
+                "", "", 0, 0, null, serbestMovzu, tercumeEdilsinmi, hedafDil, menbeMetn);
 
             if (result.Xeta != null)
                 return Json(new { ok = false, xeta = result.Xeta });
 
             try
             {
+                var basliqMenbe = !string.IsNullOrWhiteSpace(serbestMovzu) ? serbestMovzu : menbeMetn ?? "";
                 var record = new SenedKonstruktor
                 {
                     AppUserId = userId,
-                    SenedNovu = serbestMovzu.Length > 60 ? serbestMovzu.Substring(0, 60) : serbestMovzu,
-                    ParametrlerJson = JsonSerializer.Serialize(new { serbestMovzu, tercumeEdilsinmi, hedafDil }),
+                    SenedNovu = basliqMenbe.Length > 60 ? basliqMenbe.Substring(0, 60) : basliqMenbe,
+                    ParametrlerJson = JsonSerializer.Serialize(new { serbestMovzu, tercumeEdilsinmi, hedafDil, menbeVar = !string.IsNullOrWhiteSpace(menbeMetn) }),
                     GeneratedContent = result.GeneratedContent
                 };
                 _db.SenedKonstruktorlar.Add(record);

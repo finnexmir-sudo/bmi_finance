@@ -38,7 +38,7 @@ public class SenedAiService : ISenedAiService
 
     public async Task<KonstruktorResult> ConstructDocumentAsync(
         string senedNovu, string musteriAd, int gecikmeGun, decimal meble, string? elaveMelumat,
-        string? senedMovzusu, bool tercumeEdilsinmi, string? hedafDil)
+        string? senedMovzusu, bool tercumeEdilsinmi, string? hedafDil, string? menbeMetn = null)
     {
         if (string.IsNullOrWhiteSpace(_apiKey))
             return new KonstruktorResult { Xeta = "AI açarı konfiqurasiya edilməyib." };
@@ -48,13 +48,17 @@ public class SenedAiService : ISenedAiService
 
         if (tercumeEdilsinmi)
         {
-            var sourceText = !string.IsNullOrWhiteSpace(senedMovzusu) ? senedMovzusu : BuildDocTextForTranslation(senedNovu, musteriAd, gecikmeGun, meble, elaveMelumat);
+            // Yüklənmiş mənbə sənəd(lər) varsa ONLARI tərcümə et, yoxdursa istifadəçinin
+            // yazdığı sərbəst mətni, o da yoxdursa parametrik mətni.
+            var sourceText = !string.IsNullOrWhiteSpace(menbeMetn) ? menbeMetn
+                : !string.IsNullOrWhiteSpace(senedMovzusu) ? senedMovzusu
+                : BuildDocTextForTranslation(senedNovu, musteriAd, gecikmeGun, meble, elaveMelumat);
             prompt = BuildTercumePrompt(sourceText, hedafDil ?? "İngilis dili");
             isHtml = true;
         }
-        else if (!string.IsNullOrWhiteSpace(senedMovzusu))
+        else if (!string.IsNullOrWhiteSpace(senedMovzusu) || !string.IsNullOrWhiteSpace(menbeMetn))
         {
-            prompt = BuildSerbrestPrompt(senedMovzusu, musteriAd);
+            prompt = BuildSerbrestPrompt(menbeMetn, senedMovzusu, musteriAd);
         }
         else
         {
@@ -167,18 +171,39 @@ public class SenedAiService : ISenedAiService
         return sb.ToString();
     }
 
-    private static string BuildSerbrestPrompt(string senedMovzusu, string musteriAd)
+    // menbeMetn — yüklənmiş sənəd(lər)dən OCR ilə çıxarılan, hər biri öz başlığı ilə
+    // işarələnmiş MATERIAL mətni (istifadəçinin YAZDIĞI təlimat DEYİL). senedMovzusu isə
+    // istifadəçinin öz sözləri ilə yazdığı TAPŞIRIQdır. İkisi qəsdən ayrı saxlanılır ki, AI
+    // "bu mənbədir, bunu et" ilə "bu mənim istəyimdir" arasında qarışdırmasın.
+    private static string BuildSerbrestPrompt(string? menbeMetn, string? senedMovzusu, string musteriAd)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("Sən bankın rəsmi sənəd mütəxəssisisən. İstifadəçinin aşağıdakı sərbəst təlimatını oxu:");
-        sb.AppendLine("- Mətndəki şəxs adlarını, tarixləri, məbləğləri, müqavilə nömrələrini, gecikmiş gün sayını və digər əsas detalları intellektual olaraq müəyyən et.");
+        sb.AppendLine("Sən bankın rəsmi sənəd mütəxəssisisən.");
+        sb.AppendLine("- Mətnlərdəki şəxs adlarını, tarixləri, məbləğləri, müqavilə nömrələrini, gecikmiş gün sayını və digər əsas detalları intellektual olaraq müəyyən et.");
         sb.AppendLine("- Bu detalları özbaşına sənədin müvafiq bölümlərinə peşəkar şəkildə yerləşdir.");
-        sb.AppendLine("- Mətndə açıq göstərilməyən detallar üçün bank üslubu ilə standart formul işlət.");
-        sb.AppendLine($"Tarix: {DateTime.Now:dd MMMM yyyy}");
+        sb.AppendLine("- Açıq göstərilməyən detallar üçün bank üslubu ilə standart formul işlət.");
         sb.AppendLine();
-        sb.AppendLine($"İstifadəçi təlimatı: {senedMovzusu}");
+
+        if (!string.IsNullOrWhiteSpace(menbeMetn))
+        {
+            sb.AppendLine("=== MƏNBƏ SƏNƏD(LƏR) ===");
+            sb.AppendLine("Bu, hazırlayacağın sənədin MƏTNİ DEYİL — yalnız material/istinad üçündür (hər sənəd öz başlığı ilə işarələnib).");
+            var limited = menbeMetn.Length > 15000 ? menbeMetn.Substring(0, 15000) + "\n[...kəsildi]" : menbeMetn;
+            sb.AppendLine(limited);
+            sb.AppendLine("=== MƏNBƏ SƏNƏD(LƏR) SONU ===");
+            sb.AppendLine();
+        }
+
+        sb.AppendLine("=== TƏLİMAT ===");
+        if (!string.IsNullOrWhiteSpace(senedMovzusu))
+            sb.AppendLine(senedMovzusu);
+        else
+            sb.AppendLine("İstifadəçi ayrıca təlimat yazmayıb — yuxarıdakı mənbə sənəd(lər)in məzmununa uyğun, məntiqi olaraq ən münasib rəsmi bank sənədini (məktub/cavab/arayış və s.) özün müəyyən edib hazırla.");
+        sb.AppendLine();
+
         if (!string.IsNullOrWhiteSpace(musteriAd))
             sb.AppendLine($"Əlaqədar şəxs: {musteriAd}");
+        sb.AppendLine($"Tarix: {DateTime.Now:dd MMMM yyyy}");
         sb.AppendLine();
         sb.AppendLine("Tələblər: Azərbaycan dili, rəsmi-işgüzar üslub, düz mətn (markdown/HTML yox).");
         sb.AppendLine("Struktur: başlıq → müraciət → əsas hissə → nəticə → imza sahəsi.");

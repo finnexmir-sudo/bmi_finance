@@ -37,11 +37,11 @@
                          ondragover="ocrDragOver(event)"
                          ondragleave="ocrDragLeave(event)"
                          ondrop="ocrDrop(event)">
-                        <input type="file" id="ocrFileInput" accept=".jpg,.jpeg,.png,.pdf"
+                        <input type="file" id="ocrFileInput" accept=".jpg,.jpeg,.png,.pdf" multiple
                                style="display:none" onchange="onOcrFileSelect(this)">
                         <i class="bi bi-cloud-arrow-up sa-ocr-icon"></i>
                         <div class="sa-ocr-text">Sürüşdür & Burax və ya Seç</div>
-                        <div class="sa-ocr-hint">JPG · PNG · PDF — maks. 10 MB</div>
+                        <div class="sa-ocr-hint">JPG · PNG · PDF — maks. 10 MB, bir neçə fayl seçə bilərsiniz</div>
                     </div>
 
                     <div id="ocrProgress" class="sa-ocr-progress" style="display:none">
@@ -50,12 +50,12 @@
                         <div class="sa-ocr-pbar"><div id="ocrPbarFill" class="sa-ocr-pbar-fill"></div></div>
                     </div>
 
-                    <div id="ocrResult" class="sa-ocr-result" style="display:none">
-                        <i class="bi bi-check-circle-fill"></i>
-                        <span id="ocrFileName" class="sa-ocr-filename"></span>
-                        <button type="button" class="sa-ocr-clear" onclick="clearOcr()" title="Təmizlə">
-                            <i class="bi bi-x-circle"></i>
-                        </button>
+                    <div id="menbeListWrap" class="sa-menbe-wrap" style="display:none">
+                        <div class="sa-menbe-header">
+                            <span><i class="bi bi-folder2-open"></i> Mənbə sənəd(lər) <span id="menbeCount" class="sa-menbe-count"></span></span>
+                            <button type="button" class="sa-menbe-clear-all" onclick="clearAllMenbeFiles()">Hamısını sil</button>
+                        </div>
+                        <div id="menbeList"></div>
                     </div>
                 </div>
 
@@ -63,11 +63,11 @@
                 <div class="sa-form-group">
                     <label class="sa-label">
                         Sənəd Təlimatı
-                        <span class="sa-optional">(AI parametrləri özü çıxarır)</span>
+                        <span class="sa-optional">(öz sözlərinizlə — mənbə sənədə toxunmur)</span>
                     </label>
                     <textarea id="senedMovzusu" class="sa-textarea sa-textarea-prompt sa-textarea-main"
                               rows="6"
-                              placeholder="Sənəd hazırlamaq üçün təlimatı bura yazın (Məsələn: Əli Həsənovun 30 günlük gecikməsi üçün xəbərdarlıq məktubu) və ya yuxarıya sənəd yükləyərək tərcümə rejimini aktiv edin..."
+                              placeholder="Sənəd hazırlamaq üçün təlimatı bura yazın (Məsələn: Əli Həsənovun 30 günlük gecikməsi üçün xəbərdarlıq məktubu) və ya yuxarıya sənəd yükləyərək AI mənbə kimi istifadə etsin..."
                               oninput="updateBtn()"></textarea>
                 </div>
 
@@ -255,6 +255,8 @@
     var currentIsHtml  = false;
     var currentContent = '';
     var currentTitle   = '';
+    var menbeFiles = []; // { id, fileName, text } — hər yüklənmiş sənədin öz etiketi ilə
+    var menbeIdSeq = 0;
 
     function onModuleChange(mod) {
         mod = mod || 'konstruktor';
@@ -295,7 +297,7 @@
 
     function updateBtn() {
         var tercume = document.getElementById('tercumeSwitch').checked;
-        var serbest = document.getElementById('senedMovzusu').value.trim() !== '';
+        var serbest = document.getElementById('senedMovzusu').value.trim() !== '' || menbeFiles.length > 0;
         var iconEl  = document.getElementById('yaratBtnIcon');
         var textEl  = document.getElementById('yaratBtnText');
         if (tercume) {
@@ -345,7 +347,7 @@
         document.getElementById('resultCard').style.display      = '';
     }
 
-    // ── OCR ──────────────────────────────────────────────────────────────────
+    // ── OCR (bir neçə fayl) ────────────────────────────────────────────────────
     function ocrDragOver(e) {
         e.preventDefault();
         document.getElementById('ocrZone').classList.add('drag-over');
@@ -356,27 +358,37 @@
     function ocrDrop(e) {
         e.preventDefault();
         document.getElementById('ocrZone').classList.remove('drag-over');
-        if (e.dataTransfer.files[0]) processOcrFile(e.dataTransfer.files[0]);
+        if (e.dataTransfer.files.length) processOcrFiles(e.dataTransfer.files);
     }
     function onOcrFileSelect(input) {
-        if (input.files[0]) processOcrFile(input.files[0]);
+        if (input.files.length) processOcrFiles(input.files);
+        input.value = ''; // eyni faylı yenidən seçmək mümkün olsun deyə
     }
 
-    async function processOcrFile(file) {
+    async function processOcrFiles(fileList) {
+        var files = Array.prototype.slice.call(fileList);
+        for (var i = 0; i < files.length; i++) {
+            await processOcrFile(files[i], i + 1, files.length);
+        }
+    }
+
+    async function processOcrFile(file, index, total) {
         if (!file.name.match(/\.(jpg|jpeg|png|pdf)$/i)) {
-            alert('Yalnız JPG, PNG və ya PDF fayllar qəbul edilir.');
+            alert(file.name + ': yalnız JPG, PNG və ya PDF fayllar qəbul edilir.');
             return;
         }
         if (file.size > 10 * 1024 * 1024) {
-            alert('Fayl 10MB-dan böyük ola bilməz.');
+            alert(file.name + ': fayl 10MB-dan böyük ola bilməz.');
             return;
         }
 
-        document.getElementById('ocrZone').style.display     = 'none';
-        document.getElementById('ocrResult').style.display   = 'none';
         document.getElementById('ocrProgress').style.display = '';
+        document.getElementById('ocrProgressText').textContent = (total && total > 1)
+            ? ('AI sənədi skanerlayır... (' + index + '/' + total + ') ' + file.name)
+            : 'AI sənədi skanerlayır...';
 
-        var fill  = document.getElementById('ocrPbarFill');
+        var fill = document.getElementById('ocrPbarFill');
+        fill.style.width = '0%';
         var pct   = 0;
         var timer = setInterval(function () {
             pct = Math.min(pct + Math.random() * 14, 85);
@@ -398,41 +410,81 @@
             var data = await resp.json();
             clearInterval(timer);
             fill.style.width = '100%';
-            await new Promise(r => setTimeout(r, 280));
-            document.getElementById('ocrProgress').style.display = 'none';
+            await new Promise(r => setTimeout(r, 200));
 
             if (!data.ok) {
-                alert('OCR xətası: ' + data.xeta);
-                document.getElementById('ocrZone').style.display = '';
+                alert(file.name + ': OCR xətası — ' + data.xeta);
                 return;
             }
-
-            document.getElementById('ocrFileName').textContent = file.name;
-            document.getElementById('ocrResult').style.display = '';
 
             var tmp = document.createElement('div');
             tmp.innerHTML = data.isHtml ? data.text : '';
             var rawMetn = data.isHtml ? tmp.innerText : data.text;
-            document.getElementById('senedMovzusu').value = rawMetn;
+
+            menbeFiles.push({ id: ++menbeIdSeq, fileName: file.name, text: rawMetn });
+            renderMenbeList();
             updateBtn();
 
         } catch (e) {
             clearInterval(timer);
+            alert(file.name + ': şəbəkə xətası baş verdi.');
+        } finally {
             document.getElementById('ocrProgress').style.display = 'none';
-            document.getElementById('ocrZone').style.display = '';
-            alert('Şəbəkə xətası baş verdi.');
         }
     }
 
-    function clearOcr() {
-        document.getElementById('ocrFileInput').value = '';
-        document.getElementById('ocrResult').style.display   = 'none';
-        document.getElementById('ocrZone').style.display     = '';
-        document.getElementById('ocrPbarFill').style.width   = '0%';
-        document.getElementById('senedMovzusu').value = '';
-        document.getElementById('resultCard').style.display      = 'none';
-        document.getElementById('placeholderCard').style.display = '';
+    function renderMenbeList() {
+        var wrap  = document.getElementById('menbeListWrap');
+        var list  = document.getElementById('menbeList');
+        var count = document.getElementById('menbeCount');
+
+        if (menbeFiles.length === 0) {
+            wrap.style.display = 'none';
+            list.innerHTML = '';
+            return;
+        }
+
+        wrap.style.display = '';
+        count.textContent = '(' + menbeFiles.length + ')';
+
+        list.innerHTML = menbeFiles.map(function (f) {
+            return '' +
+                '<div class="sa-menbe-item">' +
+                    '<i class="bi bi-file-earmark-check-fill sa-menbe-item-icon"></i>' +
+                    '<span class="sa-menbe-item-name" title="' + escHtml(f.fileName) + '">' + escHtml(f.fileName) + '</span>' +
+                    '<button type="button" class="sa-menbe-toggle" onclick="toggleMenbePreview(' + f.id + ')" title="Mətni göstər/gizlət">' +
+                        '<i class="bi bi-eye"></i>' +
+                    '</button>' +
+                    '<button type="button" class="sa-ocr-clear" onclick="removeMenbeFile(' + f.id + ')" title="Sil">' +
+                        '<i class="bi bi-x-circle"></i>' +
+                    '</button>' +
+                '</div>' +
+                '<div class="sa-menbe-preview" id="menbePreview' + f.id + '" style="display:none">' + escHtml(f.text) + '</div>';
+        }).join('');
+    }
+
+    function toggleMenbePreview(id) {
+        var el = document.getElementById('menbePreview' + id);
+        if (el) el.style.display = (el.style.display === 'none') ? '' : 'none';
+    }
+
+    function removeMenbeFile(id) {
+        menbeFiles = menbeFiles.filter(function (f) { return f.id !== id; });
+        renderMenbeList();
         updateBtn();
+    }
+
+    function clearAllMenbeFiles() {
+        menbeFiles = [];
+        renderMenbeList();
+        updateBtn();
+    }
+
+    function buildMenbeMetn() {
+        if (!menbeFiles.length) return '';
+        return menbeFiles.map(function (f, i) {
+            return '── ' + (i + 1) + '. ' + f.fileName + ' ──\n' + f.text;
+        }).join('\n\n');
     }
 
     // ── Əsas sorğu ───────────────────────────────────────────────────────────
@@ -440,8 +492,9 @@
         var senedMovzusu     = document.getElementById('senedMovzusu').value.trim();
         var tercumeEdilsinmi = document.getElementById('tercumeSwitch').checked;
         var hedafDil         = document.getElementById('hedafDil').value;
+        var menbeMetn        = buildMenbeMetn();
 
-        if (!senedMovzusu) {
+        if (!senedMovzusu && !menbeMetn) {
             alert('Sənəd təlimatı daxil edin və ya şəkil/PDF yükləyin.');
             return;
         }
@@ -455,7 +508,8 @@
         var params = new URLSearchParams({
             serbestMovzu: senedMovzusu,
             tercumeEdilsinmi: tercumeEdilsinmi.toString(),
-            hedafDil: hedafDil
+            hedafDil: hedafDil,
+            menbeMetn: menbeMetn
         });
 
         try {
@@ -478,9 +532,10 @@
                 return;
             }
 
+            var baslangicMetn = senedMovzusu || (menbeFiles[0] ? menbeFiles[0].fileName : 'Sened');
             var title = tercumeEdilsinmi
                 ? ('Tercume_' + hedafDil.replace(' dili', '') + '_' + new Date().toISOString().slice(0, 10))
-                : senedMovzusu.substring(0, 40).replace(/\s+/g, '_');
+                : baslangicMetn.substring(0, 40).replace(/\s+/g, '_');
 
             showResult(data.content, data.isHtml, title);
             applyRtl(hedafDil);

@@ -16800,3 +16800,118 @@ keçdiyini VƏ hər işçiyə ARDICIL (bir anda deyil) bildiriş getdiyini; (3)
 sistem-yaradılan əvəzləşmə sətirinin (varsa) statusu dəyişsə də bildiriş
 ALMADIĞINI; (4) "bütün aylar" görünüşündə toplu düymənin HEÇ GÖRÜNMƍDİYİNİ
 təsdiqləməli.
+
+## Ağıllı OCR Sənəd Mərkəzi — Çox Fayl Yükləmə + Mənbə/Təlimat Ayrımı (07.12.2026)
+
+İstifadəçi tapşırığı: *"bir senedden artiq yuklemek olmur,onu artira
+bilerikmi? cunki mailden bezen birden artiq fayl gelir onlarin esasinda
+nese hazirlamaq mumkun olmalidir. senedi yukleyende AI senedin icini
+telimata yazir ve men mecbur hemin yazilanlarin altinda yazmali oluram,
+bunu ayira bilerikmi?"* — "Sənəd Konstruktoru" (`/User/SenedAi/SenedYarat`)
+İKİ real qüsur daşıyırdı: (1) `IFormFile`/`#ocrFileInput`-un `multiple`
+atributu yox idi — bir anda yalnız BİR fayl OCR edilə bilirdi; (2) OCR
+nəticəsi (`processOcrFile`) birbaşa `#senedMovzusu` (operatorun ÖZ
+təlimatını yazdığı mətn qutusu) DƏYƏRİNİ ÜSTƏLƏYİRDİ — operator öz sözünü
+AI-nin yazdığı mətnin ARDINCA yazmağa MƏCBUR idi.
+
+**Dizayn qərarı (istifadəçi ilə AÇIQ müzakirə edilib, tətbiqdən ƏVVƏL
+TƏSDİQLƏNİB):** "Mənbə sənəd(lər)" "Sənəd Təlimatı"ndan TAMAMİLƏ AYRI,
+MÜSTƏQİL bir UI bölməsi oldu — OCR-dən çıxan mətn YALNIZ bu yeni bölməyə
+düşür, `#senedMovzusu` artıq HEÇ VAXT avtomatik yazılmır. Çox-fayl sualına
+(«bir hovuzda qarışdır, yoxsa hər faylın öz etiketi görünsün?») istifadəçinin
+cavabı: **"her faylin oz etiketi gorsensin"** — hər yüklənən faylın
+çıxarılmış mətni ÖZ AYRI, görünən etiketi ilə (fayl adı) saxlanılır, bir
+hovuzda SƏSSİZCƏ birləşdirilmir.
+
+### Struktur
+
+**Servis qatı — `ISenedAiService.ConstructDocumentAsync`-ə yeni, OPSİONAL,
+TRAYLİNQ `string? menbeMetn = null` parametri** ("Metod İmzası Dəyişikliyi"
+qaydasına uyğun — interfeys VƏ implementasiya EYNİ ANDA yeniləndi; 2 çağırış
+yerindən (`SenedAiController.cs:154` VƏ `:223`) YALNIZ BİRİNCİSİ dəyişdi,
+İKİNCİSİ defolt `null` sayəsində TOXUNULMADAN kompilyasiya olur).
+
+**`SenedAiService.ConstructDocumentAsync`-in budaqlanma məntiqi:**
+- Tərcümə rejimi: mənbə mətn VARSA ONU tərcümə et, yoxdursa sərbəst
+  təlimatı, o da yoxdursa köhnə parametrik mətni (prioritet zənciri).
+- Sərbəst rejim: `senedMovzusu` VƏ YA `menbeMetn`-dən ƏN AZI biri doludursa
+  (əvvəl YALNIZ `senedMovzusu` yoxlanırdı — indi mənbə-YALNIZ sorğular da
+  qəbul olunur).
+
+**`BuildSerbrestPrompt(menbeMetn, senedMovzusu, musteriAd)` TAM YENİDƏN
+YAZILDI** — AI-yə göndərilən promptun özündə iki bölmə AÇIQ, ETİKETLİ
+şəkildə AYRILIR:
+```
+=== MƏNBƏ SƏNƏD(LƏR) ===
+Bu, hazırlayacağın sənədin MƏTNİ DEYİL — yalnız material/istinad üçündür...
+{menbeMetn, 15000 simvola kəsilir}
+=== MƏNBƏ SƏNƏD(LƏR) SONU ===
+
+=== TƏLİMAT ===
+{senedMovzusu, yoxdursa: "istifadəçi ayrıca təlimat yazmayıb — mənbənin
+məzmununa uyğun ən münasib sənədi özün müəyyən edib hazırla"}
+```
+Bu, AI-nin "bu mənbədir, bunu ET" ilə "bu mənim İSTƏYİMDİR" arasında
+QARIŞDIRMAMASI üçündür.
+
+**Controller — `SenedAiController.SenedYaratPost`-a yeni `string? menbeMetn`
+parametri**, `_ai.ConstructDocumentAsync(...)` çağırışına ötürülür, giriş
+yoxlaması `serbestMovzu` VƏ `menbeMetn`-in HƏR İKİSİ boş olanda rədd edir
+(əvvəl YALNIZ `serbestMovzu`-ya baxırdı) — operator İNDİ YALNIZ fayl
+yükləyib, heç bir mətn yazmadan da sənəd sifariş edə bilər.
+
+**View (`SenedYarat.cshtml`) — çox-fayl + per-file card list:**
+- `#ocrFileInput`-a `multiple` əlavə olundu; `ocrDrop`/`onOcrFileSelect`
+  indi `FileList`-in HAMISINI (`processOcrFiles`) ARDICIL (paralel YOX —
+  hər fayl öz progress-bar animasiyasını UĞURLA bitirsin deyə) emal edir.
+- `onOcrFileSelect` sonunda `input.value = ''` — brauzer EYNİ faylı
+  TƏKRAR seçəndə `onchange` yenidən atəşlənsin deyə (əks halda ikinci
+  seçimdə heç nə baş verməzdi).
+- **Köhnə `clearOcr()` (tək-fayl, `#ocrResult` bədgi) TAMAMİLƏ ÇIXARILDI** —
+  əvəzinə `menbeFiles` massivi (`{id, fileName, text}`), `renderMenbeList()`
+  (hər faylı AYRI, ETİKETLİ kart kimi göstərir — fayl adı + "Mətni göstər/
+  gizlət" göz-ikonu + "Sil" × düyməsi), `toggleMenbePreview(id)`,
+  `removeMenbeFile(id)`, `clearAllMenbeFiles()`.
+- **`#senedMovzusu`-a artıq HEÇ YERDƏ (heç bir JS funksiyasında) avtomatik
+  yazılmır** — operatorun öz təlimat mətni indi TAM MÜSTƏQİLDİR.
+- `buildMenbeMetn()` — hər faylı `── {sıra}. {fayl adı} ──\n{mətn}` başlığı
+  ilə, `\n\n` ilə ayırıb BİRLƏŞDİRİR (istifadəçinin "hər faylın öz etiketi"
+  tələbinin AI-yə göndərilən mətndəki qarşılığı — UI-dakı etiketləmə İLƏ
+  EYNİ format).
+- `updateBtn()` indi `#senedMovzusu` boş OLSA BELƏ `menbeFiles.length > 0`-
+  da "Sənədi Yarat" düyməsini aktiv edir.
+- `startYarat()` yeni `menbeMetn` parametrini `URLSearchParams`-a əlavə
+  edir, başlıq (fayl adı) üçün fallback `senedMovzusu || menbeFiles[0].
+  fileName || 'Sened'` zənciri.
+
+**CSS (`sened-ai.css`)** — yeni `.sa-menbe-wrap`/`.sa-menbe-header`/
+`.sa-menbe-item`/`.sa-menbe-preview` sinifləri, mövcud `.sa-ocr-result`
+(yaşıl uğur kartı) VƏ `.sa-ocr-clear` (qırmızı-hover × düymə) vizual
+dilini TƏKRAR işlədir — yeni, ƏLAQƏSİZ bir vizual üslub İCAD EDİLMƏDİ.
+
+⚠️ **`OcrFayl` (per-file OCR endpoint) HEÇ BİR dəyişiklik ALMADI** —
+tək-fayl-bir-çağırış dizaynı artıq multi-file üçün uyğundur (client bir
+döngədə hər faylı AYRICA çağırır); `tercumeEdilsinmi` isə OCR mərhələsində
+ARTIQ (əvvəldən) `'false'` hardcode olunub — tərcümə YALNIZ son "Sənədi
+Yarat" addımında, `ConstructDocumentAsync`-də baş verir, bu, dəyişmədi.
+
+⚠️ **`SenedYaratPost`-un köhnə, birbaşa `IFormFile? yuklenenFayl` qolu
+("İŞLƏK FUNKSİYANI SİLMƏK — YALNIZ AÇIQ İCAZƏ İLƏ" qaydasına görə) QƏSDƏN
+TOXUNULMADI** — bu, hazırkı UI-dan ÇAĞIRILMIR (JS heç vaxt fayl əlavə
+etmir, yalnız mətn sahələrini göndərir), AMMA silinmədi, çünki istifadəçi
+bunu AÇIQ İCAZƏ VERMƏYİB.
+
+⚠️ **Bu sessiyada `dotnet build` mümkün olmadığı üçün yalnız əl ilə
+yoxlanıldı** (mötərizə balansı hər 5 dəyişən faylda ayrıca ölçüldü,
+`ConstructDocumentAsync`-in hər 2 çağırış yeri `grep` ilə tapılıb
+yoxlanıldı, DTO/interfeys/implementasiya/controller/view beş qatının
+hamısında `menbeMetn` adının eyniliyi təsdiqləndi). İstifadəçi Visual
+Studio-da **Rebuild All** ilə, sonra real ssenari ilə yoxlamalıdır: (1)
+bir neçə faylı eyni anda (sürüşdür-burax VƏ ya seçimlə) yükləyib hər
+birinin ÖZ ayrı kartda, öz adı ilə göründüyünü, "Mətni göstər" ilə
+içəriyə baxıb "Sil" ilə təkcə o faylı çıxarda bildiyini; (2) "Sənəd
+Təlimatı" qutusunun fayl yükləməkdən ASILI OLMAYARAQ HEÇ VAXT avtomatik
+dəyişmədiyini; (3) YALNIZ fayl(lar) yükləyib HEÇ bir təlimat yazmadan
+"Sənədi Yarat"a basanda sənədin HAZIRLANDIĞINI (AI-nin məzmuna uyğun
+sənəd növünü özü seçdiyini); (4) HƏM fayl(lar), HƏM öz təlimatı birlikdə
+olanda nəticənin hər ikisini nəzərə aldığını təsdiqləməlidir.
