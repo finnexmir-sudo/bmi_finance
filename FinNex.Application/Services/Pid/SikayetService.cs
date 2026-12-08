@@ -1,4 +1,6 @@
-﻿using FinNex.Application.DTOs.Sikayet;
+﻿using FinNex.Application.DTOs.HR.Isci;
+using FinNex.Application.DTOs.Sikayet;
+using FinNex.Application.Interfaces.Communication;
 using FinNex.Application.Interfaces.Pid;
 using FinNex.Domain.Entities.Communication;
 using FinNex.Domain.Entities.HR;
@@ -10,10 +12,14 @@ namespace FinNex.Application.Services.Pid;
 public class SikayetService : ISikayetService
 {
     private readonly IUnitOfWork _uow;
+    private readonly IIsciService _isciService;
+    private readonly IBildirisService _bildirisService;
 
-    public SikayetService(IUnitOfWork uow)
+    public SikayetService(IUnitOfWork uow, IIsciService isciService, IBildirisService bildirisService)
     {
         _uow = uow;
+        _isciService = isciService;
+        _bildirisService = bildirisService;
     }
 
     public async Task<IList<SikayetListDto>> HamisiniGetirAsync(SikayetFiltrDto? filtr = null)
@@ -66,6 +72,7 @@ public class SikayetService : ISikayetService
             .Include(s => s.TeyinEdenIsci)
             .Include(s => s.NeticeYazanIsci)
             .Include(s => s.Sendeler).ThenInclude(se => se.YukleyenIsci)
+            .Include(s => s.Hedefler).ThenInclude(h => h.Isci)
             .FirstOrDefaultAsync(s => s.Id == id);
 
         if (x == null) return null;
@@ -87,6 +94,11 @@ public class SikayetService : ISikayetService
             TeyinEdenAdi = x.TeyinEdenIsci != null ? (x.TeyinEdenIsci.Ad + " " + x.TeyinEdenIsci.Soyad) : null,
             TeyinTarixi = x.TeyinTarixi,
             TeyinQeyd = x.TeyinQeyd,
+            // Silinmiş hədəf sətirləri (yenidən ünvanlamada köhnələr yumşaq silinir) filtrdə —
+            // Include() özü !Silinib filtrləmir, əl ilə atılır (Sendeler-dəki eyni qayda).
+            HedefIsciIdleri = x.Hedefler.Where(h => !h.Silinib).Select(h => h.IsciId).ToList(),
+            HedefAdlari = x.Hedefler.Where(h => !h.Silinib && h.Isci != null)
+                .Select(h => h.Isci!.Ad + " " + h.Isci!.Soyad).ToList(),
             NeticeYazanAdi = x.NeticeYazanIsci != null ? (x.NeticeYazanIsci.Ad + " " + x.NeticeYazanIsci.Soyad) : null,
             NeticeTarixi = x.NeticeTarixi,
             Netice = x.Netice,
@@ -200,8 +212,9 @@ public class SikayetService : ISikayetService
             return false; // bağlanmış şikayət yenidən ünvanlana bilməz
 
         DepartamentTeyinEt(entity, dto.DepartamentId, dto.TeyinQeyd, isciId);
-
         await _uow.YaddaSaxlaAsync();
+
+        await HedefleriVeBildirisleriTetbiqEtAsync(entity, dto.DepartamentId, dto.HedefIsciIdleri);
         return true;
     }
 
@@ -228,7 +241,58 @@ public class SikayetService : ISikayetService
         await _uow.Repository<Sikayet>().YaratAsync(entity);
         await _uow.YaddaSaxlaAsync();
 
+        if (dto.DepartamentId.HasValue)
+            await HedefleriVeBildirisleriTetbiqEtAsync(entity, dto.DepartamentId.Value, dto.HedefIsciIdleri);
+
         return entity.Id;
+    }
+
+    // Ünvanlama anında (həm Ünvanla, həm yaradılma-ilə-ünvanlama) çağırılır (08.12.2026).
+    // 1) köhnə hədəf sətirlərini yumşaq silir (yenidən ünvanlamada köhnə seçim qalmasın),
+    // 2) client-dən gələn HedefIsciIdleri-ni HƏMİN departamentin real işçiləri ilə KƏSİŞDİRİR
+    //    (seçilmiş adamın başqa şöbəyə uydurma/köhnəlmiş ID göndərməsinin qarşısı alınır),
+    // 3) nəticəni SikayetHedef-ə yazır,
+    // 4) bildirişi — hədəf seçilibsə ONLARA, seçilməyibsə BÜTÜN şöbəyə (GetIscilerBySobeIdAsync) —
+    //    ARDICIL göndərir (Task.WhenAll YOX — BildirisService paylaşılan DbContext işlədir).
+    private async Task HedefleriVeBildirisleriTetbiqEtAsync(Sikayet entity, int departamentId, List<int>? hedefIsciIdleri)
+    {
+        var sobeIscileri = await _isciService.GetIscilerBySobeIdAsync(departamentId);
+
+        var kohneHedefler = await _uow.Repository<SikayetHedef>().Query()
+            .Where(h => h.SikayetId == entity.Id)
+            .ToListAsync();
+        foreach (var kh in kohneHedefler)
+            await _uow.Repository<SikayetHedef>().YumshakSilAsync(kh.Id);
+
+        var secilenler = (hedefIsciIdleri ?? new List<int>())
+            .Intersect(sobeIscileri.Select(i => i.Id))
+            .Distinct()
+            .ToList();
+
+        foreach (var isciId in secilenler)
+        {
+            await _uow.Repository<SikayetHedef>().YaratAsync(new SikayetHedef
+            {
+                SikayetId = entity.Id,
+                IsciId = isciId
+            });
+        }
+
+        if (secilenler.Count > 0 || kohneHedefler.Count > 0)
+            await _uow.YaddaSaxlaAsync();
+
+        var alanlar = secilenler.Count > 0
+            ? sobeIscileri.Where(i => secilenler.Contains(i.Id)).ToList()
+            : sobeIscileri.ToList();
+
+        var bashliq = "Yeni şikayət ünvanlandı";
+        var metn = $"\"{entity.MusteriAdSoyad}\" müştərisinin şikayəti şöbənizə ünvanlandı.";
+        var redirectUrl = $"/User/SikayetNetice/Detail/{entity.Id}";
+
+        foreach (var isci in alanlar)
+        {
+            await _bildirisService.YaratAsync(isci.Id, BildirisNovu.SikayetUnvanlandi, bashliq, metn, redirectUrl);
+        }
     }
 
     // Departament təyinatının YEGANƏ yazıcısı — Ünvanla (mövcud şikayətə) VƏ Yarat

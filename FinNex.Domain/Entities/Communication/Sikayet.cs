@@ -39,6 +39,10 @@ namespace FinNex.Domain.Entities.Communication
         public string? Netice { get; set; }
 
         public ICollection<SikayetSened> Sendeler { get; set; } = new List<SikayetSened>();
+
+        // Ünvanlama anında konkret işçi(lər) seçilibsə (08.12.2026) — boşdursa
+        // bütün şöbəyə bildiriş gedir, bax SikayetService.HedefleriVeBildirisleriTetbiqEtAsync
+        public ICollection<SikayetHedef> Hedefler { get; set; } = new List<SikayetHedef>();
     }
 
     public enum SikayetKanali

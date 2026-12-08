@@ -21,5 +21,9 @@ namespace FinNex.Application.DTOs.Sikayet
         // boş qalsa köhnə iki-addımlı axın (əvvəl yarat, sonra Detail-dən ünvanla) işləyir.
         public int? DepartamentId { get; set; }
         public string? TeyinQeyd { get; set; }
+
+        // Departament seçilibsə, həmin şöbədən KONKRET işçi(lər) — boş/null qalsa
+        // (08.12.2026) bildiriş BÜTÜN şöbəyə gedir, bax SikayetHedef.
+        public List<int>? HedefIsciIdleri { get; set; }
     }
 }

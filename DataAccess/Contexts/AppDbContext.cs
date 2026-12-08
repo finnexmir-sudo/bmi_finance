@@ -269,6 +269,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, int>
     // =====================
     public DbSet<Sikayet> Sikayetler { get; set; }
     public DbSet<SikayetSened> SikayetSenedleri { get; set; }
+    public DbSet<SikayetHedef> SikayetHedefleri { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -57,6 +57,17 @@
                     <div><span style="color:#8a93a8">Departament:</span> <strong>@Model.DepartamentAdi</strong></div>
                     <div><span style="color:#8a93a8">Ünvanlayan:</span> @(Model.TeyinEdenAdi ?? "—")</div>
                     <div><span style="color:#8a93a8">Ünvanlanma tarixi:</span> @Dt(Model.TeyinTarixi)</div>
+                    <div>
+                        <span style="color:#8a93a8">Kimlərə göndərildi:</span>
+                        @if (Model.HedefAdlari.Any())
+                        {
+                            <strong>@string.Join(", ", Model.HedefAdlari)</strong>
+                        }
+                        else
+                        {
+                            <strong>Bütün şöbə</strong>
+                        }
+                    </div>
                     @if (!string.IsNullOrWhiteSpace(Model.TeyinQeyd))
                     {
                         <div><span style="color:#8a93a8">Qeyd:</span> @Model.TeyinQeyd</div>
@@ -76,13 +87,17 @@
                             <input type="hidden" name="SikayetId" value="@Model.Id" />
                             <div class="fn-form-group">
                                 <label class="fn-label">Departament seç</label>
-                                <select name="DepartamentId" class="fn-select" required>
+                                <select name="DepartamentId" id="dtDep1" class="fn-select" required>
                                     <option value="">— Seçin —</option>
                                     @foreach (var d in departamentlar)
                                     {
                                         <option value="@d.Id" selected="@(Model.DepartamentId == d.Id)">@d.Ad</option>
                                     }
                                 </select>
+                            </div>
+                            <div class="fn-form-group" id="dtHedefWrap1" style="display:none">
+                                <label class="fn-label">Kimlərə göndərilsin? <span style="color:#8a93a8;font-weight:400">(seçilməsə, bütün şöbəyə)</span></label>
+                                <div id="dtHedefList1" class="fn-checklist"></div>
                             </div>
                             <div class="fn-form-group">
                                 <label class="fn-label">Qeyd</label>
@@ -101,13 +116,17 @@
                     <input type="hidden" name="SikayetId" value="@Model.Id" />
                     <div class="fn-form-group">
                         <label class="fn-label">Departament seç</label>
-                        <select name="DepartamentId" class="fn-select" required>
+                        <select name="DepartamentId" id="dtDep2" class="fn-select" required>
                             <option value="">— Seçin —</option>
                             @foreach (var d in departamentlar)
                             {
                                 <option value="@d.Id">@d.Ad</option>
                             }
                         </select>
+                    </div>
+                    <div class="fn-form-group" id="dtHedefWrap2" style="display:none">
+                        <label class="fn-label">Kimlərə göndərilsin? <span style="color:#8a93a8;font-weight:400">(seçilməsə, bütün şöbəyə)</span></label>
+                        <div id="dtHedefList2" class="fn-checklist"></div>
                     </div>
                     <div class="fn-form-group">
                         <label class="fn-label">Qeyd</label>
@@ -172,6 +191,64 @@
         </div>
     </div>
 </div>
+
+<style>
+    .fn-checklist { max-height:170px; overflow-y:auto; border:1px solid #e2e6ee; border-radius:8px; padding:8px 10px; background:#fafbfc; }
+    .fn-checklist label { display:flex; align-items:center; gap:7px; padding:3px 0; font-size:13px; color:#374151; cursor:pointer; }
+    .fn-checklist .fn-checklist-empty { font-size:13px; color:#8a93a8; }
+</style>
+
+<script>
+    (function () {
+        // Hər iki Unvanla formu (yenidən-ünvanla VƏ ilk-ünvanla) EYNİ funksiyanı çağırır —
+        // yalnız BİRİ DOM-dadır (server-tərəfli @@if/else), AMMA kod TƏKRARLANMASIN deyə
+        // ortaq saxlanılır (08.12.2026).
+        function initSkHedef(selectId, wrapId, listId, preselected) {
+            var sel = document.getElementById(selectId);
+            var wrap = document.getElementById(wrapId);
+            var list = document.getElementById(listId);
+            if (!sel || !wrap || !list) return;
+
+            function render(data) {
+                list.innerHTML = '';
+                if (!data || data.length === 0) {
+                    list.innerHTML = '<div class="fn-checklist-empty">Bu şöbədə aktiv işçi tapılmadı.</div>';
+                    return;
+                }
+                data.forEach(function (i) {
+                    var label = document.createElement('label');
+                    var cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.name = 'HedefIsciIdleri';
+                    cb.value = i.id;
+                    if (preselected && preselected.indexOf(i.id) !== -1) cb.checked = true;
+                    label.appendChild(cb);
+                    label.appendChild(document.createTextNode(' ' + i.ad));
+                    list.appendChild(label);
+                });
+            }
+
+            function load(depId) {
+                if (!depId) { wrap.style.display = 'none'; list.innerHTML = ''; return; }
+                wrap.style.display = '';
+                list.innerHTML = '<div class="fn-checklist-empty">Yüklənir...</div>';
+                fetch('@Url.Action("GetIscilerBySobeId", "Sikayet")?departamentId=' + encodeURIComponent(depId))
+                    .then(function (r) { return r.json(); })
+                    .then(render)
+                    .catch(function () { list.innerHTML = '<div class="fn-checklist-empty">Yüklənə bilmədi.</div>'; });
+            }
+
+            sel.addEventListener('change', function () { load(this.value); });
+
+            // Reassign formunda departament artıq seçilib gəlir (selected="...") — ilkin
+            // yükləmədə dərhal göstər, köhnə HedefIsciIdleri-ni işarələ.
+            if (sel.value) load(sel.value);
+        }
+
+        initSkHedef('dtDep1', 'dtHedefWrap1', 'dtHedefList1', @Html.Raw(Json.Serialize(Model.HedefIsciIdleri)));
+        initSkHedef('dtDep2', 'dtHedefWrap2', 'dtHedefList2', []);
+    })();
+</script>
 
 @functions {
     string SkKanaliMetn(SikayetKanali k) => k switch

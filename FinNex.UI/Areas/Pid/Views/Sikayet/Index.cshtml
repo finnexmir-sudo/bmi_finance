@@ -1,10 +1,14 @@
+@using FinNex.Application.Common.Results
 @using FinNex.Application.DTOs.Sikayet
+@using FinNex.Application.DTOs.Structur
 @using FinNex.Domain.Entities.Communication
 @model IList<SikayetListDto>
 @{
     ViewData["Title"] = "Şikayətlər";
     var filtr = ViewBag.Filter as SikayetFiltrDto ?? new SikayetFiltrDto();
     var yeniSay = ViewBag.YeniSay is int n ? n : 0;
+    var depResult = ViewBag.Departamentler as Result<IList<DepartmentListDto>>;
+    var departamentlar = depResult?.Data ?? new List<DepartmentListDto>();
 }
 
 <div class="fn-page">
@@ -39,6 +43,16 @@
                 </select>
             </div>
             <div class="fn-form-group">
+                <label class="fn-label">Departament</label>
+                <select name="DepartamentId" class="fn-select">
+                    <option value="">— Hamısı —</option>
+                    @foreach (var d in departamentlar)
+                    {
+                        <option value="@d.Id" selected="@(filtr.DepartamentId == d.Id)">@d.Ad</option>
+                    }
+                </select>
+            </div>
+            <div class="fn-form-group">
                 <label class="fn-label">Tarixdən</label>
                 <input type="date" name="BasTarix" value="@(filtr.BasTarix?.ToString("yyyy-MM-dd"))" class="fn-input" />
             </div>
@@ -49,6 +63,17 @@
             <div class="fn-form-group" style="justify-content:flex-end;flex-direction:row;gap:8px">
                 <button type="submit" class="fn-btn fn-btn--primary"><i class="bi bi-search"></i> Filtrələ</button>
                 <a asp-action="Index" class="fn-btn fn-btn--outline">Təmizlə</a>
+                @* Cari filtri dəyişdirmədən, EYNİ parametrlərlə Excel ixracına keçid —
+                   ayrıca JS/query-string qurma yoxdur, asp-route-* filtri olduğu kimi ötürür. *@
+                <a asp-action="Excel"
+                   asp-route-Axtaris="@filtr.Axtaris"
+                   asp-route-Status="@((int?)filtr.Status)"
+                   asp-route-DepartamentId="@filtr.DepartamentId"
+                   asp-route-BasTarix="@(filtr.BasTarix?.ToString("yyyy-MM-dd"))"
+                   asp-route-SonTarix="@(filtr.SonTarix?.ToString("yyyy-MM-dd"))"
+                   class="fn-btn fn-btn--outline">
+                    <i class="bi bi-file-earmark-excel"></i> Excel-ə ixrac et
+                </a>
             </div>
         </form>
     </div>

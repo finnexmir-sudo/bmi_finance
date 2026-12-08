@@ -1,4 +1,5 @@
-﻿using FinNex.Application.DTOs.Sikayet;
+﻿using ClosedXML.Excel;
+using FinNex.Application.DTOs.Sikayet;
 using FinNex.Application.Interfaces.Pid;
 using FinNex.Application.Interfaces.Structur;
 using FinNex.Application.Services.Pid;
@@ -16,13 +17,29 @@ namespace FinNex.UI.Areas.Pid.Controllers
     {
         private readonly ISikayetService _sikayetService;
         private readonly IDepartmentService _departmentService;
+        private readonly IIsciService _isciService;
         private readonly UserManager<AppUser> _userManager;
 
-        public SikayetController(ISikayetService sikayetService, IDepartmentService departmentService, UserManager<AppUser> userManager)
+        public SikayetController(ISikayetService sikayetService, IDepartmentService departmentService, IIsciService isciService, UserManager<AppUser> userManager)
         {
             _sikayetService = sikayetService;
             _departmentService = departmentService;
+            _isciService = isciService;
             _userManager = userManager;
+        }
+
+        // Departament seçiləndə (Yarat/Detail formunda) həmin şöbənin aktiv işçi
+        // siyahısını AJAX-la gətirir — "kimlərə getsin" seçimi üçün (08.12.2026).
+        // Rolsuz, [Authorize(Roles="Admin,PID")] sinif-səviyyəli atributu kifayətdir.
+        [HttpGet]
+        public async Task<IActionResult> GetIscilerBySobeId(int departamentId)
+        {
+            if (departamentId <= 0)
+                return Json(Array.Empty<object>());
+
+            var iscilerSiyahisi = await _isciService.GetIscilerBySobeIdAsync(departamentId);
+            var netice = iscilerSiyahisi.Select(i => new { id = i.Id, ad = i.TamAd }).ToList();
+            return Json(netice);
         }
 
         private async Task<int> CurrentIsciIdAsync()
@@ -36,8 +53,76 @@ namespace FinNex.UI.Areas.Pid.Controllers
             var siyahi = await _sikayetService.HamisiniGetirAsync(sikayetFiltrDto);
             ViewBag.YeniSay = await _sikayetService.YeniSayAsync();
             ViewBag.Filter = sikayetFiltrDto;
+            ViewBag.Departamentler = await _departmentService.HamisiniGetirAsync();
             return View(siyahi);
         }
+
+        // Cari filtrlə UYĞUN gələn siyahını Excel-ə ixrac edir — "Filtrələ" düyməsinin
+        // apardığı EYNİ GET sorğusunu (SikayetFiltrDto) qəbul edir, filtri TƏKRAR yazmır.
+        public async Task<IActionResult> Excel(SikayetFiltrDto sikayetFiltrDto)
+        {
+            var siyahi = await _sikayetService.HamisiniGetirAsync(sikayetFiltrDto);
+
+            using var wb = new XLWorkbook();
+            var ws = wb.Worksheets.Add("Şikayətlər");
+
+            var headers = new[] { "№", "Müştəri", "Kanal", "Daxil olma tarixi", "Status", "Departament", "Ünvanlayan" };
+            for (int i = 0; i < headers.Length; i++)
+                ws.Cell(1, i + 1).Value = headers[i];
+
+            var hRange = ws.Range(1, 1, 1, headers.Length);
+            hRange.Style.Font.Bold = true;
+            hRange.Style.Fill.BackgroundColor = XLColor.LightSteelBlue;
+
+            for (int i = 0; i < siyahi.Count; i++)
+            {
+                var s = siyahi[i];
+                int c = 1;
+                ws.Cell(i + 2, c++).Value = s.Id;
+                ws.Cell(i + 2, c++).Value = s.MusteriAdSoyad;
+                ws.Cell(i + 2, c++).Value = SkKanaliMetn(s.Kanali);
+                ws.Cell(i + 2, c++).Value = s.DaxilOlmaTarixi.ToString("dd.MM.yyyy HH:mm");
+                ws.Cell(i + 2, c++).Value = SkStatusMetn(s.Status);
+                ws.Cell(i + 2, c++).Value = s.DepartamentAdi ?? "—";
+                ws.Cell(i + 2, c++).Value = s.TeyinEdenAdi ?? "—";
+
+                if (s.Status == SikayetStatus.Redd)
+                    ws.Row(i + 2).Style.Fill.BackgroundColor = XLColor.LightPink;
+                else if (s.Status == SikayetStatus.Yeni)
+                    ws.Row(i + 2).Style.Fill.BackgroundColor = XLColor.LightYellow;
+            }
+
+            ws.Columns().AdjustToContents();
+
+            using var ms = new MemoryStream();
+            wb.SaveAs(ms);
+            return File(ms.ToArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"Sikayetler_{DateTime.Today:yyyy-MM-dd}.xlsx");
+        }
+
+        // Index.cshtml-dəki @functions-un (SkKanaliMetn/SkStatusMetn) eyni görüntü
+        // mətnini daşıyır — bu layihədə view-local helper-lər controller-dən çağırıla
+        // bilmədiyi üçün (per-view helper konvensiyası, bax MuqavileBitmeController),
+        // Excel ixracı üçün bura TƏKRARLANIB. Sırf etiket mətnidir, biznes qaydası deyil.
+        private static string SkKanaliMetn(SikayetKanali k) => k switch
+        {
+            SikayetKanali.Mail => "Mail",
+            SikayetKanali.Mektub => "Məktub",
+            SikayetKanali.Telefon => "Telefon",
+            SikayetKanali.Sexsen => "Şəxsən",
+            _ => k.ToString()
+        };
+
+        private static string SkStatusMetn(SikayetStatus s) => s switch
+        {
+            SikayetStatus.Yeni => "Yeni",
+            SikayetStatus.Unvanlandi => "Ünvanlandı",
+            SikayetStatus.Baxilir => "Baxılır",
+            SikayetStatus.Neticelendi => "Nəticələndi",
+            SikayetStatus.Redd => "Rədd edildi",
+            _ => s.ToString()
+        };
         public async Task<IActionResult> Detail(int id)
         {
             var dto = await _sikayetService.IdIleGetirAsync(id);

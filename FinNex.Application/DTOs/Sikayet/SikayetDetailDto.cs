@@ -22,6 +22,11 @@ namespace FinNex.Application.DTOs.Sikayet
         public DateTime? TeyinTarixi { get; set; }
         public string? TeyinQeyd { get; set; }
 
+        // Ünvanlama anında konkret işçi(lər) seçilibsə onların adları — boşdursa
+        // "Bütün şöbə" sayılır (08.12.2026, bax SikayetHedef).
+        public List<string> HedefAdlari { get; set; } = new();
+        public List<int> HedefIsciIdleri { get; set; } = new();
+
         public string? NeticeYazanAdi { get; set; }
         public DateTime? NeticeTarixi { get; set; }
         public string? Netice { get; set; }

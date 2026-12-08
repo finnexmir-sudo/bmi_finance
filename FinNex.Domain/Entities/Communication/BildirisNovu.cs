@@ -99,5 +99,10 @@ namespace FinNex.Domain.Entities.Communication
         // halında, bax AvansController.Tesdiq) — AvansTesdiq (21) bu axında
         // bir daha işlənmir, köhnə qeydlər üçün saxlanılıb.
         AvansOdenildi = 57,
+
+        // Şikayət PID tərəfindən şöbəyə (və ya şöbənin konkret işçisinə)
+        // ünvanlandı (08.12.2026) — alıcının Detail-ə birbaşa keçməsi üçün
+        // RedirectUrl daşıyır, yeni Bildiris sahəsi lazım olmadı.
+        SikayetUnvanlandi = 58,
     }
 }

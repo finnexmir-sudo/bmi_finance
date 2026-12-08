@@ -109,6 +109,14 @@
                 <textarea asp-for="TeyinQeyd" class="fn-textarea" rows="2" placeholder="Departament seçilibsə, istəyə görə qeyd"></textarea>
             </div>
 
+            <!-- Departament seçiləndə AJAX-la o şöbənin işçi siyahısı gəlir — heç biri
+                 işarələnməsə bildiriş BÜTÜN şöbəyə gedəcək (bax SikayetService.
+                 HedefleriVeBildirisleriTetbiqEtAsync, 08.12.2026). -->
+            <div class="fn-form-group" id="yrHedefWrap" style="display:none">
+                <label class="fn-label">Kimlərə göndərilsin? <span style="color:#8a93a8;font-weight:400">(seçilməsə, bütün şöbəyə)</span></label>
+                <div id="yrHedefList" class="fn-checklist"></div>
+            </div>
+
             <div class="fn-form-actions" style="display:flex;justify-content:flex-end;gap:10px">
                 <a asp-action="Index" class="fn-btn fn-btn--outline">Ləğv et</a>
                 <button type="submit" class="fn-btn fn-btn--primary"><i class="bi bi-check-lg"></i> Qeydə al</button>
@@ -116,3 +124,51 @@
         </form>
     </div>
 </div>
+
+<style>
+    .fn-checklist { max-height:170px; overflow-y:auto; border:1px solid #e2e6ee; border-radius:8px; padding:8px 10px; background:#fafbfc; }
+    .fn-checklist label { display:flex; align-items:center; gap:7px; padding:3px 0; font-size:13px; color:#374151; cursor:pointer; }
+    .fn-checklist .fn-checklist-empty { font-size:13px; color:#8a93a8; }
+</style>
+
+<script>
+    (function () {
+        var depSelect = document.querySelector('[name="DepartamentId"]');
+        var wrap = document.getElementById('yrHedefWrap');
+        var list = document.getElementById('yrHedefList');
+        if (!depSelect || !wrap || !list) return;
+
+        function render(data) {
+            list.innerHTML = '';
+            if (!data || data.length === 0) {
+                list.innerHTML = '<div class="fn-checklist-empty">Bu şöbədə aktiv işçi tapılmadı.</div>';
+                return;
+            }
+            data.forEach(function (i) {
+                var label = document.createElement('label');
+                var cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.name = 'HedefIsciIdleri';
+                cb.value = i.id;
+                label.appendChild(cb);
+                label.appendChild(document.createTextNode(' ' + i.ad));
+                list.appendChild(label);
+            });
+        }
+
+        depSelect.addEventListener('change', function () {
+            var depId = this.value;
+            if (!depId) {
+                wrap.style.display = 'none';
+                list.innerHTML = '';
+                return;
+            }
+            wrap.style.display = '';
+            list.innerHTML = '<div class="fn-checklist-empty">Yüklənir...</div>';
+            fetch('@Url.Action("GetIscilerBySobeId", "Sikayet")?departamentId=' + encodeURIComponent(depId))
+                .then(function (r) { return r.json(); })
+                .then(render)
+                .catch(function () { list.innerHTML = '<div class="fn-checklist-empty">Yüklənə bilmədi.</div>'; });
+        });
+    })();
+</script>
