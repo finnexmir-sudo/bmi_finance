@@ -625,6 +625,111 @@ public class HesabatController : Controller
         return View(m);
     }
 
+    // 08.12.2026 — MÜVƏQQƏTİ DİAQNOSTİKA. ÖS-6.2 blokunun RƏSMİ şablondakı DƏQIQ sətir/
+    // sütun koordinatlarını tapmaq üçün (bax MuhasibatOs62Dto-nun öz şərhi — "HƏLƏ CANLI
+    // TƏSDİQLƏNMƏYİB"). GOAML-in "OracleDiaqnostika" naxışının eynisi: Excel sorğusu YOX,
+    // birbaşa şablon faylının ÖZÜNÜ (hüceyrə-hüceyrə) oxuyub düz mətn kimi göstərir ki,
+    // ÖS-6.2-nin 18 sətri haradan başlayıb hansı sütunlara (Sayı/Həcm) düşdüyü tapılsın.
+    // Nəticə tapılandan SONRA bu action (və bu şərh bloku) SİLİNMƏLİDİR — "İŞLƏK FUNKSİYANI
+    // SİLMƏK" qaydası buraya aid DEYİL, çünki bu, heç vaxt "işlək funksiya" olmayıb, sırf
+    // bir-dəfəlik oxuma vasitəsidir.
+    //
+    // İstifadə: /Muhasibat/Hesabat/Os61SablonDiaqnostika?sablon=OS_Old&basSetir=40&sonSetir=70
+    //           (sablon=OS_Yeni ilə "ÖS-Bank-6" vərəqini yoxla; vərəq adını əl ilə vermək
+    //           üçün &vereq=... əlavə et)
+    public async Task<IActionResult> Os61SablonDiaqnostika(string sablon = "OS_Old", string? vereq = null, int basSetir = 1, int sonSetir = 0)
+    {
+        if (!await IcazeVarAsync())
+            return Forbid();
+
+        var dmsRoot = _config["DocumentStorage:RootPath"] ?? @"C:\FinNex_DMS";
+        var sablonPath = Os61SablonYolTap(dmsRoot, sablon);
+        if (sablonPath == null)
+        {
+            var qovluq = Path.Combine(dmsRoot, "hesabat-sablonlari", "muhasibat", "os61");
+            return Content($"Şablon tapılmadı: {sablon}.xlsx / {sablon}.xlsm — axtarılan qovluq: {qovluq}", "text/plain; charset=utf-8");
+        }
+
+        var vereqAdi = vereq ?? (sablon.Equals("OS_Yeni", StringComparison.OrdinalIgnoreCase) ? "ÖS-Bank-6" : "ÖS-6");
+
+        XSSFWorkbook wb;
+        using (var fs = new FileStream(sablonPath, FileMode.Open, FileAccess.Read))
+            wb = new XSSFWorkbook(fs);
+
+        var ws = wb.GetSheet(vereqAdi);
+        if (ws == null)
+        {
+            var mevcudVereqler = string.Join(", ", Enumerable.Range(0, wb.NumberOfSheets).Select(i => wb.GetSheetAt(i).SheetName));
+            return Content($"Vərəq tapılmadı: '{vereqAdi}'. Fayldakı vərəqlər: {mevcudVereqler}", "text/plain; charset=utf-8");
+        }
+
+        var son = sonSetir > 0 ? sonSetir : ws.LastRowNum + 1;
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"Fayl: {sablonPath}");
+        sb.AppendLine($"Vərəq: {vereqAdi}  (FirstRowNum={ws.FirstRowNum + 1}, LastRowNum={ws.LastRowNum + 1})");
+        sb.AppendLine($"Göstərilən aralıq: sətir {basSetir}..{son}");
+        var merge90 = new List<string>();
+        for (var i = 0; i < ws.NumMergedRegions; i++)
+        {
+            var reg = ws.GetMergedRegion(i);
+            if (reg.FirstRow + 1 >= basSetir && reg.FirstRow + 1 <= son)
+                merge90.Add($"{NPOI.SS.Util.CellReference.ConvertNumToColString(reg.FirstColumn)}{reg.FirstRow + 1}:{NPOI.SS.Util.CellReference.ConvertNumToColString(reg.LastColumn)}{reg.LastRow + 1}");
+        }
+        if (merge90.Count > 0)
+            sb.AppendLine($"Birləşmiş xanalar (bu aralıqda): {string.Join(", ", merge90)}");
+        sb.AppendLine(new string('-', 70));
+
+        for (var rIdx = basSetir - 1; rIdx < son; rIdx++)
+        {
+            var row = ws.GetRow(rIdx);
+            if (row == null) continue;
+            var hucreler = new List<string>();
+            for (var cIdx = (int)row.FirstCellNum; cIdx < row.LastCellNum; cIdx++)
+            {
+                if (cIdx < 0) continue;
+                var xana = row.GetCell(cIdx);
+                if (xana == null) continue;
+                string deyer;
+                switch (xana.CellType)
+                {
+                    case CellType.String:
+                        if (string.IsNullOrWhiteSpace(xana.StringCellValue)) continue;
+                        deyer = $"\"{xana.StringCellValue}\"";
+                        break;
+                    case CellType.Numeric:
+                        deyer = DateUtil.IsCellDateFormatted(xana)
+                            ? (xana.DateCellValue?.ToString("yyyy-MM-dd") ?? "")
+                            : xana.NumericCellValue.ToString(CultureInfo.InvariantCulture);
+                        break;
+                    case CellType.Formula:
+                        string keshli;
+                        try
+                        {
+                            keshli = xana.CachedFormulaResultType switch
+                            {
+                                CellType.Numeric => xana.NumericCellValue.ToString(CultureInfo.InvariantCulture),
+                                CellType.String => $"\"{xana.StringCellValue}\"",
+                                _ => "?"
+                            };
+                        }
+                        catch { keshli = "?"; }
+                        deyer = $"FORMULA[{xana.CellFormula}]={keshli}";
+                        break;
+                    case CellType.Boolean:
+                        deyer = xana.BooleanCellValue.ToString();
+                        break;
+                    default:
+                        continue; // Blank və digər boş tiplər — gizli çoxlu boş xana göstərişi şişirtməsin
+                }
+                hucreler.Add($"{NPOI.SS.Util.CellReference.ConvertNumToColString(cIdx)}={deyer}");
+            }
+            if (hucreler.Count == 0) continue;
+            sb.AppendLine($"Sətir {rIdx + 1}: {string.Join("  |  ", hucreler)}");
+        }
+
+        return Content(sb.ToString(), "text/plain; charset=utf-8");
+    }
+
     // AMB-dən fayl .xlsx VƏ .xlsm (makrolu) formatlarının HƏR İKİSİNDƏ gələ bilər
     // (19.11.2026, istifadəçi: "faylin biri xlsm dir, bizə belə göndəriblər") — ikisini də
     // qəbul et, fayl adını DƏYİŞDİRMƏYƏ MƏCBUR ETMƏ.
