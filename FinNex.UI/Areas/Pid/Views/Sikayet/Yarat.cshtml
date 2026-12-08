@@ -1,8 +1,12 @@
+@using FinNex.Application.Common.Results
 @using FinNex.Application.DTOs.Sikayet
+@using FinNex.Application.DTOs.Structur
 @using FinNex.Domain.Entities.Communication
 @model SikayetYaratDto
 @{
     ViewData["Title"] = "Yeni Şikayət";
+    var depResult = ViewBag.Departamentler as Result<IList<DepartmentListDto>>;
+    var departamentlar = depResult?.Data ?? new List<DepartmentListDto>();
 }
 
 <div class="fn-page fn-tint">
@@ -15,7 +19,7 @@
     </div>
 
     <div class="fn-card fn-card--form" style="max-width:640px">
-        <form asp-action="Yarat" method="post">
+        <form asp-action="Yarat" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="fn-val-msg"></div>
 
             @if (Model.TapshiriqId.HasValue)
@@ -74,6 +78,35 @@
                 <label class="fn-label">Şikayətin mətni <span class="fn-required">*</span></label>
                 <textarea asp-for="Metn" class="fn-textarea" rows="5" placeholder="Şikayətin ətraflı təsviri"></textarea>
                 <span asp-validation-for="Metn" class="fn-val-msg"></span>
+            </div>
+
+            <div style="margin:18px 0 10px;font-size:12px;font-weight:600;color:#8a93a8;text-transform:uppercase;letter-spacing:.03em">
+                Əlavə (istəyə bağlı)
+            </div>
+
+            <!-- Departament/sənəd burda İSTƏYƏ BAĞLIDIR — PID bilmirsə/hazır deyilsə boş qoyub
+                 köhnə iki-addımlı axınla (sonra Detail-dən Ünvanla/Yüklə) davam edə bilər.
+                 Departament seçilərsə YaratAsync onu birbaşa ünvanlayır (bax SikayetController.Yarat POST). -->
+            <div class="fn-form-row">
+                <div class="fn-form-group">
+                    <label class="fn-label">Departament</label>
+                    <select asp-for="DepartamentId" class="fn-select">
+                        <option value="">— Sonra ünvanlanacaq —</option>
+                        @foreach (var d in departamentlar)
+                        {
+                            <option value="@d.Id">@d.Ad</option>
+                        }
+                    </select>
+                </div>
+                <div class="fn-form-group">
+                    <label class="fn-label">Sənəd / şəkil</label>
+                    <input type="file" name="fayl" class="fn-input" />
+                </div>
+            </div>
+
+            <div class="fn-form-group">
+                <label class="fn-label">Ünvanlama qeydi</label>
+                <textarea asp-for="TeyinQeyd" class="fn-textarea" rows="2" placeholder="Departament seçilibsə, istəyə görə qeyd"></textarea>
             </div>
 
             <div class="fn-form-actions" style="display:flex;justify-content:flex-end;gap:10px">

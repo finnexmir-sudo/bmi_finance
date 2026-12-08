@@ -15,5 +15,11 @@ namespace FinNex.Application.DTOs.Sikayet
         public DateTime DaxilOlmaTarixi { get; set; } = DateTime.Now;
 
         public int? TapshiriqId { get; set; }
+
+        // Yaradılma anında departament seçilsə, ayrıca "Ünvanla" addımına ehtiyac
+        // qalmadan şikayət birbaşa ünvanlanmış kimi yaradılır — HƏR İKİSİ İSTƏYƏ BAĞLIDIR,
+        // boş qalsa köhnə iki-addımlı axın (əvvəl yarat, sonra Detail-dən ünvanla) işləyir.
+        public int? DepartamentId { get; set; }
+        public string? TeyinQeyd { get; set; }
     }
 }

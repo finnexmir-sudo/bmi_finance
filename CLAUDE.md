@@ -17110,3 +17110,87 @@ sonra real ssenari ilə yoxlamalıdır: Admin hesabı ilə bir şikayəti "Ünva
 göründüyünü (Admin-in `Isci`-si olmadığı üçün gözlənilən); Admin hesabı ilə
 sənəd yükləməyə cəhd edəndə indi açıq xəbərdarlıqla DAYANDIĞINI, fayl DMS-ə
 yazılmadığını təsdiqləməlidir.
+
+
+### Hadisə 3 — Ünvanladıqdan Sonra Səhifədə Qalırdı + Artıq Ünvanlanmış Şikayətdə Forma Həmişə Açıq İdi + Fayl Yalnız Detail-dən Yüklənə Bilirdi (08.12.2026)
+
+İstifadəçi real istifadədən sonra üç ayrı qüsur bildirdi:
+
+> *"unvanla vururam yuxarida yazir unvanlandi ama qalib bu sehifede, burdan
+> cixmalidir. siyahiya qayidiram tekrar departament secim imkani verir,
+> deyismek neqeder duzgundur? ve birde sikayeti qeyde alan kimi
+> yonlendirileceyi departamenti secmek lazimdir, sekil elave etmeyide
+> sikayet yazan vaxt elave etmek olsun, mence, indiki halda iki is gormeli
+> olacaqlar."*
+
+**(a) "Ünvanla" uğurlu olandan sonra səhifə özündə qalırdı.** `Unvanla`
+POST-un uğurlu nəticəsi `RedirectToAction(nameof(Detail), ...)` idi — operator
+"Ünvanlandı" mesajını görürdü, AMMA eyni, indi lazımsız olan Detail
+səhifəsində qalırdı (bu, "yuxarida yazir unvanlandi ama qalib bu sehifede"
+şikayətinin özü). Düzəliş: `SikayetController.Unvanla`-nın uğurlu qolu
+`RedirectToAction(nameof(Index))`-ə keçirildi — `TempData["Success"]` qlobal
+layout-un flash-mesaj bloku ilə (bax yuxarı "`fn-alert`/TempData" naxışı)
+Siyahı səhifəsində göstərilir, əlavə göstərmə kodu yazmağa ehtiyac olmadı.
+
+**(b) Artıq ünvanlanmış şikayətdə, Detail HƏR dəfə açılanda Ünvanla forması
+TAM AÇIQ, TƏKRAR göndərilə bilən vəziyyətdə görünürdü.** Servis qatı
+(`UnvanlaAsync`) bunu HƏMİŞƏ qəbul edir — YALNIZ bağlanmış (`Neticelendi`/
+`Redd`) şikayətdə rədd edir, bu, QƏSDƏN belədir (operator səhv departament
+seçsə, açıq şikayəti yenidən ünvanlaya bilsin). Problem servis qatında DEYİL,
+GÖRÜNTÜ qatında idi: operatorun "artıq ünvanlanıb" məlumatı YOX, hər dəfə
+boş bir forma kimi göstərilirdi — istifadəçinin sualı («dəyişmək nə qədər
+düzgündür?») elə bunu sual etdi: imkan özü düzgündür, AMMA onun DEFOLT
+göstərilməsi YOX.
+
+**Düzəliş — `Detail.cshtml`, "Ünvanlama məlumatı" kartı:**
+- `Model.DepartamentId` DOLUDURSA — default olaraq YALNIZ bir xülasə
+  (Departament/Ünvanlayan/tarix/qeyd) göstərilir, forma GİZLİDİR.
+- Şikayət HƏLƏ AÇIQDIRSA (`!isClosed`) — xülasənin altında, JS-siz
+  `details`/`summary` ("Departamenti dəyiş") açılan bir blokda EYNİ forma
+  (indi "Yenidən ünvanla" mətni ilə) qalır — operator İSTƏSƏ aça bilər, dəyər
+  SƏSSİZCƏ silinmir/dəyişmir.
+- Şikayət BAĞLIDIRSA (`isClosed`) — toggle BELƏ göstərilmir (servisin özünün
+  bu halda `UnvanlaAsync`-i rədd etməsi ilə UYĞUNLAŞDIRILIB).
+- `Model.DepartamentId` BOŞDURSA (hələ heç ünvanlanmayıb) — forma əvvəlki
+  kimi birbaşa, açıq göstərilir (dəyişməyib).
+
+**(c) Şikayəti qeydə alarkən departament seçimi VƏ sənəd/şəkil əlavə etmək
+mümkün deyildi — operator MƏCBURİ iki addım (Yarat, sonra ayrıca Detail-ə
+keçib Ünvanla+Yüklə) etməli idi.** `SikayetYaratDto`-ya iki İSTƏYƏ-BAĞLI
+sahə (`DepartamentId`, `TeyinQeyd`) əlavə olundu; `SikayetService.YaratAsync`
+`DepartamentId` doludursa yeni qeydi YARADILDIĞI ANDA ünvanlayır (mövcud
+`DepartamentTeyinEt` paylaşılan helper-i — `UnvanlaAsync`-ın da çağırdığı
+EYNİ kod, TƏKRAR yazılmadı); `SikayetController.Yarat` (POST) yeni
+`IFormFile? fayl` parametri qəbul edir, dolu olanda mövcud
+`YukleVeSaxlaAsync` (DMS-ə yazan, `SenedYukle`-nin də çağırdığı paylaşılan
+helper) ilə sənədi dərhal qoşur; `Yarat.cshtml`-ə "Əlavə (istəyə bağlı)"
+başlıqlı yeni bölmə (Departament `<select>`, Sənəd/şəkil `<input type=
+"file">`, Ünvanlama qeydi) əlavə olundu, formaya `enctype="multipart/
+form-data"` qoyuldu (yoxsa fayl HEÇ bağlanmayacaqdı).
+
+⚠️ **ÜÇÜ DƏ İSTƏYƏ-BAĞLIDIR — köhnə iki-addımlı axın SİLİNMƏDİ.** PID
+operator departamenti/sənədi hələ bilmirsə, Yarat formunu boş saxlayıb
+əvvəlki kimi sonra Detail-dən Ünvanla/Sənəd yüklə edə bilər — heç bir sahə
+`required` deyil, `YaratAsync`-in `DepartamentId==null` qolu dəyişmədi.
+
+**Qayda:** eyni DB sütununu (`DepartamentId`) YAZAN birdən çox giriş nöqtəsi
+(burada: Yarat ANI VƏ sonrakı Ünvanla) olanda, HƏR ikisi EYNİ paylaşılan
+servis-qatı metoduna (`DepartamentTeyinEt`) getməlidir — "sürətli yol" kimi
+Yarat-ın öz, ayrıca təyinat kodu yazmaq, gələcəkdə Ünvanla-da düzələn bir
+qaydanın (məs. bağlı şikayətdə bloklama) Yarat-da unudulmuş qalmasına
+səbəb olardı.
+
+⚠️ **Bu sessiyada `dotnet build` mümkün olmadığı üçün yalnız əl ilə yoxlanıldı**
+(mötərizə/Razor-blok balansı `Detail.cshtml`-in dəyişən bölməsində İKİ DƏFƏ —
+birinci redaktədə səhv tapılıb, İKİNCİ redaktə ilə düzəldilib YENİDƏN
+yoxlanıldı — əl ilə yoxlanıldı; `Yarat.cshtml`-in `@using`/`Result<IList<
+DepartmentListDto>>` naxışı `Detail.cshtml`-dəki artıq işlək nüsxə ilə
+bir-bir tutuşduruldu). İstifadəçi Visual Studio-da **Rebuild All** ilə,
+sonra real ssenari ilə yoxlamalıdır: (1) Yarat formunda departament VƏ fayl
+seçib "Qeydə al" ilə göndərsin → yeni şikayətin artıq ÜNVANLANMIŞ (sənədli)
+vəziyyətdə açıldığını; (2) açıq, artıq ünvanlanmış bir şikayətin Detail-ini
+açsın → default olaraq YALNIZ xülasənin göründüyünü, "Departamenti dəyiş"ə
+basanda formanın açıldığını; bağlı (Nəticələnib/Rədd) bir şikayətdə bu
+düymənin HEÇ GÖRÜNMƏDİYİNİ; (3) açıq bir şikayətdə "Ünvanla"ya basandan
+sonra artıq Siyahı səhifəsinə qaytarıldığını, uğur mesajının orada
+göründüyünü təsdiqləməlidir.

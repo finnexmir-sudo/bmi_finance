@@ -47,21 +47,46 @@ namespace FinNex.UI.Areas.Pid.Controllers
             ViewBag.Departamentler = await _departmentService.HamisiniGetirAsync();
             return View(dto);
         }
-        public IActionResult Yarat()
+        public async Task<IActionResult> Yarat()
         {
+            ViewBag.Departamentler = await _departmentService.HamisiniGetirAsync();
             return View(new SikayetYaratDto());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Yarat(SikayetYaratDto dto)
+        public async Task<IActionResult> Yarat(SikayetYaratDto dto, IFormFile? fayl)
         {
             if (!ModelState.IsValid)
+            {
+                ViewBag.Departamentler = await _departmentService.HamisiniGetirAsync();
                 return View(dto);
+            }
+
             var isciId = await CurrentIsciIdAsync();
             var id = await _sikayetService.YaratAsync(dto, isciId);
 
-            TempData["Success"] = "Şikayət qeydə alındı.";
+            // Departament yaradılma anında seçilibsə, YaratAsync onsuz da birbaşa ünvanlayıb —
+            // mesaj buna görə dəyişir, əks halda köhnə (sonra Detail-dən ünvanlanacaq) axın qalır.
+            var mesaj = dto.DepartamentId.HasValue
+                ? "Şikayət qeydə alındı və ünvanlandı."
+                : "Şikayət qeydə alındı.";
+
+            if (fayl != null && fayl.Length > 0)
+            {
+                if (isciId == 0)
+                {
+                    // SikayetSened.YukleyenIsciId FK-si nullable DEYİL — Isci-yə bağlı olmayan
+                    // (Admin/sistem) hesab sənəd yükləyə bilmir; şikayətin ÖZÜ isə artıq yaradılıb.
+                    mesaj += " Sənəd yüklənmədi — hesabınız işçi (Isci) profili ilə əlaqələndirilməlidir.";
+                }
+                else
+                {
+                    await YukleVeSaxlaAsync(id, fayl, isciId);
+                }
+            }
+
+            TempData["Success"] = mesaj;
             return RedirectToAction(nameof(Detail), new { id });
         }
 
@@ -82,8 +107,11 @@ namespace FinNex.UI.Areas.Pid.Controllers
                 TempData["Error"] = "Ünvanlama zamanı xəta baş verdi.";
                 return RedirectToAction(nameof(Detail), new { id = dto.SikayetId });
             }
+
+            // Uğurlu ünvanlamadan sonra PID artıq bu qeydin üstündə dayanmır — siyahıya qayıdır
+            // (əvvəl Detail-ə redirect edirdi, eyni, hələ aktiv forma yenidən göstərilirdi).
             TempData["Success"] = "Şikayət ünvanlandı.";
-            return RedirectToAction(nameof(Detail), new { id = dto.SikayetId });
+            return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Redakte(int id)
@@ -164,6 +192,18 @@ namespace FinNex.UI.Areas.Pid.Controllers
                 return RedirectToAction(nameof(Detail), new { id = sikayetId });
             }
 
+            await YukleVeSaxlaAsync(sikayetId, fayl, isciId);
+
+            TempData["Success"] = "Sənəd yükləndi.";
+            return RedirectToAction(nameof(Detail), new { id = sikayetId });
+        }
+
+        // Faylı diskə (C:\FinNex_DMS\sikayetler\) yazıb DB sətrini yaradan YEGANƏ yer —
+        // SenedYukle (ayrıca yükləmə) VƏ Yarat POST (yaradılma anında əlavə, istəyə bağlı
+        // sənəd) HƏR İKİSİ bura müraciət edir ki, "Fayl Yükləmə" qaydası (diskə yazma Controller-in
+        // işidir) iki yerdə AYRI-AYRI YAZILIB BİRİ UNUDULMASIN.
+        private async Task YukleVeSaxlaAsync(int sikayetId, IFormFile fayl, int isciId)
+        {
             var dmsRoot = Path.Combine(@"C:\FinNex_DMS", "sikayetler");
             Directory.CreateDirectory(dmsRoot);
 
@@ -178,9 +218,6 @@ namespace FinNex.UI.Areas.Pid.Controllers
                 FaylAdi = fayl.FileName,
                 FaylYolu = Path.Combine("sikayetler", diskAdi)
             }, isciId);
-
-            TempData["Success"] = "Sənəd yükləndi.";
-            return RedirectToAction(nameof(Detail), new { id = sikayetId });
         }
 
         //Senedi sil metodu

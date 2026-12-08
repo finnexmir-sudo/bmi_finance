@@ -62,30 +62,60 @@
                         <div><span style="color:#8a93a8">Qeyd:</span> @Model.TeyinQeyd</div>
                     }
                 </div>
+
+                @if (!isClosed)
+                {
+                    <!-- Artıq ünvanlanmış, açıq (isClosed=false) şikayətdə forma GİZLİDİR — operator
+                         default olaraq yalnız xülasəni görür, dəyişmək istəsə "Departamenti dəyiş"ə basır
+                         (bağlanmış şikayətdə isə UnvanlaAsync onsuz da rədd edir, forma HEÇ göstərilmir). -->
+                    <details style="margin-top:14px">
+                        <summary class="fn-btn fn-btn--outline" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;width:auto;list-style:none">
+                            <i class="bi bi-arrow-repeat"></i> Departamenti dəyiş
+                        </summary>
+                        <form asp-action="Unvanla" method="post" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+                            <input type="hidden" name="SikayetId" value="@Model.Id" />
+                            <div class="fn-form-group">
+                                <label class="fn-label">Departament seç</label>
+                                <select name="DepartamentId" class="fn-select" required>
+                                    <option value="">— Seçin —</option>
+                                    @foreach (var d in departamentlar)
+                                    {
+                                        <option value="@d.Id" selected="@(Model.DepartamentId == d.Id)">@d.Ad</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="fn-form-group">
+                                <label class="fn-label">Qeyd</label>
+                                <textarea name="TeyinQeyd" class="fn-textarea" rows="2" placeholder="İstəyə görə qeyd"></textarea>
+                            </div>
+                            <button type="submit" class="fn-btn fn-btn--primary" style="align-self:flex-start"><i class="bi bi-send"></i> Yenidən ünvanla</button>
+                        </form>
+                    </details>
+                }
             }
             else
             {
                 <div class="fn-empty">Bu şikayət hələ heç bir şöbəyə ünvanlanmayıb.</div>
-            }
 
-            <form asp-action="Unvanla" method="post" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
-                <input type="hidden" name="SikayetId" value="@Model.Id" />
-                <div class="fn-form-group">
-                    <label class="fn-label">Departament seç</label>
-                    <select name="DepartamentId" class="fn-select" required>
-                        <option value="">— Seçin —</option>
-                        @foreach (var d in departamentlar)
-                        {
-                            <option value="@d.Id" selected="@(Model.DepartamentId == d.Id)">@d.Ad</option>
-                        }
-                    </select>
-                </div>
-                <div class="fn-form-group">
-                    <label class="fn-label">Qeyd</label>
-                    <textarea name="TeyinQeyd" class="fn-textarea" rows="2" placeholder="İstəyə görə qeyd"></textarea>
-                </div>
-                <button type="submit" class="fn-btn fn-btn--primary" style="align-self:flex-start"><i class="bi bi-send"></i> Ünvanla</button>
-            </form>
+                <form asp-action="Unvanla" method="post" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+                    <input type="hidden" name="SikayetId" value="@Model.Id" />
+                    <div class="fn-form-group">
+                        <label class="fn-label">Departament seç</label>
+                        <select name="DepartamentId" class="fn-select" required>
+                            <option value="">— Seçin —</option>
+                            @foreach (var d in departamentlar)
+                            {
+                                <option value="@d.Id">@d.Ad</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="fn-form-group">
+                        <label class="fn-label">Qeyd</label>
+                        <textarea name="TeyinQeyd" class="fn-textarea" rows="2" placeholder="İstəyə görə qeyd"></textarea>
+                    </div>
+                    <button type="submit" class="fn-btn fn-btn--primary" style="align-self:flex-start"><i class="bi bi-send"></i> Ünvanla</button>
+                </form>
+            }
         </div>
 
         <div class="fn-card fn-card--full">

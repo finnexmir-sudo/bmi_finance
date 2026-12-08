@@ -199,15 +199,7 @@ public class SikayetService : ISikayetService
         if (entity.Status is SikayetStatus.Neticelendi or SikayetStatus.Redd)
             return false; // bağlanmış şikayət yenidən ünvanlana bilməz
 
-        // isciId=0 → AppUser-in Isci-yə bağlı deyil (Admin/sistem hesabı); FK-ni pozmasın deyə null yazılır
-        // (real hadisə, 08.12.2026: Admin hesabı ilə Ünvanla edəndə FK_Sikayetler_Isciler_TeyinEdenIsciId pozulurdu).
-        entity.DepartamentId = dto.DepartamentId;
-        entity.TeyinEdenIsciId = isciId > 0 ? isciId : null;
-        entity.TeyinTarixi = DateTime.Now;
-        entity.TeyinQeyd = dto.TeyinQeyd;
-
-        if (entity.Status == SikayetStatus.Yeni)
-            entity.Status = SikayetStatus.Unvanlandi;
+        DepartamentTeyinEt(entity, dto.DepartamentId, dto.TeyinQeyd, isciId);
 
         await _uow.YaddaSaxlaAsync();
         return true;
@@ -228,10 +220,31 @@ public class SikayetService : ISikayetService
             Status = SikayetStatus.Yeni
         };
 
+        // Yaradılma anında Departament seçilibsə, ayrıca "Ünvanla" addımına ehtiyac
+        // qalmadan bir addımda ünvanlanır — UnvanlaAsync-in EYNİ qaydasından (DepartamentTeyinEt).
+        if (dto.DepartamentId.HasValue)
+            DepartamentTeyinEt(entity, dto.DepartamentId.Value, dto.TeyinQeyd, isciId);
+
         await _uow.Repository<Sikayet>().YaratAsync(entity);
         await _uow.YaddaSaxlaAsync();
 
         return entity.Id;
+    }
+
+    // Departament təyinatının YEGANƏ yazıcısı — Ünvanla (mövcud şikayətə) VƏ Yarat
+    // (yaradılma anında, departament seçilibsə) HƏR İKİSİ bura müraciət edir ki, status/FK
+    // qaydası (isciId=0 → null) iki yerdə AYRI-AYRI YAZILIB BİRİ UNUDULMASIN.
+    private static void DepartamentTeyinEt(Sikayet entity, int departamentId, string? teyinQeyd, int isciId)
+    {
+        // isciId=0 → AppUser-in Isci-yə bağlı deyil (Admin/sistem hesabı); FK-ni pozmasın deyə null yazılır
+        // (real hadisə, 08.12.2026: Admin hesabı ilə Ünvanla edəndə FK_Sikayetler_Isciler_TeyinEdenIsciId pozulurdu).
+        entity.DepartamentId = departamentId;
+        entity.TeyinEdenIsciId = isciId > 0 ? isciId : null;
+        entity.TeyinTarixi = DateTime.Now;
+        entity.TeyinQeyd = teyinQeyd;
+
+        if (entity.Status == SikayetStatus.Yeni)
+            entity.Status = SikayetStatus.Unvanlandi;
     }
 
     public async Task<bool> YenileAsync(SikayetEditDto dto, int isciId)
