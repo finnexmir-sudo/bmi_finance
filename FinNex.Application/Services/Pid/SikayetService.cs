@@ -123,7 +123,8 @@ public class SikayetService : ISikayetService
         if (isciDep == null || entity.DepartamentId != isciDep)
             return false;
 
-        entity.NeticeYazanIsciId = isciId;
+        // isciId=0 → AppUser-in Isci-yə bağlı deyil (Admin/sistem hesabı); FK-ni pozmasın deyə null yazılır.
+        entity.NeticeYazanIsciId = isciId > 0 ? isciId : null;
         entity.NeticeTarixi = DateTime.Now;
         entity.Netice = dto.Netice;
         entity.Status = dto.Status;
@@ -198,8 +199,10 @@ public class SikayetService : ISikayetService
         if (entity.Status is SikayetStatus.Neticelendi or SikayetStatus.Redd)
             return false; // bağlanmış şikayət yenidən ünvanlana bilməz
 
+        // isciId=0 → AppUser-in Isci-yə bağlı deyil (Admin/sistem hesabı); FK-ni pozmasın deyə null yazılır
+        // (real hadisə, 08.12.2026: Admin hesabı ilə Ünvanla edəndə FK_Sikayetler_Isciler_TeyinEdenIsciId pozulurdu).
         entity.DepartamentId = dto.DepartamentId;
-        entity.TeyinEdenIsciId = isciId;
+        entity.TeyinEdenIsciId = isciId > 0 ? isciId : null;
         entity.TeyinTarixi = DateTime.Now;
         entity.TeyinQeyd = dto.TeyinQeyd;
 

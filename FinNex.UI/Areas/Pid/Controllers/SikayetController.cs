@@ -155,6 +155,15 @@ namespace FinNex.UI.Areas.Pid.Controllers
                 return RedirectToAction(nameof(Detail), new { id = sikayetId });
             }
 
+            var isciId = await CurrentIsciIdAsync();
+            if (isciId == 0)
+            {
+                // SikayetSened.YukleyenIsciId FK-si nullable DEYİL — Isci-yə bağlı olmayan
+                // (Admin/sistem) hesab yükləməsinə icazə vermirik, FK-ni pozardı.
+                TempData["Error"] = "Sənəd yükləmək üçün hesabınız işçi (Isci) profili ilə əlaqələndirilməlidir.";
+                return RedirectToAction(nameof(Detail), new { id = sikayetId });
+            }
+
             var dmsRoot = Path.Combine(@"C:\FinNex_DMS", "sikayetler");
             Directory.CreateDirectory(dmsRoot);
 
@@ -164,7 +173,6 @@ namespace FinNex.UI.Areas.Pid.Controllers
                 await fayl.CopyToAsync(fs);
             }
 
-            var isciId = await CurrentIsciIdAsync();
             await _sikayetService.SenedYukleAsync(sikayetId, new SikayetSenedDto
             {
                 FaylAdi = fayl.FileName,

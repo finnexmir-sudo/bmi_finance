@@ -17011,3 +17011,102 @@ sual hazırlama, Gələn Mail təhlili, Gələn Mail cavab hazırlama) işlədib
 sonra Admin → "AI İstifadə Jurnalı" səhifəsində hər çağırışın düzgün modul/
 istifadəçi adı/model/token sayı/status ilə göründüyünü, filtrlərin
 (xüsusən İstifadəçi axtarışının) düzgün işlədiyini təsdiqləməlidir.
+
+## Şikayətlər Modulu — İki FK Hadisəsi, İkisi Də Eyni Gündə (08.12.2026)
+
+PID-nin müştəri şikayətlərini qeydə alıb departamentə ünvanladığı, həmin
+departamentin öz portalından (`/User/SikayetNetice`) nəticələndirdiyi modul.
+Axın: PID **Yarat** (`Status=Yeni`) → PID **Ünvanla** (departament seçir,
+`Status=Unvanlandi`, `TeyinEdenIsciId`/`TeyinTarixi`/`TeyinQeyd` yazılır) →
+həmin departamentin işçisi öz `/User/SikayetNetice/Detail`-indən **Nəticə Yaz**
+(`Status=Neticelendi`/`Redd`, `NeticeYazanIsciId`/`NeticeTarixi`/`Netice`
+yazılır — bağlanmış şikayət bir daha ünvanlana/redaktə edilə bilməz).
+
+### Hadisə 1 — Migration heç işə düşmədi, SQL Server Error 1785
+
+`20261207100000_Sikayet.cs` ilk versiyada `Sikayetler`-in 4 FK-sini (Tapshiriq,
+İki Isci, Departament) `ON DELETE SET NULL` yazmışdı. Tətbiq başlayanda
+`Migrate()` **sakitcə uğursuz oldu** — cədvəllər heç yaranmadı, heç bir ekran
+xətası görünmədi, yalnız `Logs\log-20261208.txt`-dəki `[Migration XƏTA]` sətri
+əsl səbəbi göstərdi:
+
+```
+Introducing FOREIGN KEY constraint 'FK_Sikayetler_Isciler_NeticeYazanIsciId'
+on table 'Sikayetler' may cause cycles or multiple cascade paths. Specify
+ON DELETE NO ACTION or ON UPDATE NO ACTION (Error 1785)
+```
+
+Səbəb: eyni cədvəldə BİRDƏN ÇOX `SetNull`/`Cascade` FK-si olanda, xüsusən eyni
+valideyn cədvələ (burada `Isciler`) iki yoldan (`Tapshiriqlar` ÜZƏRİNDƏN DƏ,
+`Sikayetler` ÜZƏRİNDƏN DƏ) gedəndə, SQL Server bunu qəbul etmir. Düzəliş:
+dördü də `Restrict`-ə keçirildi — `SikayetSenedleri.YukleyenIsciId` elə BAŞDAN
+`Restrict` idi, bu ehtiyat qalan dördünə də tətbiq edilməli idi.
+
+**Qayda:** "cədvəl yaranmadı, heç bir xəta görünmür" halında əvvəlcə
+`__EFMigrationsHistory`-də migration ID-nin olub-olmadığına, sonra
+`Logs\log-<tarix>.txt`-dəki `[Migration XƏTA]` sətrinə bax — yalnız bundan
+sonra kodda axtar (bax yuxarı "Əl ilə Yazılan Migration" bölməsi, eyni
+diaqnostik sıra).
+
+### Hadisə 2 — `Ünvanla` FK pozdu, Admin hesabının `IsciId`-si `null` idi
+
+Migration düzəlib cədvəllər yarandıqdan sonra, PID "Ünvanla" formasını (Admin
+hesabı ilə) göndərəndə:
+
+```
+SqlException: The UPDATE statement conflicted with the FOREIGN KEY constraint
+"FK_Sikayetler_Isciler_TeyinEdenIsciId". The conflict occurred in database
+"FinNex_Maliyye_Db", table "dbo.Isciler", column 'Id'.
+```
+
+**Kök səbəb — `ReferentialAction` ilə ÇARIŞDIRILMAMALI bir fərq:** `SetNull`/
+`Restrict`/`Cascade` YALNIZ valideyn sətir SİLİNƏNDƏ nə olacağını idarə edir —
+INSERT/UPDATE zamanı FK sütununa YAZILAN dəyərin mövcud bir valideyn sətrə
+uyğun gəlib-gəlmədiyini YOXLAMIR. `SikayetController`/`SikayetNeticeController`-in
+`CurrentIsciIdAsync()` helper-i `user?.IsciId ?? 0` qaytarır — Admin/sistem
+hesabının `AppUser.IsciId`-si `null`-dursa (layihədə artıq tanış naxış, bax
+yuxarı "Admin de olmadi" qeydləri), bu, `isciId=0`-a düşür.
+`SikayetService.UnvanlaAsync` isə `entity.TeyinEdenIsciId = isciId;`-ni
+**ŞƏRTSİZ** yazırdı — `Isciler.Id=0` sətri olmadığı üçün FK pozuldu.
+
+**Düzəliş — hər sahə ÖZ nullability-sinə görə, iki fərqli üsulla:**
+- `Sikayet.TeyinEdenIsciId`/`NeticeYazanIsciId` — hər ikisi `int?` (entity-nin
+  ÖZ dizaynı artıq "təyin edən naməlum ola bilər" ssenarisini dəstəkləyir) —
+  `UnvanlaAsync`/`NeticeYazAsync`-də `isciId > 0 ? isciId : null` qoruyucusu
+  əlavə edildi. `IdIleGetirAsync`/`HamisiniGetirAsync`-in göstərmə qatı artıq
+  `x.TeyinEdenIsci != null ? ... : null` ilə `null` naviqasiyaya hazırdır —
+  əlavə dəyişiklik lazım olmadı, "Təyin edən" sahəsi sadəcə boş görünəcək.
+- `SikayetSened.YukleyenIsciId` — `nullable: false` (migration, qəsdən: hər
+  yüklənən sənəd REAL bir işçiyə aid olmalıdır). Bura `null` YAZILA BİLMƏZ —
+  `SikayetController.SenedYukle` (PID) action-una `isciId == 0` olanda açıq
+  xəbərdarlıqla ("...hesabınız işçi profili ilə əlaqələndirilməlidir")
+  fayl yazılmadan DAYANDIRAN bir qoruyucu əlavə edildi, DMS-ə artıq yazılmış
+  bir faylın sonra FK xətası ilə "yarımçıq" qalmasının qarşısı alındı.
+
+⚠️ **`SikayetNeticeController.SenedYukle` (departament tərəfi) BU BUQA
+DÜŞMÜR, dəyişiklik lazım olmadı** — o, əvvəlcə `MeninSobemAsync(isciId)`-i
+çağırır; `isciId=0` olanda `AktivDepartamentIdAsync(0)` heç bir aktiv təyinat
+tapmır, siyahı boş qayıdır, `mendekiler.Any(...)` `false` olur,
+`Forbid()` fayl yazılmadan İŞƏ DÜŞÜR. **`NeticeYazAsync` da EYNİ səbəbdən
+əslində əvvəldən qorunurdu** (`isciDep == null` olanda `return false`,
+`NeticeYazanIsciId` sətrinə HEÇ ÇATMIR) — yuxarıdaki `> 0 ? ... : null`
+qoruyucusu bura YALNIZ gələcək üçün EHTİYAT kimi əlavə edildi, bu hadisədə
+ÇATIŞILA BİLƏN kod yolu DEYİLDİ.
+
+**Qayda (ümumiləşdirilmiş):** `Isciler.Id`-ə işarə edən bir `int?` FK sütunu
+`CurrentIsciIdAsync()`-in `?? 0` sentineli ilə doldurulursa — `0` HEÇ VAXT
+real bir `Isci.Id` DEYİL, bunu entity-yə birbaşa yazmaq FK-ni POZAR (migration-
+dakı `onDelete` seçimindən TAM MÜSTƏQİL bir risk). Sahə `int?`-dirsə `> 0 ?
+isciId : null` ilə qoru; sahə `int` (nullable DEYİL) kimi DİZAYN OLUNUBSA,
+demək o əməliyyat Isci-siz hesab üçün NƏZƏRDƏ TUTULMAYIB — yazmadan ƏVVƏL
+`isciId == 0`-ı AÇIQ RƏDD ET, `null` yazmağa cəhd ETMƏ.
+
+⚠️ **Bu sessiyada `dotnet build` mümkün olmadığı üçün yalnız əl ilə yoxlanıldı**
+(hər iki düzəlişin yazıldığı fayl mötərizə balansı əl ilə yoxlanıldı, `Sikayet`
+entity-sinin `TeyinEdenIsciId`/`NeticeYazanIsciId` sahələrinin HƏQİQƏTƏN `int?`
+olduğu təkrar təsdiqləndi). İstifadəçi Visual Studio-da **Rebuild All** ilə,
+sonra real ssenari ilə yoxlamalıdır: Admin hesabı ilə bir şikayəti "Ünvanla"
+→ artıq FK xətası ÇIXMADIĞINI, Detail səhifəsində "Təyin edən" sahəsinin boş
+göründüyünü (Admin-in `Isci`-si olmadığı üçün gözlənilən); Admin hesabı ilə
+sənəd yükləməyə cəhd edəndə indi açıq xəbərdarlıqla DAYANDIĞINI, fayl DMS-ə
+yazılmadığını təsdiqləməlidir.
