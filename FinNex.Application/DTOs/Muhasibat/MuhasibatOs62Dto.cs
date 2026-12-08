@@ -12,13 +12,24 @@ namespace FinNex.Application.DTOs.Muhasibat;
 /// siyahısı kimi modelləşdirilib (hər sətir: bölmə × şəxs statusu × kateqoriya, +istəyə
 /// bağlı kanal alt-bölgüsü) — ÖS-6.1-in D..K sütun sxemi BURAYA UYĞUN GƏLMİR.
 ///
-/// ⚠️ Rəsmi AMB şablonunun (OS_Old.xlsx/OS_Yeni.xlsm) "ÖS-6" vərəqinin 44+ sətirlərindəki
-/// ÖS-6.2 blokunun DƏQIQ hüceyrə/sətir koordinatları HƏLƏ CANLI TƏSDİQLƏNMƏYİB (yalnız
-/// ÖS-6.1-in Kod 1-22 sətirləri, bax <see cref="MuhasibatOs61Dto"/>, təsdiqlənib) — ona görə
-/// bu hesabat HƏLƏLİK rəsmi şablona YAZILMIR, yalnız öz ekranında göstərilir/ixrac olunur.
-/// Rəsmi şablonun bu blokunun sətir/sütun xəritəsi gələcəkdə təsdiqlənəndə,
-/// <c>HesabatController.Os61SablonDoldur</c>-un ARTIQ mövcud "Yaz(col, deyer)" naxışı bu
-/// hesabata da asanlıqla tətbiq oluna bilər.
+/// 08.12.2026 — Rəsmi AMB şablonunun (OS_Old.xlsx) "ÖS-6" vərəqinin ÖS-6.2 blokunun
+/// (Kod 1-45, Excel sətri = Kod+48) dəqiq hüceyrə/sətir koordinatları istifadəçinin iki
+/// canlı diaqnostika çıxarışı ilə (<c>HesabatController.Os61SablonDiaqnostika</c>) TAM
+/// TƏSDİQLƏNDİ. <c>HesabatController.Os61SablonDoldur</c>-a bu blok ƏLAVƏ EDİLDİ (bax
+/// orada "FAZA 1" şərhi) — AMMA YALNIZ "ÖS-6" (köhnə şablon) vərəqində, "ÖS-Bank-6" (yeni
+/// şablon) üçün bu xəritə HƏLƏ təsdiqlənməyib.
+///
+/// FAZA 1 (bu tarixdə tamamlandı) — 27 "yarpaq" (leaf, formula OLMAYAN) xanadan 12-si,
+/// YALNIZ D (Sayı-Cəmi) və F (Həcm-Cəmi) sütunları: Köçürmə Kod 12,13,15,17,18,20 +
+/// Daxilolma Kod 35,37,39,41,43,45 — bu dto-nun ARTIQ sınanmış sinifləşdirməsindən birbaşa
+/// çıxır, yeni Oracle sorğusu/risk YOXDUR.
+///
+/// FAZA 2 (HƏLƏ EDİLMƏYİB, yeni canlı Oracle təsdiqi tələb edir) — qalan 15 yarpaq xana
+/// (Köçürmənin bütöv "Bankdaxili" bölməsi, hər iki bölmənin sahibkar alt-qrupu, kanalın
+/// mobil/PC/digər detalı, "Birbaşa debetləşmə") VƏ BÜTÜN E/G ("ondan xarici valyutada")
+/// sütunları — <c>Muhasibat_OracleSorgular_OS62.sql</c>-in heç bir sorğusu valyuta kodu/
+/// xarici məbləğ seçmir, bu məlumat sistemdə hələ YOXDUR, "0" yazmaq "xarici valyutalı
+/// əməliyyat yoxdur" demək olardı — bu, yoxlanmamış bir iddia olardı.
 /// </summary>
 public class MuhasibatOs62Dto
 {

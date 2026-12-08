@@ -565,19 +565,25 @@ public class HesabatController : Controller
     // kombinə iş kitabı) öz hüceyrələrinə yazır (varsa), yoxdursa köhnə sadə/formatlanmamış
     // cədvələ (fallback) keçir — DSMF/AMB modullarının ARTIQ işlətdiyi "şablon-varsa-doldur,
     // yoxdursa fallback" naxışının eynisi.
+    //
+    // 08.12.2026 — ÖS-6.2 (bax `Os61SablonDoldur`-un FAZA 1 şərhi) bu Excel ixracına da
+    // ƏLAVƏ EDİLDİ — `Os62Async`-in nəticəsi burada da çəkilib ötürülür. Yalnız bu action
+    // üçün (köhnə "ÖS-6" şablonu) — `Os61ExcelYeni` ("ÖS-Bank-6") bu parametri QƏSDƏN
+    // ÖTÜRMÜR, çünki o vərəqin ÖS-6.2 sətir/sütun xəritəsi hələ canlı təsdiqlənməyib.
     public async Task<IActionResult> Os61Excel(int il, int ay)
     {
         if (!await IcazeVarAsync())
             return Forbid();
 
         var m = await _service.Os61Async(il, ay);
+        var m2 = await _service.Os62Async(il, ay);
 
         var dmsRoot = _config["DocumentStorage:RootPath"] ?? @"C:\FinNex_DMS";
         var sablonPath = Os61SablonYolTap(dmsRoot, "OS_Old");
 
         if (sablonPath != null)
         {
-            var dolu = Os61SablonDoldur(sablonPath, "ÖS-6", m, il, ay, kodXeritesi: null);
+            var dolu = Os61SablonDoldur(sablonPath, "ÖS-6", m, il, ay, kodXeritesi: null, m2: m2);
             var (mime, uzanti) = Os61MimeVeUzanti(sablonPath);
             return File(dolu, mime, $"OS61_Old_{il}_{ay:D2}{uzanti}");
         }
@@ -611,10 +617,17 @@ public class HesabatController : Controller
 
     // ÖS-6.2 (AMB "Ödəniş Statistikası" Əlavə 6.2) — statistik vahidin müştəri
     // hesablarından köçürmələr və daxilolmalar haqqında statistik hesabat. 01.12.2026.
-    // Rəsmi AMB şablonunun bu bloku (bax MuhasibatOs62Dto-nun öz şərhi) HƏLƏ canlı
-    // təsdiqlənməyib — bu hesabat YALNIZ öz səhifəsində göstərilir, Excel ixracı YOXDUR
-    // (02.12.2026, istifadəçi qərarı: "lazımsızdır, ÖS-6.1-in öz Excel-i onsuz da tam
-    // hesabatı verir" — Os62Excel/Os62DuzCedvel BU SƏBƏBDƏN SİLİNDİ, açıq icazə ilə).
+    // Bu səhifənin ÖZÜNÜN AYRICA, formatlanmamış Excel ixracı (Os62Excel/
+    // Os62DuzCedvel) 02.12.2026-da SİLİNDİ, açıq icazə ilə (istifadəçi qərarı:
+    // "lazımsızdır, ÖS-6.1-in öz Excel-i onsuz da tam hesabatı verir") — AMMA bu
+    // hadisə ƏSLİNDƏ rəsmi AMB şablonunun ÖZÜNDƏKİ ÖS-6.2 blokunu HEÇ ƏHATƏ ETMİRDİ.
+    //
+    // 08.12.2026 — `Os61Excel`-in indi (YALNIZ "ÖS-6" köhnə şablon vərəqində) real
+    // ÖS-6.2 datası yazdığı 12/27 yarpaq xana (Kod 12,13,15,17,18,20,35,37,39,41,43,45,
+    // D/F sütunları) BURADAN, bu ekrandan ARTIQ GÖRÜNƏN eyni hesablamadır — bax
+    // `Os61SablonDoldur`-un "FAZA 1" şərhi. Qalan Kod-lar (Bankdaxili köçürmə bloku,
+    // sahibkar alt-qrupu, kanal detalı, Birbaşa debetləşmə) VƏ E/G ("ondan xarici
+    // valyutada") sütunları HƏLƏ canlı Oracle təsdiqi tələb edir (FAZA 2).
     public async Task<IActionResult> Os62(int? il, int? ay)
     {
         if (!await IcazeVarAsync())
@@ -793,7 +806,7 @@ public class HesabatController : Controller
     // (B2) TOXUNULMUR.
     private static byte[] Os61SablonDoldur(
         string sablonPath, string vereqAdi, MuhasibatOs61Dto m, int il, int ay,
-        Dictionary<int, int>? kodXeritesi)
+        Dictionary<int, int>? kodXeritesi, MuhasibatOs62Dto? m2 = null)
     {
         // CS1061 qoruyucusu — SetForceFormulaRecalculation `IWorkbook` interfeysində YOXDUR,
         // yalnız konkret `XSSFWorkbook` sinfində (Risk/DashboardController.cs:271-dəki eyni
@@ -887,11 +900,77 @@ public class HesabatController : Controller
                 Yaz(10, s.K_SahibSayi);
             }
 
+            // 08.12.2026 — ÖS-6.2 bloku (Kod 1-45, Excel sətri = Kod+48, YALNIZ "ÖS-6"
+            // (köhnə şablon) vərəqində — "ÖS-Bank-6" (YENİ şablon) üçün bu blokun sətir/
+            // sütun xəritəsi HƏLƏ canlı diaqnostika ilə TƏSDİQLƏNMƏYİB, ona görə bura
+            // vereqAdi="ÖS-6" ŞƏRTİ İLƏ bağlanıb — başqa vərəqə TƏXMİNİ yazmaq olmaz).
+            //
+            // FAZA 1 — YALNIZ artıq `Os62Async`-də sınanmış/təsdiqlənmiş sinifləşdirmədən
+            // birbaşa çıxan 12 "yarpaq" xananın D (Sayı-Cəmi) və F (Həcm-Cəmi) sütunları
+            // yazılır. E/G ("ondan xarici valyutada") sütunlarına TOXUNULMUR — Oracle
+            // sorğularının (`Muhasibat_OracleSorgular_OS62.sql`) heç biri valyuta kodu/
+            // xarici məbləğ sahəsi SEÇMİR, bu məlumat sistemdə YOXDUR, "0" yazmaq
+            // "xarici valyutalı əməliyyat yoxdur" demək olardı — bu, YANLIŞ bir iddiadır.
+            // Qalan 15 yarpaq xana (Köçürmənin bütöv Bankdaxili bloku, hər iki bölmənin
+            // sahibkar alt-qrupu, kanalın mobil/PC/digər detalı, Birbaşa debetləşmə) VƏ
+            // E/G sütunlarının HAMISI YENİ, canlı Oracle təsdiqi tələb edir — FAZA 2,
+            // bu sessiyada edilmədi.
+            if (vereqAdi == "ÖS-6" && m2 != null && m2.Ugurlu)
+            {
+                (decimal sayi, decimal hecm) Yig62(string bolme, string? sexs, string kateqoriya, string? kanal)
+                {
+                    var q = m2.Setirler.Where(x => x.Bolme == bolme && x.Kateqoriya == kateqoriya && x.Kanal == kanal);
+                    if (sexs != null) q = q.Where(x => x.SexsStatusu == sexs);
+                    var set = q.ToList();
+                    return (set.Sum(x => (decimal)x.Sayi), set.Sum(x => x.Hecm));
+                }
+
+                void Yaz62(int kod, (decimal sayi, decimal hecm) deyer)
+                {
+                    var row62 = ws.GetRow(kod + 47); // Excel sətri (1-based) = kod+48
+                    if (row62 == null) return;
+
+                    void Hucre62(int col, decimal v)
+                    {
+                        var movcud = row62.GetCell(col);
+                        if (movcud != null && movcud.CellType == CellType.Formula) return;
+                        var movcudStil = movcud?.CellStyle;
+                        var yeniXana = row62.CreateCell(col);
+                        yeniXana.SetCellValue((double)Math.Round(v, 0, MidpointRounding.AwayFromZero));
+                        yeniXana.CellStyle = TamSayiStiliAl(movcudStil);
+                    }
+                    Hucre62(3, deyer.sayi);
+                    Hucre62(5, deyer.hecm);
+                }
+
+                // Köçürmə (Bölmə 2, Kod 12-20) — Fiziki/Hüquqi × Ölkədaxili/Ölkəxarici
+                // CƏMİ (Kod13/15/18/20) + hər iki şəxs statusunun "Kağız daşıyıcı"
+                // cəmi (Kod12/17, fiziki+hüquqi birgə).
+                Yaz62(13, Yig62("Köçürmələr", "Fiziki", "Ölkədaxili", null));
+                Yaz62(15, Yig62("Köçürmələr", "Hüquqi", "Ölkədaxili", null));
+                Yaz62(18, Yig62("Köçürmələr", "Fiziki", "Ölkəxarici", null));
+                Yaz62(20, Yig62("Köçürmələr", "Hüquqi", "Ölkəxarici", null));
+                Yaz62(12, Yig62("Köçürmələr", null, "Ölkədaxili", "Kağız daşıyıcı"));
+                Yaz62(17, Yig62("Köçürmələr", null, "Ölkəxarici", "Kağız daşıyıcı"));
+
+                // Daxilolma (Bölmə 5, Kod 35-45) — Fiziki/Hüquqi × Bankdaxili/
+                // Ölkədaxili/Ölkəxarici, ÜÇÜNÜN DƏ CƏMİ (sahibkar alt-qrupu YOXDUR,
+                // Faza 2-dir).
+                Yaz62(35, Yig62("Daxilolmalar", "Fiziki", "Bankdaxili", null));
+                Yaz62(37, Yig62("Daxilolmalar", "Hüquqi", "Bankdaxili", null));
+                Yaz62(39, Yig62("Daxilolmalar", "Fiziki", "Ölkədaxili", null));
+                Yaz62(41, Yig62("Daxilolmalar", "Hüquqi", "Ölkədaxili", null));
+                Yaz62(43, Yig62("Daxilolmalar", "Fiziki", "Ölkəxarici", null));
+                Yaz62(45, Yig62("Daxilolmalar", "Hüquqi", "Ölkəxarici", null));
+            }
+
             // 19.11.2026 — "old da vergülden sonrası olmasın" tələbi YALNIZ bizim
             // hesabladığımız Kod 1-22 sətirlərinə (yuxarı) yox, ŞABLONUN ÖZÜNDƏ olan
             // digər statik bloklara da aiddir (məs. "ÖS-6.2. ... köçürmələr və
             // daxilolmalar" bölməsi, rows 44+ — bu, AYRI bir statistik hesabatdır,
-            // bizim `Os61Async`-in HESABLAMADIĞI, şablonun ÖZÜ ilə gələn ədədlərdir).
+            // bizim `Os61Async`-in HESABLAMADIĞI, şablonun ÖZÜ ilə gələn ədədlərdir,
+            // İSTİSNA: yuxarıdaki 12 FAZA-1 xanası — onlar artıq bizim HESABLADIĞIMIZ
+            // ədədlərdir, bu keçid onları sadəcə YENİDƏN formatlayır, zərərsizdir).
             // Ona görə BÜTÖV vərəqin istifadə olunan sahəsi taranır: DÜSTUR OLMAYAN
             // HƏR ədədi xana (CellType.Numeric) tam ədədə yuvarlaqlaşdırılır və eyni
             // klon-stil mexanizmi (yuxarı) ilə formatlanır — şriftinə/sərhədinə

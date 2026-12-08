@@ -17194,3 +17194,89 @@ basanda formanın açıldığını; bağlı (Nəticələnib/Rədd) bir şikayət
 düymənin HEÇ GÖRÜNMƏDİYİNİ; (3) açıq bir şikayətdə "Ünvanla"ya basandan
 sonra artıq Siyahı səhifəsinə qaytarıldığını, uğur mesajının orada
 göründüyünü təsdiqləməlidir.
+
+## ÖS-6.2 — Excel İxracında Rəsmi Şablonun Blokuna HEÇ VAXT YAZILMAMIŞDI (08.12.2026, KRİTİK — FAZA 1 DÜZƏLDİLDİ)
+
+İstifadəçi: *"OS hesabatda excele verirem 6.2 excele dolmur onu arasdir,tecili."*
+— AMB-yə təqdim olunan rəsmi "ÖS-6" şablonunun (`OS_Old.xlsx`) özünün 44+
+sətirlərindəki ÖS-6.2 bloku Excel ixracında HƏR ZAMAN BOŞ qalırdı, baxmayaraq
+ki ekranda (`/Muhasibat/Hesabat/Os62`) datanın ÖZÜ düzgün göründüyü iddia
+olunurdu.
+
+### Kök səbəb
+
+`HesabatController.Os61SablonDoldur` ƏVVƏLDƏN YALNIZ ÖS-6.1-in (Kod 1-22,
+`row = ws.GetRow(kod+18)`) D-K sütunlarını yazırdı. ÖS-6.2 bloku üçün
+**heç bir yazma kodu HEÇ VAXT mövcud olmayıb** — faylın sonundaki "bütün
+rəqəm xanalarını yuvarlaqlaşdır" keçidi bu bloku TOXUNULMAMIŞ saxlayırdı
+(şablonun öz, köhnə statik nümunə rəqəmlərini, yoxsa sıfırlarını, nə
+olursa-olsun formatlayırdı), ona görə Excel-də "nəsə var kimi" görünürdü,
+amma bu, bizim HESABLADIĞIMIZ real rəqəm DEYİLDİ.
+
+İstifadəçinin "VM-dəki canlı saytımda doldurulurdu" iddiası araşdırılanda
+— canlı koddakı doc-şərhlər VƏ git tarixçəsi göstərdi ki, BELƏ bir inteqrasiya
+HEÇ VAXT MÖVCUD OLMAYIB; 02.12.2026-da silinən şey TAMAMİLƏ AYRI, standalone
+bir Excel ixracı idi (`Os62Excel`/`Os62DuzCedvel`, rəsmi şablona YAZILMIR,
+öz, formatlanmamış cədvəlini yaradırdı) — istifadəçinin "mən onu özüm əl
+ilə tutmuşam, tərk etmişəm" dediyi tool elə BU idi, rəsmi şablonun bloku
+ilə heç bir əlaqəsi yox idi. İki fərqli şey eyni "6.2" sözü ilə qarışdırılmışdı.
+
+### Diaqnoz — şablonun DƏQIQ strukturu CANLI təsdiqləndi, TƏXMİN edilmədi
+
+Müvəqqəti `Os61SablonDiaqnostika` action-u (bu sessiyadan ƏVVƏL qurulmuşdu)
+istifadəçi tərəfindən İKİ dəfə, `OS_Old.xlsx`-in "ÖS-6" vərəqinə qarşı canlı
+işlədildi (sətir 40-75, sonra 76-93) — tam, hüceyrə-hüceyrə çıxış BİRƏ-BİR
+oxunub xəritəyə çevrildi:
+
+- **Sətir düsturu:** `row = ws.GetRow(kod + 47)` (Excel sətri, 1-based, =
+  Kod+48) — ÖS-6.1-in `kod+18` düsturundan FƏRQLİDİR, ayrı bloka aid.
+- **Sütunlar:** D(idx3)=Sayı-Cəmi, E(idx4)=Sayı-xarici-valyutada,
+  F(idx5)=Həcm-Cəmi, G(idx6)=Həcm-xarici-valyutada.
+- **Bölmələr:** Köçürmə=Bölmə1-3/Kod1-28, Daxilolma=Bölmə4-5/Kod29-45.
+- Bəzi sətirlər **TƏMİZ FORMULA alt-cəmdir** (üzərinə YAZILMAMALIDIR), qalanı
+  YARPAQ (leaf) xanalardır.
+
+### Düzəliş — FAZA 1 (bu sessiyada edildi), FAZA 2 (hələ edilmədi)
+
+`MuhasibatService.Os62Async`-in ARTIQ sınanmış, canlı Oracle sorğuları ilə
+tutuşdurulmuş sinifləşdirməsindən (bax `MuhasibatOs62Dto.cs`-in öz şərhi)
+birbaşa çıxan **12/27 yarpaq xana** (YALNIZ D/F sütunları) `Os61SablonDoldur`-a
+əlavə edildi — yeni `Yig62`/`Yaz62`/`Hucre62` yerli köməkçi funksiyaları,
+ÖS-6.1-in artıq sınanmış "formula xanasına toxunma, stili klonla,
+`MidpointRounding.AwayFromZero` ilə yuvarlaqlaşdır" naxışının EYNİSİ:
+
+```
+Köçürmə:   Kod 13/15/18/20 (Fiziki/Hüquqi × Ölkədaxili/Ölkəxarici CƏMİ)
+           + Kod 12/17 ("Kağız daşıyıcı" cəmi, hər iki ölkə qrupu)
+Daxilolma: Kod 35/37/39/41/43/45 (Fiziki/Hüquqi × Bankdaxili/Ölkədaxili/Ölkəxarici)
+```
+
+Bu blok **YALNIZ `vereqAdi == "ÖS-6"` (köhnə şablon) şərti ilə** işə düşür —
+"ÖS-Bank-6" (yeni şablon, `Os61ExcelYeni`) vərəqinin ÖS-6.2 sətir/sütun
+xəritəsi HƏLƏ canlı diaqnostika ilə TƏSDİQLƏNMƏYİB, ona görə ora TƏXMİNİ
+koordinatla YAZILMADI — "Oracle sütununu təxmin etmə" qaydasının (bax yuxarı)
+şablon-struktur formasıdır.
+
+⚠️ **FAZA 2 (HƏLƏ EDİLMƏYİB)** — qalan 15 yarpaq xana (Köçürmənin bütöv
+"Bankdaxili" bölməsi, hər iki bölmənin sahibkar alt-qrupu, kanalın mobil/
+PC/digər detalı, "Birbaşa debetləşmə") VƏ **BÜTÜN** E/G ("ondan xarici
+valyutada") sütunları — `Muhasibat_OracleSorgular_OS62.sql`-in HEÇ bir
+sorğusu valyuta kodu/xarici məbləğ seçmir, bu, YENİ canlı Oracle araşdırması
+tələb edir, bu sessiyada EDİLMƏDİ.
+
+**Qayda:** rəsmi (bank xarici qurumun) Excel şablonunun bir blokuna "artıq
+doldurulur" deyə güvənmədən ƏVVƏL, canlı kodun ÖZÜNDƏ (doc-şərh, git
+tarixçəsi) HƏQİQƏTƏN bir yazma yolu olub-olmadığını yoxla — istifadəçinin
+"VM-də işləyirdi" xatırlaması AYRI, əlaqəsiz bir funksiyaya (standalone
+export) aid ola bilər, "6.2" kimi ümumi bir ad İKİ TAMAMİLƏ MÜSTƏQİL
+funksiyaya aid ola bilər.
+
+⚠️ **Bu sessiyada `dotnet build` mümkün olmadığı üçün yalnız əl ilə
+yoxlanıldı** (mötərizə/fiqurlu-mötərizə/kvadrat-mötərizə balansı Python
+skriptlə bütöv fayl üzərində — 255/255 `{}`, 1632/1632 `()`, 84/84 `[]`,
+tam balanslı). İstifadəçi Visual Studio-da **Rebuild All** ilə, sonra real
+bir ay üçün `Os61Excel`-i (OS_Old.xlsx şablonu ilə) icra edib "ÖS-6"
+vərəqinin **44-93-cü sətirlərindəki** (Kod 12,13,15,17,18,20,35,37,39,41,
+43,45) D (Sayı) və F (Həcm) sütunlarının indi real, mühasibin gözlədiyi
+rəqəmləri daşıdığını təsdiqləməlidir — qalan sətirlər (Faza 2) hələ
+əvvəlki kimi boş/statik qalacaq, bu, GÖZLƏNİLƏN vəziyyətdir.
