@@ -26,6 +26,19 @@ namespace FinNex.DataAccess.Migrations
     ///
     /// ⚠️ `InsertData` İSTİFADƏ EDİLMİR (CLAUDE.md) — migration-lar əl ilə
     /// yazılır, `.Designer.cs` yoxdur.
+    ///
+    /// ⚠️ `Sikayetler`-in 4 FK-si (Tapshiriqlar, Isciler×2, Departament)
+    /// İLK versiyada `SetNull` idi — SQL Server bunu «may cause cycles or
+    /// multiple cascade paths» (Error 1785) ilə RƏDD ETDİ, `CREATE TABLE`
+    /// bütöv sındı, cədvəl heç yaranmadı (08.12.2026, real hadisə —
+    /// `Migrate()` tətbiq başlayanda sakitcə uğursuz oldu, yalnız
+    /// `Logs\log-<tarix>.txt`-dəki `[Migration XƏTA]` sətri göstərdi).
+    /// Dördü də `Restrict`-ə keçirildi — `SikayetSenedleri.YukleyenIsciId`
+    /// elə BAŞDAN `Restrict` idi, həmin ehtiyat qalan dörd FK-yə də tətbiq
+    /// edilməli idi. Qayda: eyni cədvəldə BİRDƏN ÇOX `SetNull`/`Cascade`
+    /// FK-si olanda (xüsusən eyni valideyn cədvələ 2+ yol gedirsə — burada
+    /// Isciler-ə Tapshiriqlar ÜZƏRİNDƏN DƏ, Sikayetler ÜZƏRİNDƏN DƏ) SQL
+    /// Server-in bu məhdudiyyətinə düşmə riski var.
     /// </summary>
     [DbContext(typeof(AppDbContext))]
     [Migration("20261207100000_Sikayet")]
@@ -72,25 +85,25 @@ namespace FinNex.DataAccess.Migrations
                         column: x => x.TapshiriqId,
                         principalTable: "Tapshiriqlar",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Sikayetler_Isciler_TeyinEdenIsciId",
                         column: x => x.TeyinEdenIsciId,
                         principalTable: "Isciler",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Sikayetler_Isciler_NeticeYazanIsciId",
                         column: x => x.NeticeYazanIsciId,
                         principalTable: "Isciler",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Sikayetler_Departament_DepartamentId",
                         column: x => x.DepartamentId,
                         principalTable: "Departament",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
