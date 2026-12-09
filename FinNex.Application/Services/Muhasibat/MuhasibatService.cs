@@ -3127,8 +3127,12 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
         var d1 = hesab[0];
         var p2 = hesab.Substring(0, 2);
 
-        // Kapital və ehtiyatlar
-        if (p2 == "44" || p2 == "45" || d1 == '5')
+        // Kapital — mühasibin TƏSDİQLƏDİYİ qayda (bax OracleSorgu id=35, "Muhasibat —
+        // Balans müqayisə"): hesab prefiksi (ilk 2 rəqəm) >= "50". KÖHNƏ qayda (44/45 +
+        // d1=='5') SƏHV idi — 44/45 öhdəlikdən kapitala düşürdü, "ohdelikde 45 ler yoxdur"
+        // şikayətinin kök səbəbi. substr(...,1,2) həmişə tam 2 simvol olduğu üçün
+        // string müqayisəsi ədədi sıra ilə üst-üstə düşür.
+        if (string.CompareOrdinal(p2, "50") >= 0)
             return ("kapital", "Kapital və ehtiyatlar");
 
         if (d1 == '1' || d1 == '2')
@@ -3159,6 +3163,17 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
             return ("aktiv", q);
         }
 
+        // TODO (istifadəçi — Visual Studio-da yazılacaq): bu şərt hələ KÖHNƏ, SƏHV
+        // qaydadır (d1=='3' || d1=='4', yəni bütün 30-49 aralığı) — kapital kimi,
+        // bunu da OracleSorgu id=35-in `between '35' and '49'` şərtinə uyğunlaşdır:
+        //   • öhdəlik olmalıdır YALNIZ prefiks (p2) "35"-dən "49"-a qədər (DAXİL).
+        //   • 30, 31, 32, 33, 34 → MÜHASİB QƏSDƏN XARİC ETDİ (hazırda bu aralıqda
+        //     dövlət şirkəti hesabı yoxdur, aktual deyil — gələcəkdə yenidən yoxlanmalı,
+        //     əks halda Aktiv=Öhdəlik+Kapital kimliyi poza bilər).
+        // Yuxarıdaki kapital düzəlişində işlədilən `string.CompareOrdinal(p2, "...")`
+        // naxışını BURADA DA işlət (iki tərəfli aralıq — >= "35" VƏ <= "49").
+        // Yazıb Visual Studio-da Rebuild + test et: 45-lə başlayan hesablar artıq
+        // "öhdəlik"ə düşməlidir, "kapital"a YOX.
         if (d1 == '3' || d1 == '4')
         {
             // Real müştəri depozitləri (hüquqi/fiziki) BalansAsync-də dep_tip flaqı
