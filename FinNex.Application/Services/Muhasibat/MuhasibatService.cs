@@ -244,6 +244,7 @@ public class MuhasibatService : IMuhasibatService
             var aktiv = new Dictionary<string, decimal>();
             var ohdelik = new Dictionary<string, decimal>();
             var valyuta = new Dictionary<string, decimal>();
+            var valyutaOhdelik = new Dictionary<string, decimal>();  // öhdəliklərin (depozit daxil) valyuta strukturu
             decimal kapital = 0m, tesnifsiz = 0m, menfeet = 0m;
 
             foreach (var r in rows)
@@ -251,6 +252,7 @@ public class MuhasibatService : IMuhasibatService
                 var hesab = Val(r, "hesab")?.ToString() ?? "";
                 var ad = Val(r, "ad")?.ToString() ?? "";
                 var valKod = Val(r, "valyuta")?.ToString() ?? "";
+                var vad = ValyutaAd(valKod);
                 var qaliq = Dec(Val(r, "qaliq"));
                 if (qaliq == 0m) continue;
 
@@ -262,11 +264,13 @@ public class MuhasibatService : IMuhasibatService
                 if (depTip == "H")
                 {
                     ohdelik["Hüquqi şəxs depozitləri"] = ohdelik.GetValueOrDefault("Hüquqi şəxs depozitləri") + (-qaliq);
+                    valyutaOhdelik[vad] = valyutaOhdelik.GetValueOrDefault(vad) + (-qaliq);
                     continue;
                 }
                 if (depTip == "F")
                 {
                     ohdelik["Fiziki şəxs depozitləri"] = ohdelik.GetValueOrDefault("Fiziki şəxs depozitləri") + (-qaliq);
+                    valyutaOhdelik[vad] = valyutaOhdelik.GetValueOrDefault(vad) + (-qaliq);
                     continue;
                 }
 
@@ -278,11 +282,11 @@ public class MuhasibatService : IMuhasibatService
                 {
                     case "aktiv":
                         aktiv[qrup] = aktiv.GetValueOrDefault(qrup) + qaliq;   // debet-müsbət
-                        var vad = ValyutaAd(valKod);
                         valyuta[vad] = valyuta.GetValueOrDefault(vad) + qaliq;
                         break;
                     case "ohdelik":
                         ohdelik[qrup] = ohdelik.GetValueOrDefault(qrup) + (-qaliq);  // kredit-mənfi → çevir
+                        valyutaOhdelik[vad] = valyutaOhdelik.GetValueOrDefault(vad) + (-qaliq);
                         break;
                     case "kapital":
                         kapital += (-qaliq);
@@ -348,6 +352,15 @@ public class MuhasibatService : IMuhasibatService
                     Ad = x.Key,
                     Mebleg = Math.Round(x.Value, 2),
                     Faiz = dto.UmumiAktiv != 0 ? Math.Round(x.Value / dto.UmumiAktiv * 100, 1) : 0
+                }).ToList();
+
+            dto.ValyutaBolgusuOhdelik = valyutaOhdelik.Where(x => Math.Abs(x.Value) > 0.005m)
+                .OrderByDescending(x => x.Value)
+                .Select(x => new BalansMaddeDto
+                {
+                    Ad = x.Key,
+                    Mebleg = Math.Round(x.Value, 2),
+                    Faiz = dto.UmumiOhdelik != 0 ? Math.Round(x.Value / dto.UmumiOhdelik * 100, 1) : 0
                 }).ToList();
 
             dto.Ugurlu = true;
@@ -2518,6 +2531,7 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
             {
                 case "balans":
                 case "balans-valyuta":
+                case "balans-valyuta-ohdelik":
                 case "balans-menfeet":
                 case "likvidlik":
                     {
@@ -2582,6 +2596,20 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
                                 if (kat0 != "aktiv") continue;
                                 if (ValyutaAd(valKod) != madde) continue;
                                 dto.Setirler.Add(DSetir(hesab, ad, ValyutaAd(valKod), qaliq, InvalDisp(qaliq)));
+                                continue;
+                            }
+                            if (s0 == "balans-valyuta-ohdelik")
+                            {
+                                if (ValyutaAd(valKod) != madde) continue;
+                                if (depTip is "H" or "F")
+                                {
+                                    // Depozitlər (BalansAsync ilə eyni işarə çevrimi) — Tesnif-dən keçmir.
+                                    dto.Setirler.Add(DSetir(hesab, ad, ValyutaAd(valKod), -qaliq, InvalDisp(-qaliq)));
+                                    continue;
+                                }
+                                var (kat1, _) = Tesnif(hesab, ad);
+                                if (kat1 != "ohdelik") continue;
+                                dto.Setirler.Add(DSetir(hesab, ad, ValyutaAd(valKod), -qaliq, InvalDisp(-qaliq)));
                                 continue;
                             }
 
@@ -2965,7 +2993,7 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
             }
 
             // "elaqeli" SQL-də qrupla sıralanır — burada re-sort etmə.
-            if (s0 is "balans" or "balans-valyuta" or "balans-menfeet" or "likvidlik" or "rezident")
+            if (s0 is "balans" or "balans-valyuta" or "balans-valyuta-ohdelik" or "balans-menfeet" or "likvidlik" or "rezident")
                 dto.Setirler = dto.Setirler.OrderByDescending(x => Math.Abs(x.Mebleg)).ToList();
 
             // Sonuncu sütun rəqəm olanda (məs. likvidlik "Cari likvid vəsaitlər" —

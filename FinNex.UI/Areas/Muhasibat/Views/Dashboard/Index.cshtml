@@ -12,6 +12,7 @@
     var aktivJson = Html.Raw(JsonSerializer.Serialize(Model.Aktivler.Where(x => x.Mebleg > 0).Select(x => new { l = x.Ad, v = x.Mebleg })));
     var ohdeJson = Html.Raw(JsonSerializer.Serialize(Model.Ohdelikler.Select(x => new { l = x.Ad, v = x.Mebleg })));
     var valyutaJson = Html.Raw(JsonSerializer.Serialize(Model.ValyutaBolgusu.Select(x => new { l = x.Ad, v = x.Mebleg })));
+    var valyutaOhdeJson = Html.Raw(JsonSerializer.Serialize(Model.ValyutaBolgusuOhdelik.Select(x => new { l = x.Ad, v = x.Mebleg })));
 }
 
 <div class="mh-wrap">
@@ -227,15 +228,30 @@
             </div>
         </div>
 
-        <div class="mh-card mh-card--wide">
-            <div class="mh-card-h"><span class="mh-dot mh-dot--v"></span> Aktivlərin valyuta strukturu</div>
-            <div class="mh-card-b mh-card-b--val">
-                <div class="mh-chart mh-chart--sm"><canvas id="chVal"></canvas></div>
-                <div class="mh-vallist">
-                    @foreach (var v in Model.ValyutaBolgusu)
-                    {
-                        <div class="mh-valitem mh-click" data-mhsahe="balans-valyuta" data-mhmadde="@v.Ad" data-mhbaslik="Aktivlər — @v.Ad valyutası"><span class="mh-valk">@v.Ad</span><b>@Fmt(v.Mebleg) ₼</b><i>@v.Faiz%</i></div>
-                    }
+        <div class="mh-grid">
+            <div class="mh-card">
+                <div class="mh-card-h"><span class="mh-dot mh-dot--v"></span> Aktivlərin valyuta strukturu</div>
+                <div class="mh-card-b mh-card-b--val">
+                    <div class="mh-chart mh-chart--sm"><canvas id="chVal"></canvas></div>
+                    <div class="mh-vallist">
+                        @foreach (var v in Model.ValyutaBolgusu)
+                        {
+                            <div class="mh-valitem mh-click" data-mhsahe="balans-valyuta" data-mhmadde="@v.Ad" data-mhbaslik="Aktivlər — @v.Ad valyutası"><span class="mh-valk">@v.Ad</span><b>@Fmt(v.Mebleg) ₼</b><i>@v.Faiz%</i></div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="mh-card">
+                <div class="mh-card-h"><span class="mh-dot mh-dot--o"></span> Öhdəliklərin valyuta strukturu</div>
+                <div class="mh-card-b mh-card-b--val">
+                    <div class="mh-chart mh-chart--sm"><canvas id="chValO"></canvas></div>
+                    <div class="mh-vallist">
+                        @foreach (var v in Model.ValyutaBolgusuOhdelik)
+                        {
+                            <div class="mh-valitem mh-click" data-mhsahe="balans-valyuta-ohdelik" data-mhmadde="@v.Ad" data-mhbaslik="Öhdəliklər — @v.Ad valyutası"><span class="mh-valk">@v.Ad</span><b>@Fmt(v.Mebleg) ₼</b><i>@v.Faiz%</i></div>
+                        }
+                    </div>
                 </div>
             </div>
         </div>
@@ -287,6 +303,7 @@
             donut('chAktiv', @aktivJson, palA);
             donut('chOhde', @ohdeJson, palO);
             donut('chVal', @valyutaJson, palV);
+            donut('chValO', @valyutaOhdeJson, palO);
         })();
     </script>
 }

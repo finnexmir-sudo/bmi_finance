@@ -35,6 +35,7 @@ public class MuhasibatBalansDto
     public List<BalansMaddeDto> Aktivler       { get; set; } = new();
     public List<BalansMaddeDto> Ohdelikler     { get; set; } = new();
     public List<BalansMaddeDto> ValyutaBolgusu { get; set; } = new();  // aktivlərin valyuta strukturu
+    public List<BalansMaddeDto> ValyutaBolgusuOhdelik { get; set; } = new();  // öhdəliklərin (depozit daxil) valyuta strukturu
 }
 
 public class BalansMaddeDto
