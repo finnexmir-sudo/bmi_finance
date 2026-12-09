@@ -3127,8 +3127,12 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
         var d1 = hesab[0];
         var p2 = hesab.Substring(0, 2);
 
-        // Kapital və ehtiyatlar
-        if (p2 == "44" || p2 == "45" || d1 == '5')
+        // Kapital — mühasibin TƏSDİQLƏDİYİ qayda (bax OracleSorgu id=35, "Muhasibat —
+        // Balans müqayisə"): hesab prefiksi (ilk 2 rəqəm) >= "50". KÖHNƏ qayda (44/45 +
+        // d1=='5') SƏHV idi — 44/45 öhdəlikdən kapitala düşürdü, "ohdelikde 45 ler yoxdur"
+        // şikayətinin kök səbəbi. substr(...,1,2) həmişə tam 2 simvol olduğu üçün
+        // string müqayisəsi ədədi sıra ilə üst-üstə düşür.
+        if (string.CompareOrdinal(p2, "50") >= 0)
             return ("kapital", "Kapital və ehtiyatlar");
 
         if (d1 == '1' || d1 == '2')
@@ -3159,12 +3163,15 @@ ORDER BY rr.sahe_kodu, rr.il_start, rr.stage_start";
             return ("aktiv", q);
         }
 
-        if (d1 == '3' || d1 == '4')
+        // Öhdəlik — mühasibin TƏSDİQLƏDİYİ diapazon: prefiks "35"-"49" (daxil), OracleSorgu
+        // id=35-in `between '35' and '49'` şərti ilə EYNİ. 30-34 QƏSDƏN XARİC — mühasib:
+        // hazırda bu diapazonda dövlət şirkəti hesabı yoxdur, aktual deyil (gələcəkdə
+        // yenidən yoxlanmalıdır, əks halda Aktiv=Öhdəlik+Kapital kimliyi poza bilər).
+        if (string.CompareOrdinal(p2, "35") >= 0 && string.CompareOrdinal(p2, "49") <= 0)
         {
             // Real müştəri depozitləri (hüquqi/fiziki) BalansAsync-də dep_tip flaqı
             // ilə ayrılır (frm_Dep müştəri məntiqi). Burada yalnız qalanlar:
-            //   35/36 → bank öhdəlikləri; digər 3x/4x (müştərisiz depozit, bağlı
-            //   hesab və s.) → digər öhdəliklər.
+            //   35/36 → bank öhdəlikləri; digər (37-49, 44/45 daxil) → digər öhdəliklər.
             string q = (p2 == "35" || p2 == "36") ? "Bank və maliyyə öhdəlikləri" : "Digər öhdəliklər";
             return ("ohdelik", q);
         }
