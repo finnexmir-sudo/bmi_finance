@@ -55,6 +55,13 @@ public class SistemAyarController : Controller
         ayar.PidMehkemeSorguId        = model.PidMehkemeSorguId;
         ayar.PidMehkemeSiyahiSorguId  = model.PidMehkemeSiyahiSorguId;
 
+        ayar.BmiPartnerApiUrl = string.IsNullOrWhiteSpace(model.BmiPartnerApiUrl)
+            ? "https://bmibaku.az/api"
+            : model.BmiPartnerApiUrl.Trim();
+
+        if (!string.IsNullOrWhiteSpace(model.BmiPartnerApiToken))
+            ayar.BmiPartnerApiToken = model.BmiPartnerApiToken.Trim();
+
         await _db.SaveChangesAsync();
         TempData["Ugur"] = "Ayarlar yadda saxlandı.";
         return RedirectToAction(nameof(Index));

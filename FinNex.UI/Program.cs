@@ -218,6 +218,10 @@ namespace FinNex.UI
             // ==================================================
             builder.Services.AddHttpClient("Anthropic");
 
+            // BMI Partner (bmibaku.az) — kredit müraciətlərinin HTTPS pull sinxronizasiyası
+            // (14.12.2026) — bax FinNex.Application/BackgroundJobs/BmiPartnerSyncService.cs.
+            builder.Services.AddHttpClient("BmiPartnerApi");
+
             // ── Ezamiyyət modulu ──────────────────────────────────
             builder.Services.AddScoped<FinNex.Application.Services.HR.IEzamiyyetService,
                                         FinNex.Application.Services.HR.EzamiyyetService>();
@@ -282,6 +286,8 @@ namespace FinNex.UI
             // (əvvəl cihazdan bərpa, yoxdursa plan üzrə) avtomatik bağlanır
             builder.Services.AddHostedService<FinNex.Infrastructure.BackgroundJobs.PlanUzreBaglamaBackgroundService>();
             builder.Services.AddHostedService<FinNex.Infrastructure.BackgroundJobs.GelenMailSyncService>();
+            // BMI Partner (bmibaku.az) — kredit müraciətlərinin HTTPS pull sinxronizasiyası (14.12.2026)
+            builder.Services.AddHostedService<FinNex.Infrastructure.BackgroundJobs.BmiPartnerSyncService>();
             // builder.Services.AddHostedService<FinNex.Infrastructure.BackgroundJobs.ChatCleanupBackgroundService>();
             // builder.Services.AddHostedService<FinNex.Infrastructure.BackgroundJobs.KreditMailBackgroundService>();
 

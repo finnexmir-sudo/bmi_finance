@@ -224,6 +224,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, int>
 
     // Kredit
     public DbSet<FinNex.Domain.Entities.Kredit.KreditMuraciet> KreditMuracietler { get; set; }
+    public DbSet<FinNex.Domain.Entities.Kredit.BmiPartnerMuraciet> BmiPartnerMuracietler { get; set; }
     public DbSet<FinNex.Domain.Entities.Kredit.KreditBaxanIsci> KreditBaxanIsciler { get; set; }
     public DbSet<FinNex.Domain.Entities.Kredit.KomiteUzvu> KomiteUzvleri { get; set; }
     public DbSet<FinNex.Domain.Entities.Kredit.KreditReddSebebi> KreditReddSebebleri { get; set; }
@@ -1546,6 +1547,29 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, int>
         {
             e.ToTable("KreditReddSebebleri");
             e.Property(x => x.Ad).IsRequired().HasMaxLength(200);
+        });
+
+        // ── BMI Partner (bmibaku.az) — giriş (intake) cədvəli ────────
+        // Bax `BmiPartnerMuraciet`-in baş şərhi: anonim partnyor datası
+        // `KreditMuraciet`-dən AYRI saxlanılır, "Qəbul et" ilə köçürülür.
+        builder.Entity<FinNex.Domain.Entities.Kredit.BmiPartnerMuraciet>(e =>
+        {
+            e.ToTable("BmiPartnerMuracietler");
+            e.Property(x => x.AdSoyadAtaAdi).IsRequired().HasMaxLength(300);
+            e.Property(x => x.Valyuta).IsRequired().HasMaxLength(10);
+            e.HasIndex(x => x.Istinad).IsUnique();
+
+            e.HasOne(x => x.BaxanIsci)
+                .WithMany()
+                .HasForeignKey(x => x.BaxanIsciId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            // Təkcə bir tərəfdə FK sütunu — `KreditMuraciet.BmiPartnerMuraciet`
+            // isə eyni əlaqənin əks-naviqasiyasıdır, öz sütununu daşımır.
+            e.HasOne(x => x.KreditMuraciet)
+                .WithOne(x => x.BmiPartnerMuraciet)
+                .HasForeignKey<FinNex.Domain.Entities.Kredit.BmiPartnerMuraciet>(x => x.KreditMuracietId)
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         // ── Kassa — Valyuta Mübadiləsi (BMI frmExchange köçürülməsi) ──

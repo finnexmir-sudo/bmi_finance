@@ -20,4 +20,11 @@ public class SistemAyar
 
     // PİD Məhkəmə İşləri — tam siyahı sorğusu (parametrsiz, bütün problemli kreditlər + zaminlər)
     public int? PidMehkemeSiyahiSorguId   { get; set; }
+
+    // BMI Partner API (bmibaku.az) — kredit müraciətlərinin pull-sinxronizasiyası.
+    // BmiPartnerSonKreditId = partnyorun "sonId"-si (kursor) — hər sorğudan sonra
+    // irəli aparılır ki, növbəti sorğu elə ordan davam etsin.
+    public string BmiPartnerApiUrl      { get; set; } = "https://bmibaku.az/api";
+    public string BmiPartnerApiToken    { get; set; } = "";
+    public long   BmiPartnerSonKreditId { get; set; } = 0;
 }

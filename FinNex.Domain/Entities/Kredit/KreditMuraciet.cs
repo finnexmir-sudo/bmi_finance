@@ -71,6 +71,19 @@ namespace FinNex.Domain.Entities.Kredit
         public int? ReddEdenIsciId { get; set; }
         public Isci? ReddEdenIsci { get; set; }
 
+        // ─── BMI Partner (bmibaku.az) sinxronizasiyası ───────
+        // 14.12.2026 — ƏVVƏL partnyor sahələri BİRBAŞA bu entity-yə yazılırdı.
+        // Bu, QƏSDƏN razılaşdırılmış dizaynı pozurdu: partnyorun anonim saytından
+        // gələn, HƏLƏ yoxlanmamış məlumat komitə axınına (bu entity-nin həqiqi
+        // iş yükü) qarışmamalıdır. Düzəliş — AYRICA giriş (intake) cədvəli
+        // `BmiPartnerMuraciet`: sinxron xidməti YALNIZ ora yazır, işçi "Qəbul et"
+        // etdikdə BU KONKRET sətir (KreditMuraciet) yaradılır.
+        // ⚠️ FK SÜTUNU BURADA YOX, `BmiPartnerMuraciet.KreditMuracietId`-dədir —
+        // eyni faktı İKİ sütunda saxlamaqdan (sinxronizasiya riski) qaçmaq üçün
+        // bu, YALNIZ EF-in əks-naviqasiya tərəfidir (bax AppDbContext fluent
+        // konfiqurasiyası, `HasForeignKey<BmiPartnerMuraciet>`).
+        public BmiPartnerMuraciet? BmiPartnerMuraciet { get; set; }
+
         // ─── Əlaqəli obyektlər ───────────────────────────────
         public ICollection<KreditZamin> Zaminler { get; set; } = new List<KreditZamin>();
         public KreditQerar? Qerar { get; set; }
@@ -102,6 +115,9 @@ namespace FinNex.Domain.Entities.Kredit
     public enum KreditMuracietMenbe
     {
         Online = 0,
-        Filial = 1
+        Filial = 1,
+
+        /// <summary>BMI Partner (bmibaku.az) — "Qəbul et" ilə `BmiPartnerMuraciet`-dən köçürülüb.</summary>
+        BmiPartner = 2
     }
 }

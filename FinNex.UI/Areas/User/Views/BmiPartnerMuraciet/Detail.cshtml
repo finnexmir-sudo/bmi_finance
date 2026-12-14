@@ -1,0 +1,197 @@
+@using FinNex.Domain.Entities.Kredit
+@model BmiPartnerMuraciet
+
+@{
+    ViewData["Title"] = "BMI Partnyor Müraciəti";
+    var erisim = ViewBag.Erisim as FinNex.UI.Areas.User.Controllers.BmiPartnerMuracietController.BmiPartnerAccess;
+    var canSee = erisim?.CanSee ?? false;
+
+    string statusAd, statusCls;
+    switch (Model.Status)
+    {
+        case BmiPartnerMuracietStatus.Qebul:
+            statusAd = "Qəbul edilib"; statusCls = "km-status--tesdiq"; break;
+        case BmiPartnerMuracietStatus.Redd:
+            statusAd = "Rədd edilib"; statusCls = "km-status--redd"; break;
+        default:
+            statusAd = "Yeni"; statusCls = "km-status--yeni"; break;
+    }
+}
+
+<div class="fn-page fn-tint">
+    <div class="fn-page-head">
+        <div>
+            <div class="fn-page-title">@Model.AdSoyadAtaAdi</div>
+            <div class="fn-page-sub">
+                Partnyor müraciəti · @Model.MuracietTarixi.ToString("dd.MM.yyyy HH:mm")
+                <span class="km-status @statusCls" style="margin-left:8px;">@statusAd</span>
+            </div>
+        </div>
+        <a href="@Url.Action("Index")" class="fn-btn fn-btn--outline">← Siyahıya qayıt</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="fn-alert fn-alert--success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div style="background:#fee2e2;border:1px solid #fecaca;color:#991b1b;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:14px;">@TempData["Error"]</div>
+    }
+
+    <div class="km-detail-grid">
+        <div class="km-detail-card">
+            <div class="km-detail-section-title">Müraciətçinin məlumatları</div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Ad Soyad Ata adı</span>
+                <span class="km-detail-value km-val-bold">@Model.AdSoyadAtaAdi</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">FİN</span>
+                <span class="km-detail-value">@Model.FIN</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Telefon</span>
+                <span class="km-detail-value">@Model.Telefon</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">İş yeri</span>
+                <span class="km-detail-value">@(string.IsNullOrWhiteSpace(Model.IsYeri) ? "—" : Model.IsYeri)</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Əmək haqqı</span>
+                <span class="km-detail-value km-val-amount">@(Model.EmekHaqqi.HasValue ? Model.EmekHaqqi.Value.ToString("N2") + " AZN" : "—")</span>
+            </div>
+        </div>
+
+        <div class="km-detail-card">
+            <div class="km-detail-section-title">Kredit tələbi</div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Məhsul</span>
+                <span class="km-detail-value km-val-bold">@Model.MehsulAdi</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Məhsul açarı (partnyor)</span>
+                <span class="km-detail-value km-val-muted">@Model.MehsulAcari</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Məbləğ</span>
+                <span class="km-detail-value km-val-amount">@Model.KreditMeblegi.ToString("N2") @Model.Valyuta</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Müddət</span>
+                <span class="km-detail-value">@(Model.KreditMuddeti.HasValue ? Model.KreditMuddeti.Value + " ay" : "—")</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Məqsəd</span>
+                <span class="km-detail-value">@(string.IsNullOrWhiteSpace(Model.Meqsed) ? "—" : Model.Meqsed)</span>
+            </div>
+        </div>
+
+        <div class="km-detail-card">
+            <div class="km-detail-section-title">Razılıqlar (partnyor saytında alınıb)</div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Kredit reyestrinə sorğu</span>
+                <span class="km-detail-value">@(Model.RaziliqKreditReyestri == true ? "✓ Razıdır" : Model.RaziliqKreditReyestri == false ? "✗ Razı deyil" : "—")</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">AsanFinans</span>
+                <span class="km-detail-value">@(Model.RaziliqAsanFinans == true ? "✓ Razıdır" : Model.RaziliqAsanFinans == false ? "✗ Razı deyil" : "—")</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Məlumatların doğruluğu</span>
+                <span class="km-detail-value">@(Model.RaziliqMelumatlarinDogrulugu == true ? "✓ Təsdiqlənib" : Model.RaziliqMelumatlarinDogrulugu == false ? "✗ Təsdiqlənməyib" : "—")</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Razılıq tarixi</span>
+                <span class="km-detail-value km-val-muted">@(Model.RaziliqTarixi.HasValue ? Model.RaziliqTarixi.Value.ToString("dd.MM.yyyy HH:mm") : "—")</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Razılıq mətni versiyası</span>
+                <span class="km-detail-value km-val-muted">@(string.IsNullOrWhiteSpace(Model.RaziliqMetnVersiyasi) ? "—" : Model.RaziliqMetnVersiyasi)</span>
+            </div>
+        </div>
+
+        <div class="km-detail-card">
+            <div class="km-detail-section-title">Sinxronizasiya izi</div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">İstinad (unikal açar)</span>
+                <span class="km-detail-value km-val-muted" style="font-size:12px;">@Model.Istinad</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Partnyor ID (debug)</span>
+                <span class="km-detail-value km-val-muted">@(string.IsNullOrWhiteSpace(Model.PartnerId) ? "—" : Model.PartnerId)</span>
+            </div>
+            <div class="km-detail-row">
+                <span class="km-detail-label">Partnyora təsdiq göndərilib</span>
+                <span class="km-detail-value">@(Model.PartnerTesdiqTarixi.HasValue ? "✓ " + Model.PartnerTesdiqTarixi.Value.ToString("dd.MM.yyyy HH:mm") : "✗ Hələ göndərilməyib")</span>
+            </div>
+        </div>
+
+        @if (Model.Status != BmiPartnerMuracietStatus.Yeni)
+        {
+            <div class="km-detail-card">
+                <div class="km-detail-section-title">Qərar</div>
+                <div class="km-detail-row">
+                    <span class="km-detail-label">Status</span>
+                    <span class="km-detail-value"><span class="km-status @statusCls">@statusAd</span></span>
+                </div>
+                <div class="km-detail-row">
+                    <span class="km-detail-label">Baxan işçi</span>
+                    <span class="km-detail-value">@(Model.BaxanIsci != null ? Model.BaxanIsci.Ad + " " + Model.BaxanIsci.Soyad : "—")</span>
+                </div>
+                <div class="km-detail-row">
+                    <span class="km-detail-label">Baxılma tarixi</span>
+                    <span class="km-detail-value km-val-muted">@(Model.BaxilmaTarixi.HasValue ? Model.BaxilmaTarixi.Value.ToString("dd.MM.yyyy HH:mm") : "—")</span>
+                </div>
+                @if (Model.Status == BmiPartnerMuracietStatus.Redd && !string.IsNullOrWhiteSpace(Model.ReddSebebi))
+                {
+                    <div class="km-detail-row">
+                        <span class="km-detail-label">Rədd səbəbi</span>
+                        <span class="km-detail-value">@Model.ReddSebebi</span>
+                    </div>
+                }
+                @if (Model.Status == BmiPartnerMuracietStatus.Qebul && Model.KreditMuracietId.HasValue)
+                {
+                    <div class="km-detail-row">
+                        <span class="km-detail-label">Kredit müraciəti</span>
+                        <span class="km-detail-value">
+                            <a href="@Url.Action("Detail", "KreditMuraciet", new { id = Model.KreditMuracietId })" class="km-detail-btn">
+                                #@Model.KreditMuracietId — komitə axınına bax →
+                            </a>
+                        </span>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.Status == BmiPartnerMuracietStatus.Yeni && canSee)
+        {
+            <div class="km-detail-card">
+                <div class="km-detail-section-title">Qəbul et</div>
+                <p class="km-val-muted" style="margin:0 0 12px;font-size:13px;">
+                    Müraciət doğru/etibarlıdırsa qəbul edin — bu, komitə axınına real bir
+                    <strong>Kredit Müraciəti</strong> yaradacaq.
+                </p>
+                <form asp-action="QebulEt" method="post" onsubmit="return confirm('Bu müraciəti qəbul edib komitə axınına yeni kredit müraciəti yaratmaq istədiyinizə əminsiniz?');">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <textarea name="qeyd" class="fn-textarea" placeholder="Qeyd (istəyə bağlı)" rows="2" style="width:100%;margin-bottom:12px;"></textarea>
+                    <button type="submit" class="fn-btn fn-btn--primary">Qəbul et və Kredit Müraciəti yarat</button>
+                </form>
+            </div>
+
+            <div class="km-detail-card">
+                <div class="km-detail-section-title">Rədd et</div>
+                <form asp-action="ReddEt" method="post" onsubmit="return confirm('Bu müraciəti rədd etmək istədiyinizə əminsiniz?');">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <textarea name="sebeb" class="fn-textarea" placeholder="Rədd səbəbi" rows="2" style="width:100%;margin-bottom:12px;" required></textarea>
+                    <button type="submit" class="fn-btn fn-btn--outline">Rədd et</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/User/kredit-muraciet.css" asp-append-version="true" />
+}

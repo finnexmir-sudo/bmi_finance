@@ -182,6 +182,10 @@ public static class ServiceRegistration // Class mütəq mütəq static olmalıd
         services.AddScoped<IKreditBaxanIsciService, KreditBaxanIsciService>();
         services.AddScoped<IKomiteUzvuService, KomiteUzvuService>();
         services.AddScoped<IKreditMuracietService, KreditMuracietService>();
+
+        // ── BMI Partner (bmibaku.az) giriş (intake) cədvəli — 14.12.2026 ────
+        services.AddScoped<IBmiPartnerMuracietService, BmiPartnerMuracietService>();
+
         services.AddScoped<IKreditQerarService, KreditQerarService>();
         services.AddScoped<IKreditReddSebebiService, KreditReddSebebiService>();
         services.AddScoped<IKreditArayisService, KreditArayisService>();

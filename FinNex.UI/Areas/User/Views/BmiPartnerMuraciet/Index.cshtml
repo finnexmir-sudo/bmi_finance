@@ -1,0 +1,119 @@
+@using FinNex.Domain.Entities.Kredit
+@model List<BmiPartnerMuraciet>
+
+@{
+    ViewData["Title"] = "BMI Partnyor Müraciətləri";
+    var secilmisStatus = ViewBag.SecilmisStatus as int?;
+    var statusSaylari = ViewBag.StatusSaylari as Dictionary<int, int> ?? new Dictionary<int, int>();
+
+    int Say(int st) => statusSaylari.TryGetValue(st, out var n) ? n : 0;
+}
+
+<div class="fn-page fn-tint">
+    <div class="fn-page-head">
+        <div>
+            <div class="fn-page-title">BMI Partnyor Müraciətləri</div>
+            <div class="fn-page-sub">bmibaku.az saytından gələn anonim kredit müraciətləri — baxılıb qəbul/rədd edilməlidir</div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="fn-alert fn-alert--success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div style="background:#fee2e2;border:1px solid #fecaca;color:#991b1b;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:14px;">@TempData["Error"]</div>
+    }
+
+    <div class="km-search-bar">
+        <input type="text" id="kmSearch" placeholder="Ad, FİN, telefon və ya məhsul üzrə axtar..." />
+    </div>
+
+    <div class="km-filters">
+        <a href="@Url.Action("Index")" class="km-filter-btn @(secilmisStatus == null ? "km-filter-btn--active" : "")">
+            Hamısı <span>(@statusSaylari.Values.Sum())</span>
+        </a>
+        <a href="@Url.Action("Index", new { status = (int)BmiPartnerMuracietStatus.Yeni })" class="km-filter-btn @(secilmisStatus == (int)BmiPartnerMuracietStatus.Yeni ? "km-filter-btn--active" : "")">
+            Yeni <span>(@Say((int)BmiPartnerMuracietStatus.Yeni))</span>
+        </a>
+        <a href="@Url.Action("Index", new { status = (int)BmiPartnerMuracietStatus.Qebul })" class="km-filter-btn @(secilmisStatus == (int)BmiPartnerMuracietStatus.Qebul ? "km-filter-btn--active" : "")">
+            Qəbul edilib <span>(@Say((int)BmiPartnerMuracietStatus.Qebul))</span>
+        </a>
+        <a href="@Url.Action("Index", new { status = (int)BmiPartnerMuracietStatus.Redd })" class="km-filter-btn @(secilmisStatus == (int)BmiPartnerMuracietStatus.Redd ? "km-filter-btn--active" : "")">
+            Rədd edilib <span>(@Say((int)BmiPartnerMuracietStatus.Redd))</span>
+        </a>
+    </div>
+
+    <div class="fn-card">
+        @if (!Model.Any())
+        {
+            <div class="fn-empty-state">
+                <div class="fn-empty-title">Müraciət tapılmadı</div>
+                <div class="fn-empty-sub">Seçilmiş filtrə uyğun partnyor müraciəti yoxdur.</div>
+            </div>
+        }
+        else
+        {
+            <div class="km-table-wrap">
+                <table class="km-table">
+                    <thead>
+                        <tr>
+                            <th>Tarix</th>
+                            <th>Ad Soyad Ata adı</th>
+                            <th>FİN</th>
+                            <th>Telefon</th>
+                            <th>Məhsul</th>
+                            <th>Məbləğ</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model)
+                        {
+                            string statusAd, statusCls;
+                            switch (m.Status)
+                            {
+                                case BmiPartnerMuracietStatus.Qebul:
+                                    statusAd = "Qəbul edilib"; statusCls = "km-status--tesdiq"; break;
+                                case BmiPartnerMuracietStatus.Redd:
+                                    statusAd = "Rədd edilib"; statusCls = "km-status--redd"; break;
+                                default:
+                                    statusAd = "Yeni"; statusCls = "km-status--yeni"; break;
+                            }
+
+                            <tr class="km-row" onclick="location.href='@Url.Action("Detail", new { id = m.Id })'">
+                                <td>@m.MuracietTarixi.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td class="km-td-name">@m.AdSoyadAtaAdi</td>
+                                <td>@m.FIN</td>
+                                <td>@m.Telefon</td>
+                                <td>@m.MehsulAdi</td>
+                                <td class="km-td-amount">@m.KreditMeblegi.ToString("N2") @m.Valyuta</td>
+                                <td><span class="km-status @statusCls">@statusAd</span></td>
+                                <td>
+                                    <a href="@Url.Action("Detail", new { id = m.Id })" class="km-detail-btn" onclick="event.stopPropagation();">Bax</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/User/kredit-muraciet.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script>
+        document.getElementById('kmSearch').addEventListener('input', function () {
+            var q = this.value.toLowerCase();
+            document.querySelectorAll('.km-row').forEach(function (row) {
+                row.style.display = row.textContent.toLowerCase().indexOf(q) > -1 ? '' : 'none';
+            });
+        });
+    </script>
+}

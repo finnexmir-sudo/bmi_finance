@@ -146,7 +146,7 @@
         if (currentArea == "Risk") return "risk";
         if (currentArea == "Muhasibat") return "muhasibat";
         if (currentController == "Tesdiq") return "tesdiq";
-        if (currentController is "KreditMuraciet" or "KreditMuqavile" or "MuqavileSayghac" or "KreditArayis") return "kredit";
+        if (currentController is "KreditMuraciet" or "BmiPartnerMuraciet" or "KreditMuqavile" or "MuqavileSayghac" or "KreditArayis") return "kredit";
         if (currentController is "PidSms" or "MehkemeIsi" or "OdenisNezareti" or "MehkemeCedvel") return "pid";
         if (currentController == "Hesabat" || currentController == "HesabatIzleme") return "hesabat";
         if (currentController == "Icaze" && currentAction is "Izleme" or "Dovriyye") return "hr";
@@ -706,7 +706,7 @@
                     // ⚠️ YENİ BƏND ƏLAVƏ EDƏNDƏ qrupun `...Active` şərtinə də
                     // əlavə et — yoxsa həmin səhifədə qrup BAĞLI açılır və
                     // istifadəçi «linkim yoxa çıxdı» deyir.
-                    var kredMuracietActive = currentController == "KreditMuraciet";
+                    var kredMuracietActive = currentController is "KreditMuraciet" or "BmiPartnerMuraciet";
                     var kredMuqavileActive = currentController is "KreditMuqavile" or "MuqavileSayghac";
                     var kredArayisActive   = currentController == "KreditArayis";
 
@@ -733,6 +733,10 @@
                             <a asp-area="User" asp-controller="KreditMuraciet" asp-action="Randevular"
                                class="fn-nav-item @(currentController == "KreditMuraciet" && currentAction == "Randevular" ? "active" : "")">
                                 <i class="bi bi-calendar-plus"></i> Randevular
+                            </a>
+                            <a asp-area="User" asp-controller="BmiPartnerMuraciet" asp-action="Index"
+                               class="fn-nav-item @(currentController == "BmiPartnerMuraciet" ? "active" : "")">
+                                <i class="bi bi-globe"></i> Partnyor müraciətləri (bmibaku.az)
                             </a>
                         </div>
                     </div>

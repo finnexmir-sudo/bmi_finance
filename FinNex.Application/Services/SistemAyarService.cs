@@ -14,4 +14,13 @@ public class SistemAyarService : ISistemAyarService
     public async Task<SistemAyar> GetirAsync()
         => await _db.SistemAyarlari.AsNoTracking().FirstOrDefaultAsync()
            ?? new SistemAyar();
+
+    public async Task BmiPartnerKursoruYenileAsync(long sonKreditId)
+    {
+        var ayar = await _db.SistemAyarlari.FirstOrDefaultAsync();
+        if (ayar == null) return; // sətir yoxdursa (migration hələ işləməyib) sakitcə keç
+
+        ayar.BmiPartnerSonKreditId = sonKreditId;
+        await _db.SaveChangesAsync();
+    }
 }

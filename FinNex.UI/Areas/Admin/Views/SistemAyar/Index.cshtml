@@ -25,6 +25,7 @@
             <input type="hidden" name="PidZaminlerSorguId"        value="@Model.PidZaminlerSorguId" />
             <input type="hidden" name="PidMehkemeSorguId"         value="@Model.PidMehkemeSorguId" />
             <input type="hidden" name="PidMehkemeSiyahiSorguId"   value="@Model.PidMehkemeSiyahiSorguId" />
+            <input type="hidden" name="BmiPartnerApiUrl"          value="@Model.BmiPartnerApiUrl" />
 
             <div class="mb-3">
                 <label class="form-label fw-semibold">IMAP Server</label>
@@ -77,6 +78,7 @@
             <input type="hidden" name="KreditImapEmail" value="@Model.KreditImapEmail" />
             <input type="hidden" name="PidMehkemeSorguId" value="@Model.PidMehkemeSorguId" />
             <input type="hidden" name="PidMehkemeSiyahiSorguId" value="@Model.PidMehkemeSiyahiSorguId" />
+            <input type="hidden" name="BmiPartnerApiUrl" value="@Model.BmiPartnerApiUrl" />
 
             <div class="mb-3">
                 <label class="form-label fw-semibold">Borcalanlar Oracle Sorğusu</label>
@@ -144,6 +146,7 @@
             <input type="hidden" name="PidTopluSmsOracleSorguId"  value="@Model.PidTopluSmsOracleSorguId" />
             <input type="hidden" name="PidOdenisGunuSorguId"      value="@Model.PidOdenisGunuSorguId" />
             <input type="hidden" name="PidZaminlerSorguId"        value="@Model.PidZaminlerSorguId" />
+            <input type="hidden" name="BmiPartnerApiUrl"          value="@Model.BmiPartnerApiUrl" />
 
             <div class="mb-4">
                 <label class="form-label fw-semibold">Məhkəmə — Tam siyahı Oracle Sorğusu</label>
@@ -174,6 +177,60 @@
                     <i class="bi bi-info-circle me-1"></i>
                     Köhnə "Yeni iş" formasında qeydiyyat nömrəsinə görə axtarış üçün.
                     Sorğu mətni <code>&amp;nomre</code> parametrini ehtiva etməlidir.
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-floppy-fill me-1"></i>Yadda Saxla
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mt-4" style="max-width:600px">
+    <div class="card-header bg-white border-bottom py-3">
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-cloud-arrow-down-fill me-2 text-primary"></i>BMI Partner API (bmibaku.az)</h6>
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="Saxla" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="KreditImapServer"          value="@Model.KreditImapServer" />
+            <input type="hidden" name="KreditImapPort"            value="@Model.KreditImapPort" />
+            <input type="hidden" name="KreditImapEmail"           value="@Model.KreditImapEmail" />
+            <input type="hidden" name="PidTopluSmsOracleSorguId"  value="@Model.PidTopluSmsOracleSorguId" />
+            <input type="hidden" name="PidOdenisGunuSorguId"      value="@Model.PidOdenisGunuSorguId" />
+            <input type="hidden" name="PidZaminlerSorguId"        value="@Model.PidZaminlerSorguId" />
+            <input type="hidden" name="PidMehkemeSorguId"         value="@Model.PidMehkemeSorguId" />
+            <input type="hidden" name="PidMehkemeSiyahiSorguId"   value="@Model.PidMehkemeSiyahiSorguId" />
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">API Ünvanı</label>
+                <input type="text" name="BmiPartnerApiUrl" class="form-control"
+                       value="@Model.BmiPartnerApiUrl" placeholder="https://bmibaku.az/api" />
+                <div class="form-text">
+                    Partnyorun (bmibaku.az) kredit müraciətlərini oxuduğumuz baza ünvan.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">API Açarı (token)</label>
+                <input type="password" name="BmiPartnerApiToken" class="form-control"
+                       placeholder="Dəyişmək üçün yaz, boş buraxsan köhnə qalır" autocomplete="new-password" />
+                @if (!string.IsNullOrEmpty(Model.BmiPartnerApiToken))
+                {
+                    <div class="form-text text-success"><i class="bi bi-lock-fill"></i> Açar qeydə alınıb</div>
+                }
+                <div class="form-text">
+                    Hər sorğuda <code>X-BMI-Token</code> başlığı ilə göndərilir.
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Son oxunan ID (kursor)</label>
+                <input type="text" class="form-control" value="@Model.BmiPartnerSonKreditId" disabled />
+                <div class="form-text">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Bu dəyəri sinxronizasiya xidməti özü irəli aparır — buradan dəyişdirilmir.
                 </div>
             </div>
 
