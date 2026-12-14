@@ -80,7 +80,7 @@
             </div>
             <div class="km-detail-row">
                 <span class="km-detail-label">Müddət</span>
-                <span class="km-detail-value">@(Model.KreditMuddeti.HasValue ? Model.KreditMuddeti.Value + " ay" : "—")</span>
+                <span class="km-detail-value">@(string.IsNullOrWhiteSpace(Model.KreditMuddeti) ? "—" : Model.KreditMuddeti + " ay")</span>
             </div>
             <div class="km-detail-row">
                 <span class="km-detail-label">Məqsəd</span>

@@ -214,29 +214,41 @@ namespace FinNex.Infrastructure.BackgroundJobs
 
             if (ugurluIstinadlar.Count > 0)
             {
+                // Partnyorun lokal-test sənədi: boş `istinadlar` / 200-dən çox → 400.
+                // Boşu artıq yuxarıdakı `Count > 0` qoruyur; 200-dən çoxu `_sehifeOlcusu`
+                // defolt (50) altında qalır, amma konfiqurasiya ilə artırıla biləcəyi üçün
+                // ehtiyatən bölürük.
+                const int MaxConfirmBatchSize = 200;
                 var tesdiqUrl = $"{baseUrl}/tesdiq";
-                try
-                {
-                    var payload = JsonSerializer.Serialize(new { istinadlar = ugurluIstinadlar });
-                    using var content = new StringContent(payload, Encoding.UTF8, "application/json");
-                    var tesdiqResponse = await client.PostAsync(tesdiqUrl, content, ct);
-                    var tesdiqBody = await tesdiqResponse.Content.ReadAsStringAsync(ct);
 
-                    if (tesdiqResponse.IsSuccessStatusCode)
-                    {
-                        await bmiPartner.PartnerTesdiqIsaretleAsync(ugurluIstinadlar);
-                    }
-                    else
-                    {
-                        _logger.LogWarning("BmiPartnerSyncService — POST tesdiq uğursuz oldu, HTTP {Status}: {Body}",
-                            (int)tesdiqResponse.StatusCode, tesdiqBody);
-                        // Yerli yazı artıq edilib (Istinad üzrə idempotentdir) — confirm
-                        // YENİDƏN, növbəti dövrədə sınanacaq (PartnerTesdiqTarixi hələ boşdur).
-                    }
-                }
-                catch (Exception ex)
+                for (var bas = 0; bas < ugurluIstinadlar.Count; bas += MaxConfirmBatchSize)
                 {
-                    _logger.LogError(ex, "BmiPartnerSyncService — {Url}-a bağlantı qurula bilmədi (tesdiq).", tesdiqUrl);
+                    var partiya = ugurluIstinadlar.Skip(bas).Take(MaxConfirmBatchSize).ToList();
+                    try
+                    {
+                        var payload = JsonSerializer.Serialize(new { istinadlar = partiya });
+                        using var content = new StringContent(payload, Encoding.UTF8, "application/json");
+                        var tesdiqResponse = await client.PostAsync(tesdiqUrl, content, ct);
+                        var tesdiqBody = await tesdiqResponse.Content.ReadAsStringAsync(ct);
+
+                        if (tesdiqResponse.IsSuccessStatusCode)
+                        {
+                            _logger.LogDebug("BmiPartnerSyncService — POST tesdiq uğurlu, {Say} istinad, cavab: {Body}",
+                                partiya.Count, tesdiqBody);
+                            await bmiPartner.PartnerTesdiqIsaretleAsync(partiya);
+                        }
+                        else
+                        {
+                            _logger.LogWarning("BmiPartnerSyncService — POST tesdiq uğursuz oldu, HTTP {Status}: {Body}",
+                                (int)tesdiqResponse.StatusCode, tesdiqBody);
+                            // Yerli yazı artıq edilib (Istinad üzrə idempotentdir) — confirm
+                            // YENİDƏN, növbəti dövrədə sınanacaq (PartnerTesdiqTarixi hələ boşdur).
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "BmiPartnerSyncService — {Url}-a bağlantı qurula bilmədi (tesdiq).", tesdiqUrl);
+                    }
                 }
             }
 
