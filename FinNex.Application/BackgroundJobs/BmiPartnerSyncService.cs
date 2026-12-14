@@ -442,8 +442,12 @@ namespace FinNex.Infrastructure.BackgroundJobs
             foreach (var acar in acarlar)
             {
                 if (!TryGetCi(s, acar, out var el) || el.ValueKind == JsonValueKind.Null) continue;
+                // AssumeUniversal: partnyorun "Z"/ofset işarəsi olmadan göndərdiyi tarix UTC sayılır
+                // və avtomatik yerli (Bakı) vaxtına çevrilir. Ofset/"Z" işarəli sətirlərdə
+                // (artıq düzgün çevrilirdi) davranış dəyişmir — AssumeUniversal yalnız işarəsiz
+                // sətirlərə tətbiq olunur.
                 if (el.ValueKind == JsonValueKind.String &&
-                    DateTime.TryParse(el.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
+                    DateTime.TryParse(el.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var dt))
                     return dt;
             }
             return null;
