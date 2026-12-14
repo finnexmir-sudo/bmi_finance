@@ -111,7 +111,9 @@ namespace FinNex.Infrastructure.BackgroundJobs
             var sistemAyar = scope.ServiceProvider.GetRequiredService<ISistemAyarService>();
             var ayar = await sistemAyar.GetirAsync();
 
-            if (string.IsNullOrWhiteSpace(ayar.BmiPartnerApiUrl) || string.IsNullOrWhiteSpace(ayar.BmiPartnerApiToken))
+            if (string.IsNullOrWhiteSpace(ayar.BmiPartnerApiUrl)
+                || string.IsNullOrWhiteSpace(ayar.BmiPartnerTesdiqApiUrl)
+                || string.IsNullOrWhiteSpace(ayar.BmiPartnerApiToken))
             {
                 _logger.LogDebug("BmiPartnerSyncService — Url/Token ayarlanmayıb, dövrə keçilir.");
                 return false;
@@ -219,7 +221,12 @@ namespace FinNex.Infrastructure.BackgroundJobs
                 // defolt (50) altında qalır, amma konfiqurasiya ilə artırıla biləcəyi üçün
                 // ehtiyatən bölürük.
                 const int MaxConfirmBatchSize = 200;
-                var tesdiqUrl = $"{baseUrl}/tesdiq";
+                // ⚠️ Partnyorun list ünvanının bazasından HESABLANMIR — hər iki
+                // endpoint (list + confirm) sənəddə TAM, MÜSTƏQİL ünvan kimi
+                // verilib. "{baza}/tesdiq" fərziyyəsi lokal testdə HTTP 404 ilə
+                // sınmışdı (əsl yol "{baza}/kredit-muracietleri/tesdiq" imiş) —
+                // bax SistemAyar.BmiPartnerTesdiqApiUrl-in öz şərhi.
+                var tesdiqUrl = ayar.BmiPartnerTesdiqApiUrl.Trim();
 
                 for (var bas = 0; bas < ugurluIstinadlar.Count; bas += MaxConfirmBatchSize)
                 {

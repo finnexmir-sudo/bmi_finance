@@ -26,6 +26,7 @@
             <input type="hidden" name="PidMehkemeSorguId"         value="@Model.PidMehkemeSorguId" />
             <input type="hidden" name="PidMehkemeSiyahiSorguId"   value="@Model.PidMehkemeSiyahiSorguId" />
             <input type="hidden" name="BmiPartnerApiUrl"          value="@Model.BmiPartnerApiUrl" />
+            <input type="hidden" name="BmiPartnerTesdiqApiUrl"    value="@Model.BmiPartnerTesdiqApiUrl" />
 
             <div class="mb-3">
                 <label class="form-label fw-semibold">IMAP Server</label>
@@ -79,6 +80,7 @@
             <input type="hidden" name="PidMehkemeSorguId" value="@Model.PidMehkemeSorguId" />
             <input type="hidden" name="PidMehkemeSiyahiSorguId" value="@Model.PidMehkemeSiyahiSorguId" />
             <input type="hidden" name="BmiPartnerApiUrl" value="@Model.BmiPartnerApiUrl" />
+            <input type="hidden" name="BmiPartnerTesdiqApiUrl" value="@Model.BmiPartnerTesdiqApiUrl" />
 
             <div class="mb-3">
                 <label class="form-label fw-semibold">Borcalanlar Oracle Sorğusu</label>
@@ -147,6 +149,7 @@
             <input type="hidden" name="PidOdenisGunuSorguId"      value="@Model.PidOdenisGunuSorguId" />
             <input type="hidden" name="PidZaminlerSorguId"        value="@Model.PidZaminlerSorguId" />
             <input type="hidden" name="BmiPartnerApiUrl"          value="@Model.BmiPartnerApiUrl" />
+            <input type="hidden" name="BmiPartnerTesdiqApiUrl"    value="@Model.BmiPartnerTesdiqApiUrl" />
 
             <div class="mb-4">
                 <label class="form-label fw-semibold">Məhkəmə — Tam siyahı Oracle Sorğusu</label>
@@ -209,6 +212,18 @@
                        value="@Model.BmiPartnerApiUrl" placeholder="https://bmibaku.az/api" />
                 <div class="form-text">
                     Partnyorun (bmibaku.az) kredit müraciətlərini oxuduğumuz baza ünvan.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Təsdiq (confirm) ünvanı</label>
+                <input type="text" name="BmiPartnerTesdiqApiUrl" class="form-control"
+                       value="@Model.BmiPartnerTesdiqApiUrl" placeholder="https://bmibaku.az/api/kredit-muracietleri/tesdiq" />
+                <div class="form-text">
+                    Partnyora "oxundu" təsdiqi göndərdiyimiz TAM ünvan — yuxarıdakı baza ünvandan
+                    <strong>hesablanmır</strong>, ayrıca yazılır (partnyorun sənədində hər iki endpoint
+                    tam, müstəqil yol kimi verilib; "{baza}/tesdiq" qaydası yoxdur). Lokal testdə, məsələn:
+                    <code>https://localhost:7165/api/kredit-muracietleri/tesdiq</code>.
                 </div>
             </div>
 

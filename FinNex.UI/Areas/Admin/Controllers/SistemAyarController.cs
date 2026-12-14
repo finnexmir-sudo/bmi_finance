@@ -59,6 +59,10 @@ public class SistemAyarController : Controller
             ? "https://bmibaku.az/api"
             : model.BmiPartnerApiUrl.Trim();
 
+        ayar.BmiPartnerTesdiqApiUrl = string.IsNullOrWhiteSpace(model.BmiPartnerTesdiqApiUrl)
+            ? "https://bmibaku.az/api/kredit-muracietleri/tesdiq"
+            : model.BmiPartnerTesdiqApiUrl.Trim();
+
         if (!string.IsNullOrWhiteSpace(model.BmiPartnerApiToken))
             ayar.BmiPartnerApiToken = model.BmiPartnerApiToken.Trim();
 
