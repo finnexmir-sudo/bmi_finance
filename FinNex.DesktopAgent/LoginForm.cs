@@ -19,12 +19,7 @@ public partial class LoginForm : Form
     public LoginForm(AppConfig config)
     {
         _config = config;
-        // İnkişaf mühitlərindəki self-signed sertifikatları qəbul et
-        var handler = new HttpClientHandler
-        {
-            ServerCertificateCustomValidationCallback = (_, _, _, _) => true
-        };
-        _http = new HttpClient(handler);
+        _http = new HttpClient();
         InitializeComponent();
     }
 

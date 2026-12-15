@@ -68,15 +68,7 @@ public class TrayAgent : ApplicationContext
                 var hubUrl = $"{_config.FullHubUrl}?access_token={_token}&isciId={_isciId}";
 
                 _connection = new HubConnectionBuilder()
-                    .WithUrl(hubUrl, opts =>
-                    {
-                        // İnkişaf mühitlərindəki self-signed sertifikatları qəbul et
-                        opts.HttpMessageHandlerFactory = _ =>
-                            new HttpClientHandler
-                            {
-                                ServerCertificateCustomValidationCallback = (_, _, _, _) => true
-                            };
-                    })
+                    .WithUrl(hubUrl)
                     .WithAutomaticReconnect(
                         new[] { TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(60) })
                     .Build();
