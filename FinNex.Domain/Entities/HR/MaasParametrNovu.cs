@@ -33,6 +33,9 @@
 
         // Xəstəlik ödənişinin yeni DSMF-əsaslı düsturu (May 2026+):
         // GünlükPul = (son 12 ay (DSMF işçi + DSMF şirkət) × Əmsal) ÷ (son 12 ay təqvim günü − xəstəlik təqvim günü)
-        XestelikDsmfEmsali = 17            // default 4
+        XestelikDsmfEmsali = 17,         // default 4
+
+        // Qeyd: Yemek xerci gundelik azad olan meblegi saxlamaq ucundur.
+        YemekXerciGundelikAzadMebleg = 18       // default 5 AZN/gun
     }
 }

@@ -113,6 +113,7 @@ public static class ServiceRegistration // Class mütəq mütəq static olmalıd
         services.AddScoped<IMaasService, MaasService>();
         services.AddScoped<IIsciAyliqQazancService, IsciAyliqQazancService>();
         services.AddScoped<IXestelikService, XestelikService>();
+        services.AddScoped<IYemekVeYolXerciService, YemekVeYolXerciService>();
         services.AddScoped<IIsciHYSDondurmaService, IsciHYSDondurmaService>();
         services.AddScoped<IDavamiyyetService, DavamiyyetService>();
         services.AddScoped<IAyliqElaveService, AyliqElaveService>();

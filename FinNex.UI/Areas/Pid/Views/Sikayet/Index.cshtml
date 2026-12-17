@@ -153,6 +153,16 @@
                 flex: none;
             }
 
+        @@media (min-width: 1500px) {
+    .sk-filter-grid {
+        grid-template-columns: repeat(5, minmax(150px, 1fr)) auto;
+    }
+
+    .sk-filter-actions {
+        grid-column: 6;
+        flex-wrap: nowrap;
+    }
+}
         .sk-table {
             width: 100%;
             border-collapse: collapse;

@@ -58,7 +58,7 @@ namespace FinNex.Infrastructure.BackgroundJobs
         {
             _scopeFactory = scopeFactory;
             _logger = logger;
-            _interval = TimeSpan.FromMinutes(config.GetValue("BmiPartner:PollIntervalMinutes", 5));
+            _interval = TimeSpan.FromMinutes(config.GetValue("BmiPartner:PollIntervalMinutes", 0.10));
             _sehifeOlcusu = config.GetValue("BmiPartner:SehifeOlcusu", 50);
         }
 

@@ -20,6 +20,7 @@
     var xstStaj812   = Flat(MaasParametrNovu.XestelikStaj8_12IlFaizi);
     var xstStaj12    = Flat(MaasParametrNovu.XestelikStaj12YuxariFaizi);
     var xstDsmfEmsal = Flat(MaasParametrNovu.XestelikDsmfEmsali);
+    var yemekAzad = Flat(MaasParametrNovu.YemekXerciGundelikAzadMebleg);
 
     List<VergiPille> Pilleler(MaasParametrNovu n) =>
         pilleler.Where(x => x.Nov == n && x.Aktivdir).OrderBy(x => x.Sira).ToList();
@@ -41,6 +42,7 @@
         MaasParametrNovu.XestelikStaj8_12IlFaizi => "Xəstəlik: Staj 8–12 il faizi",
         MaasParametrNovu.XestelikStaj12YuxariFaizi => "Xəstəlik: Staj ≥ 12 il faizi",
         MaasParametrNovu.XestelikDsmfEmsali => "Xəstəlik: DSMF Əmsalı",
+        MaasParametrNovu.YemekXerciGundelikAzadMebleg => "Yemək xərci",
         _ => n.ToString()
     };
 }
@@ -580,6 +582,52 @@
                     <span class="mp-guzesht-suffix">×</span>
                 </div>
                 @if (xstDsmfEmsal == null)
+                {
+                    <div class="mp-guzesht-desc" style="margin-top:8px;color:#999;font-size:11px;">
+                        (default — DB-də qeyd yoxdur)
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* ═══════════ BÖLMƏ: YEMƏK XƏRCİ ═══════════ *@
+    <div class="mp-section">
+        <div class="mp-section-head">
+            <i class="bi bi-cup-straw"></i>
+            <h2>Yemək Xərci — Gündəlik Azad Məbləğ</h2>
+            <span class="mp-section-sub">Aylıq azad limit = gündəlik məbləğ × işlənmiş gün sayı. Bu məbləğdən artıq hissə vergi+DSMF-ə cəlb olunur.</span>
+        </div>
+
+        <div class="mp-guzesht-grid">
+            <div class="mp-guzesht-card">
+                <div class="mp-guzesht-head">
+                    <i class="bi bi-asterisk"></i>
+                    <div>
+                        <div class="mp-guzesht-name">Gündəlik Azad Məbləğ</div>
+                        <div class="mp-guzesht-desc">İşlənmiş gün başına azad olunan məbləğ (default 5 AZN)</div>
+                    </div>
+                    @if (yemekAzad != null)
+                    {
+                        <button class="mp-card-btn mp-card-btn--edit" data-edit-id="@yemekAzad.Id">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="mp-card-btn mp-card-btn--edit"
+                                data-create-nov="@((int)MaasParametrNovu.YemekXerciGundelikAzadMebleg)"
+                                data-create-deyer="5"
+                                title="Yarat">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    }
+                </div>
+                <div class="mp-guzesht-value">
+                    <span class="mp-guzesht-num">@(yemekAzad?.Deyer.ToString("G29") ?? "5")</span>
+                    <span class="mp-guzesht-suffix">AZN</span>
+                </div>
+                @if (yemekAzad == null)
                 {
                     <div class="mp-guzesht-desc" style="margin-top:8px;color:#999;font-size:11px;">
                         (default — DB-də qeyd yoxdur)
