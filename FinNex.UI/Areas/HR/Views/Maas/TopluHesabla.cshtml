@@ -507,7 +507,20 @@
                                 decimal kompensasiyaMebleg = kompMap.TryGetValue(isci.Id, out var kompVal) ? kompVal : 0m;
                                 var kompensasiyaStr = kompensasiyaMebleg.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
 
+                                var yemekYolMap = ViewBag.IsciYemekYolMap
+                                as Dictionary<int, (decimal yemekAzad, decimal yemekVergili, decimal yol)>
+                                ?? new Dictionary<int, (decimal yemekAzad, decimal yemekVergili, decimal yol)>();
+
+                                var yy = yemekYolMap.GetValueOrDefault(isci.Id);
+
+                                var yemekAzadStr = yy.yemekAzad.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+                                var yemekVergiliStr = yy.yemekVergili.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+                                var yolStr = yy.yol.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+
                                 <tr data-isci="@isci.Id"
+                                    data-yemek-azad="@yemekAzadStr"
+                                    data-yemek-vergili="@yemekVergiliStr"
+                                    data-yol="@yolStr"
                                     data-esas="@esas.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
                                     data-isci-guzest="@isciGuzestMeblegStr"
                                     data-isci-guzest-ad="@isciGuzestAd"

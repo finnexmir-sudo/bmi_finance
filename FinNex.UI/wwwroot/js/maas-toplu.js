@@ -159,6 +159,18 @@
             if (inp.dataset.guz === '1') cfgGuz += m;
         });
 
+        // Yemək və yol xərcləri
+        const yemekAzad = parseFloat(row.dataset.yemekAzad || 0) || 0;
+        const yemekVergili = parseFloat(row.dataset.yemekVergili || 0) || 0;
+        const yol = parseFloat(row.dataset.yol || 0) || 0;
+
+        const yemekYolCemi = yemekAzad + yemekVergili + yol;
+
+        cfgCemi += yemekYolCemi;
+        cfgVergi += yemekVergili + yol;
+        cfgDsmf += yemekVergili + yol;
+        cfgGuz += yemekYolCemi;
+
         // İşəgötürən HYS payı (əvvəlcə hesablanır — brüt-ə daxildir)
         const hysIsv  = Math.round(hys * (HYS_ISV_FAIZ / 100) * 100) / 100;
 

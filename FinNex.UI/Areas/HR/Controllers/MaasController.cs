@@ -1582,6 +1582,31 @@ namespace FinNex.UI.Areas.HR.Controllers
             ViewBag.AyliqElaveBonusMap    = bonusMap;
             ViewBag.AyliqElaveOvertimeMap = overtimeMap;
 
+            // Yemək və yol xərcləri — maaş önizləməsi
+            var yemekYolQeydler = await _unitOfWork
+                .Repository<YemekVeYolXerci>()
+                .Query()
+                .Where(x => !x.Silinib
+                    && x.Il == cIl && x.Ay == cAy
+                    && isciIdler.Contains(x.IsciId))
+                .ToListAsync();
+
+            var isciYemekYolMap = new Dictionary<int,
+                (decimal yemekAzad, decimal yemekVergili, decimal yol)>();
+
+            foreach (var q in yemekYolQeydler)
+            {
+                var h = await _hesablamaService.YemekVeYolXerciniHesablaAsync(
+                    q.IsciId, cIl, cAy, q.YemekMeblegi, q.YolMeblegi);
+
+                isciYemekYolMap[q.IsciId] = (
+                    h.YemekAzadHisse,
+                    h.YemekVergiliHisse,
+                    h.CemYolMeblegi);
+            }
+
+            ViewBag.IsciYemekYolMap = isciYemekYolMap;
+
             ViewBag.Hesablanmis = hesablanmis;
             ViewBag.CariMaasMap = cariMaasMap;
             ViewBag.IbanMap = ibanMap;
