@@ -128,5 +128,10 @@ namespace FinNex.Application.Interfaces.Maas_If
         /// </summary>
         Task<(decimal Kesinti, decimal Gelir, string? Aciq)> EvvelkiAyKorreksiyasiPreviewAsync(
             int isciId, int il, int ay);
+
+        Task<int> IllikVeDovletVezifesiHaqiqiIsGunuSayAsync(int isciId, int il, int ay);
+
+        //Yemək VƏ Yol xərcinin birgə hesablanmasını qaytarır (hər ikisi üçün eyni iş-günü sayından istifadə edir
+        Task<YemekXerciHesablamaDto> YemekVeYolXerciniHesablaAsync(int isciId, int il, int ay, decimal yemekMebleg, decimal yolMebleg);
     }
 }

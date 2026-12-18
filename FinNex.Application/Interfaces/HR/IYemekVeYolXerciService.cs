@@ -16,11 +16,7 @@ namespace FinNex.Application.Interfaces.HR
         /// FerdiHesabla/TopluHesabla pre-fill üçün.
         Task<(IDictionary<int, decimal> Yemek, IDictionary<int, decimal> Yol)> GetAyMapAsync(int il, int ay);
 
-        /// Verilmiş işçi/ay üçün Yemək xərcinin azad/vergili bölgüsünü hesablayır
-        /// (işlənmiş gün sayı × gündəlik limit). Yol xərci üçün bölgü lazım deyil —
-        /// o, həmişə tam vergili/DSMF-lidir, FerdiHesabla GetAyMapAsync-dən aldığı
-        /// dəyəri birbaşa işlədə bilər.
-        Task<YemekXerciHesablamaDto> YemekAzadHesablaAsync(int isciId, int il, int ay, decimal yemekMebleg);
+        
 
     }
 }

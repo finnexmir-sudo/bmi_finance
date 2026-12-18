@@ -38,4 +38,9 @@ public static class DsmfIstisnaGostericileri
 
     public const string Madde72 =
         "7.2 - \"Tibbi sığorta haqqında\" Qanunun 15-10.1.2-ci maddəsinə əsasən hesablanmış əməkhaqqının tərkibinə daxil olmayan gəlirlər";
+    public const string Madde41 =
+    "4.1 - Vergi Məcəlləsinin 98.5-ci maddəsi üzrə";
+
+    public const string Madde5220 =
+        "5.2.20 - Sığortaedənin işçilərin sosial xarakterli xərclərinin çəkilməsinin nəticəsi kimi əldə edilən gəlirləri, o cümlədən üçüncü tərəfə ödədiyi vəsait";
 }

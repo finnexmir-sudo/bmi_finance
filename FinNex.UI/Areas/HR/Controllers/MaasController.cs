@@ -193,6 +193,11 @@ namespace FinNex.UI.Areas.HR.Controllers
                 // Əlavə əmək haqqı xərci = Overtime + IH-07 əlavə təminat (hər ikisi ayrı detaldır).
                 (Hesab("ElaveXercRezident"),        kliring, CemRez("Overtime", false) + CemRez("IH-07 Əlavə Təminat", false), Q("rezident işçiyə əlavə əmək haqqı xərci")),
                 (Hesab("ElaveXercQeyriRezident"),   kliring, CemRez("Overtime", true)  + CemRez("IH-07 Əlavə Təminat", true),  Q("qeyri-rezident işçiyə əlavə əmək haqqı xərci")),
+                // Yemək və yol xərcləri — rezident / qeyri-rezident
+                (Hesab("YemekXercRezident"), kliring, CemRez("Yemək xərci (azad)", false) + CemRez("Yemək xərci (vergili)", false), Q("rezident işçilərə yemək xərci")),
+                (Hesab("YemekXercQeyriRezident"), kliring, CemRez("Yemək xərci (azad)", true) + CemRez("Yemək xərci (vergili)", true), Q("qeyri-rezident işçilərə yemək xərci")),
+                (Hesab("YolXercRezident"), kliring, CemRez("Yol xərci", false), Q("rezident işçilərə yol xərci")),
+                (Hesab("YolXercQeyriRezident"), kliring, CemRez("Yol xərci", true), Q("qeyri-rezident işçilərə yol xərci")),
                 // Məzuniyyət xərci = cari ay məzuniyyəti + qabaqcadan ödənilmiş məzuniyyət BRÜT-ü
                 //                    + istifadə edilməmiş məzuniyyət kompensasiyası.
                 // (Avans brütü olmasa provodka balanslaşmır: brüt = bağlanma net + avans vergiləri.)
@@ -322,6 +327,19 @@ namespace FinNex.UI.Areas.HR.Controllers
                     setirler.Add((kliring, digerTutulmaHesab, mebleg, qeyd));
                 }
             }
+
+            // Hesab nömrəsi təyin edilməyən provodka sətirləri
+            var hesabsizSetirler = setirler
+                .Where(s => Math.Round(s.Mebleg, 2) != 0m &&
+                    (string.IsNullOrWhiteSpace(s.Debet) ||
+                     string.IsNullOrWhiteSpace(s.Kredit)))
+                .Select(s => s.Qeyd)
+                .Distinct()
+                .ToList();
+
+            if (hesabsizSetirler.Count > 0)
+                return (null, "Mühasibat hesabı təyin edilməyib: " +
+                    string.Join("; ", hesabsizSetirler));
 
             // ── Şablonu aç və doldur (avans ilə eyni üsul) ──
             var templatePath = Path.Combine(_env.ContentRootPath, "App_Data", "Muhasibat", "Emek_haqqi_hesablama.xls");

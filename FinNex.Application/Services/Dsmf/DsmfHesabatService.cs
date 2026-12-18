@@ -338,6 +338,12 @@ public class DsmfHesabatService : IDsmfHesabatService
         var elillikSetir = new DsmfIstisnaSetirDto { SiraNo = 4, Gostərici = DsmfIstisnaGostericileri.Madde1023 };
         var esgerSetir = new DsmfIstisnaSetirDto { SiraNo = 5, Gostərici = DsmfIstisnaGostericileri.Madde10211416 };
 
+        var yemekSetir = new DsmfIstisnaSetirDto
+        {
+            SiraNo = 6,
+            Gostərici = DsmfIstisnaGostericileri.Madde41
+        };
+
         // 20.11.2026, istifadəçi düzəlişi: "işçinin işçi güzəştlərində şəxsi
         // azadolunmaları var, onları nəzərə almamısan" — `GuzestNovu.Diger`
         // tipli (HR-in kataloqa əlavə etdiyi, standart 2 tipdən (Elillik/
@@ -414,10 +420,21 @@ public class DsmfHesabatService : IDsmfHesabatService
 
             var esger = await ManualGelirVergiIstisnasiAsync(il, ayLar[i]);
             SetirAyaYaz(esgerSetir, i, esger.Count, esger.Values.Sum());
+            var yemek = await YemekYolMeblegMapAsync(il, ayLar[i], true);
+            SetirAyaYaz(yemekSetir, i, yemek.Count, yemek.Values.Sum());
         }
 
-        dto.Setirler = new List<DsmfIstisnaSetirDto> { hysSetir, standartSetir, qacqinSetir, elillikSetir, esgerSetir };
-        var siraDiger = 6;
+        dto.Setirler = new List<DsmfIstisnaSetirDto>
+{
+    hysSetir,
+    standartSetir,
+    qacqinSetir,
+    elillikSetir,
+    esgerSetir,
+    yemekSetir
+};
+
+        var siraDiger = 7;
         foreach (var s in digerSetirler.Values)
         {
             s.SiraNo = siraDiger++;
@@ -736,6 +753,12 @@ public class DsmfHesabatService : IDsmfHesabatService
         var hysSetir = new DsmfIstisnaSetirDto { SiraNo = 1, Gostərici = DsmfIstisnaGostericileri.Madde529 };
         var xstSetir = new DsmfIstisnaSetirDto { SiraNo = 2, Gostərici = DsmfIstisnaGostericileri.Madde5212 };
 
+        var yemekSetir = new DsmfIstisnaSetirDto
+        {
+            SiraNo = 3,
+            Gostərici = DsmfIstisnaGostericileri.Madde5220
+        };
+
         for (int i = 0; i < 3; i++)
         {
             // 29.10.2026, ÜÇÜNCÜ dalğa — "sirket yox" qərarı BÖLMƏ 3 ÜÇÜN DƏ
@@ -760,9 +783,16 @@ public class DsmfHesabatService : IDsmfHesabatService
             var xst = await XestelikSirketOdenisiAsync(il, ayLar[i]);
             SetirAyaYaz(hysSetir, i, hysIscilər.Count, hys.Values.Sum() + hysIseg.Values.Sum());
             SetirAyaYaz(xstSetir, i, xst.Count, xst.Values.Sum());
+            var yemek = await YemekYolMeblegMapAsync(il, ayLar[i], true);
+            SetirAyaYaz(yemekSetir, i, yemek.Count, yemek.Values.Sum());
         }
 
-        dto.Setirler = new List<DsmfIstisnaSetirDto> { hysSetir, xstSetir };
+        dto.Setirler = new List<DsmfIstisnaSetirDto>
+{
+    hysSetir,
+    xstSetir,
+    yemekSetir
+};
         return dto;
     }
 
@@ -787,10 +817,16 @@ public class DsmfHesabatService : IDsmfHesabatService
         {
             var xst = await XestelikSirketOdenisiAsync(il, ayLar[i]);
             var manual = await ManualGelirIstisnasiAsync(il, ayLar[i], issizlikFlag);
+            var yemekYol = await YemekYolMeblegMapAsync(il, ayLar[i], false);
 
             var birlesmisIscilər = new HashSet<int>(xst.Keys);
             birlesmisIscilər.UnionWith(manual.Keys);
-            SetirAyaYaz(setir, i, birlesmisIscilər.Count, xst.Values.Sum() + manual.Values.Sum());
+            birlesmisIscilər.UnionWith(yemekYol.Keys);
+
+            SetirAyaYaz(setir, i, birlesmisIscilər.Count,
+                xst.Values.Sum() +
+                manual.Values.Sum() +
+                yemekYol.Values.Sum());
         }
 
         dto.Setirler = new List<DsmfIstisnaSetirDto> { setir };
@@ -875,6 +911,30 @@ public class DsmfHesabatService : IDsmfHesabatService
             .ToListAsync();
 
         return detallar.GroupBy(x => x.IsciId).ToDictionary(g => g.Key, g => g.Sum(x => x.Mebleg));
+    }
+
+    private async Task<Dictionary<int, decimal>> YemekYolMeblegMapAsync(
+    int il, int ay, bool yalnizAzadYemek)
+    {
+        int[] novIdler = yalnizAzadYemek
+            ? new[] { 24 }
+            : new[] { 24, 25, 26 };
+
+        return await _unitOfWork.Repository<MaasDetay>()
+            .Query()
+            .AsNoTracking()
+            .Where(x => !x.Silinib
+                && novIdler.Contains(x.MaasNovuId)
+                && x.Mebleg > 0
+                && x.Maas.Il == il
+                && x.Maas.Ay == ay
+                && !x.Maas.Silinib
+                && (x.Maas.Status == MaasStatus.Tesdiqlendi
+                    || x.Maas.Status == MaasStatus.Odenildi))
+            .GroupBy(x => x.Maas.IsciId)
+            .ToDictionaryAsync(
+                g => g.Key,
+                g => g.Sum(x => x.Mebleg));
     }
 
     // ═══════════════════════════════════════════════════════════════════════
@@ -985,6 +1045,9 @@ public class DsmfHesabatService : IDsmfHesabatService
         var manualIssizlik = new Dictionary<int, decimal>[3];
         var manualItss = new Dictionary<int, decimal>[3];
 
+        var yemekAzad = new Dictionary<int, decimal>[3];
+        var yemekYol = new Dictionary<int, decimal>[3];
+
         for (int i = 0; i < 3; i++)
         {
             var ay = ayLar[i];
@@ -1002,6 +1065,9 @@ public class DsmfHesabatService : IDsmfHesabatService
             xst[i] = await XestelikSirketOdenisiAsync(il, ay);
             manualIssizlik[i] = await ManualGelirIstisnasiAsync(il, ay, issizlikFlag: true);
             manualItss[i] = await ManualGelirIstisnasiAsync(il, ay, issizlikFlag: false);
+
+            yemekAzad[i] = await YemekYolMeblegMapAsync(il, ay, true);
+            yemekYol[i] = await YemekYolMeblegMapAsync(il, ay, false);
         }
 
         var iscilər = await IscilərRubdeAktivAsync(il, ay1, ay3);
@@ -1059,10 +1125,18 @@ public class DsmfHesabatService : IDsmfHesabatService
                                      + ferdiGuzest[i].GetValueOrDefault(isci.Id)
                                      + esger[i].GetValueOrDefault(isci.Id)
                                      + xst[i].GetValueOrDefault(isci.Id),
-                    DsmfAzadCemi = hys[i].GetValueOrDefault(isci.Id) + hysIseg[i].GetValueOrDefault(isci.Id)
-                                     + xst[i].GetValueOrDefault(isci.Id),
-                    IssizlikAzadCemi = xst[i].GetValueOrDefault(isci.Id) + manualIssizlik[i].GetValueOrDefault(isci.Id),
-                    ItssAzadCemi = xst[i].GetValueOrDefault(isci.Id) + manualItss[i].GetValueOrDefault(isci.Id),
+                    DsmfAzadCemi = hys[i].GetValueOrDefault(isci.Id)
+    + hysIseg[i].GetValueOrDefault(isci.Id)
+    + xst[i].GetValueOrDefault(isci.Id)
+    + yemekAzad[i].GetValueOrDefault(isci.Id),
+
+                    IssizlikAzadCemi = xst[i].GetValueOrDefault(isci.Id)
+    + manualIssizlik[i].GetValueOrDefault(isci.Id)
+    + yemekYol[i].GetValueOrDefault(isci.Id),
+
+                    ItssAzadCemi = xst[i].GetValueOrDefault(isci.Id)
+    + manualItss[i].GetValueOrDefault(isci.Id)
+    + yemekYol[i].GetValueOrDefault(isci.Id),
                 };
             }
             setir.Ay1 = aylar[0];
@@ -1104,7 +1178,7 @@ public class DsmfHesabatService : IDsmfHesabatService
     private async Task<Dictionary<int, decimal>> MezQabaqcadanBrutMapAsync(int il, int ay)
     {
         bool avansAylaraBolunur = _maasHesablama.AvansAylaraBolunurmu(il, ay);
-        var ayIlkGunu    = new DateTime(il, ay, 1);
+        var ayIlkGunu = new DateTime(il, ay, 1);
         var novbetiAyIlk = ayIlkGunu.AddMonths(1);
 
         var avansBazaSorgu = _unitOfWork.Repository<Mezuniyyet>()

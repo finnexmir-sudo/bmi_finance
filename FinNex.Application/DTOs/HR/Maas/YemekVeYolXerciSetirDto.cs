@@ -13,7 +13,10 @@
         public int IsGunSayi { get; set; }
         public decimal GundelikLimit { get; set; }
         public decimal AzadLimit { get; set; }      // IsGunSayi × GundelikLimit
-        public decimal AzadHisse { get; set; }       // Min(YemekMeblegi, AzadLimit)
-        public decimal VergiliHisse { get; set; }    // YemekMeblegi - AzadHisse
+        public decimal YemekAzadHisse { get; set; }       // Min(YemekMeblegi, AzadLimit)
+        public decimal YemekVergiliHisse { get; set; }
+        public decimal CemYolMeblegi { get; set; }
+        public decimal CemYemekMeblegi { get; set; }
+        public decimal CemVergiliMebleg { get; set; }    
     }
 }

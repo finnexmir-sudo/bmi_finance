@@ -39,6 +39,7 @@ namespace FinNex.Application.Services.HR
         private readonly IIsciAyliqQazancService _ayliqQazancService;
         private readonly IXestelikService _xestelikService;
         private readonly IIsciHYSDondurmaService _hysDondurmaService;
+        private readonly IMaasParametriService _maasParametriService;
         private readonly Microsoft.Extensions.Configuration.IConfiguration? _config;
 
         public MaasHesablamaService(
@@ -46,12 +47,14 @@ namespace FinNex.Application.Services.HR
             IIsciAyliqQazancService ayliqQazancService,
             IXestelikService xestelikService,
             IIsciHYSDondurmaService hysDondurmaService,
+            IMaasParametriService maasParametriService,
             Microsoft.Extensions.Configuration.IConfiguration? config = null)
         {
             _unitOfWork = unitOfWork;
             _ayliqQazancService = ayliqQazancService;
             _xestelikService = xestelikService;
             _hysDondurmaService = hysDondurmaService;
+            _maasParametriService = maasParametriService;
             _config = config;
         }
 
@@ -179,10 +182,10 @@ namespace FinNex.Application.Services.HR
                 decimal net = Math.Round(etax.Net - itax.Net, 2);
                 paylar.Add(new MezuniyyetAvansAyPayiDto
                 {
-                    Il    = s.Il,
-                    Ay    = s.Ay,
-                    Brut  = brut,
-                    Net   = net,
+                    Il = s.Il,
+                    Ay = s.Ay,
+                    Brut = brut,
+                    Net = net,
                     Vergi = Math.Round(brut - net, 2)
                 });
             }
@@ -192,7 +195,7 @@ namespace FinNex.Application.Services.HR
             {
                 decimal evvelkiler = paylar.Take(paylar.Count - 1).Sum(x => x.Net);
                 var son = paylar[^1];
-                son.Net   = Math.Round(hedefNet.Value - evvelkiler, 2);
+                son.Net = Math.Round(hedefNet.Value - evvelkiler, 2);
                 son.Vergi = Math.Round(son.Brut - son.Net, 2);
             }
 
@@ -264,14 +267,14 @@ namespace FinNex.Application.Services.HR
                     // (saxla=true olsa da doldurulur — zərərsizdir, yalnız oxunur.)
                     netice.Ferdiler.Add(new MaasOnizlemeFerdiDto
                     {
-                        IsciId       = d.IsciId,
-                        BrutMaas     = d.BrutMaas,
-                        NetMaas      = d.NetMaas,
+                        IsciId = d.IsciId,
+                        BrutMaas = d.BrutMaas,
+                        NetMaas = d.NetMaas,
                         GelirVergisi = d.GelirVergisi,
-                        DsmfIsci     = d.DsmfIsci,
+                        DsmfIsci = d.DsmfIsci,
                         IssizlikIsci = d.IssizlikIsci,
-                        Itss         = d.Itss,
-                        HysIsci      = d.HysIsci,
+                        Itss = d.Itss,
+                        HysIsci = d.HysIsci,
                         UmumiTutulma = d.UmumiTutulma
                     });
                 }
@@ -612,7 +615,7 @@ namespace FinNex.Application.Services.HR
                             var buAy = aypaylar.FirstOrDefault(x => x.Il == input.Il && x.Ay == input.Ay);
                             if (buAy != null && buAy.Brut > 0)
                             {
-                                mezuniyyetAvansBrutu  += buAy.Brut;
+                                mezuniyyetAvansBrutu += buAy.Brut;
                                 mezuniyyetAvansNetPaid += buAy.Net;
                                 izahatlar.Add(new HesablamaIzahiDto
                                 {
@@ -841,8 +844,8 @@ namespace FinNex.Application.Services.HR
                                 // ayrıca ödəniş tələb etmir, post-korreksiyaya daxil edilməməlidir.
                                 && x.Nov != MezuniyyetNovu.DovletVezifelerininIcrasi
                                 && x.Nov != MezuniyyetNovu.OzHesabina   // ödənişsiz — məzuniyyət haqqı yoxdur
-                                // Jetonla ödənilmiş gün üçün məzuniyyət haqqı YOXDUR —
-                                // jeton onsuz da günü ödəyib (09.09.2026).
+                                                                        // Jetonla ödənilmiş gün üçün məzuniyyət haqqı YOXDUR —
+                                                                        // jeton onsuz da günü ödəyib (09.09.2026).
                                 && !x.JetonIleOdendi
                                 && (x.IsGunlerininSayiManual ?? x.IsGunlerininSayi) > 0
                                 && x.YaradilmaTarixi > prevMaas.HesablanmaTarixi
@@ -1074,14 +1077,34 @@ namespace FinNex.Application.Services.HR
                     if (nov == null) continue;          // növ tapılmadı/deaktiv — keç
                     decimal m = g.Mebleg;
                     elaveCemi += m;
-                    if (nov.VergiyeCelb)        elaveVergiTaxable += Math.Max(0m, m - nov.GelirVergisiAzadMebleg);
-                    if (nov.DsmfyeCelb)         elaveDsmf         += m;
-                    if (nov.IssizliyeCelb)      elaveIssizlik     += m;
-                    if (nov.ItsseCelb)          elaveItss         += m;
-                    if (nov.GuzestHeddineDaxil) elaveGuzest       += m;
+                    if (nov.VergiyeCelb) elaveVergiTaxable += Math.Max(0m, m - nov.GelirVergisiAzadMebleg);
+                    if (nov.DsmfyeCelb) elaveDsmf += m;
+                    if (nov.IssizliyeCelb) elaveIssizlik += m;
+                    if (nov.ItsseCelb) elaveItss += m;
+                    if (nov.GuzestHeddineDaxil) elaveGuzest += m;
                     if (!nov.MezuniyyetOrtalamasinaDaxil) mezOrtalamaXaric += m;
                     elaveDetallar.Add((nov.Ad, m));
                 }
+            }
+
+            // 8.8. Yemək və yol xərcləri (Yanaşma,muhasibin təsdiqlədiyi kimi- Yol xərci mezuniyyet hesablanmasina dusurçYemek xerci ise 5+ dan artiq hissesi
+            // umumi yanasma
+            // Yol xerci- Vergi+,DSMF+,İcbari ve İssizlik - tutulmur
+            // Yemek xerci ise 5 azn e kimi hissesi tam azaddirç5+ dan olan hissesi Vergi ve DSMF dusur)
+            var yemekYolQeyd = await _unitOfWork.Repository<YemekVeYolXerci>()
+                .GetirAsync(x => x.IsciId == input.IsciId && x.Il == input.Il && x.Ay == input.Ay && !x.Silinib);
+
+            if (yemekYolQeyd != null)
+            {
+                var xy = await YemekVeYolXerciniHesablaAsync(input.IsciId, input.Il, input.Ay, yemekYolQeyd.YemekMeblegi, yemekYolQeyd.YolMeblegi);
+                elaveCemi += xy.CemYemekMeblegi + xy.CemYolMeblegi;
+                elaveVergiTaxable += xy.CemVergiliMebleg;
+                elaveDsmf += xy.CemVergiliMebleg;
+                mezOrtalamaXaric += xy.YemekAzadHisse;
+                elaveGuzest += xy.CemYemekMeblegi + xy.CemYolMeblegi;
+                elaveDetallar.Add(("Yemək xərci (azad)", xy.YemekAzadHisse));
+                elaveDetallar.Add(("Yemək xərci (vergili)", xy.YemekVergiliHisse));
+                elaveDetallar.Add(("Yol xərci", xy.CemYolMeblegi));
             }
 
             // 9. BRUT = əsas maaş ± düzəlişlər + işəgötürən HYS payı + konfiqurasiyalı gəlirlər
@@ -1143,10 +1166,10 @@ namespace FinNex.Application.Services.HR
             // VM 98.2.1 gəlirləri (input.VM9821Meblegi) BÜTÜN 4 bazaya əlavə olunur — brüt-ə YOX.
             // Bu bazalar həm İŞÇİ, həm İŞƏGÖTÜRƏN paylarını qidalandırır (aşağıda dsmfIsegoturen
             // və s. eyni dəyişənləri istifadə edir) → VM 98.2.1 hər iki tərəfə simmetrik təsir edir.
-            decimal vergiBazasi    = Math.Max(0, esasBrut + mezuniyyetAvansBrutu - hysMebleg - elaveCemi + elaveVergiTaxable + input.VM9821Meblegi);
-            decimal dsmfBazasi     = Math.Max(0, esasBrut + mezuniyyetAvansBrutu - hysMebleg - xestelikSirketOdenis - elaveCemi + elaveDsmf + input.VM9821Meblegi);
+            decimal vergiBazasi = Math.Max(0, esasBrut + mezuniyyetAvansBrutu - hysMebleg - elaveCemi + elaveVergiTaxable + input.VM9821Meblegi);
+            decimal dsmfBazasi = Math.Max(0, esasBrut + mezuniyyetAvansBrutu - hysMebleg - xestelikSirketOdenis - elaveCemi + elaveDsmf + input.VM9821Meblegi);
             decimal issizlikBazasi = Math.Max(0, esasBrut + mezuniyyetAvansBrutu + hysIsegoturen - xestelikSirketOdenis - elaveCemi + elaveIssizlik + input.VM9821Meblegi);
-            decimal itssBazasi     = Math.Max(0, esasBrut + mezuniyyetAvansBrutu + hysIsegoturen - xestelikSirketOdenis - elaveCemi + elaveItss + input.VM9821Meblegi);
+            decimal itssBazasi = Math.Max(0, esasBrut + mezuniyyetAvansBrutu + hysIsegoturen - xestelikSirketOdenis - elaveCemi + elaveItss + input.VM9821Meblegi);
 
             if (hysMebleg > 0)
             {
@@ -1287,10 +1310,10 @@ namespace FinNex.Application.Services.HR
             //   Gəlir vergisi  — vergiBazasi (esasBrut − HYS); xəstəlik DAXİL
             //   DSMF (işçi)    — dsmfBazasi (esasBrut − HYS − Xəstəlik)
             //   İşsizlik+İTSS  — itssBazasi (esasBrut − Xəstəlik)
-            decimal gelirVergisi   = HesablaTutulma(vergilenecek, MaasParametrNovu.GelirVergisiFaizi,       p.GelirVergisiFaizi,       out var gvIzah);
-            decimal dsmfIsci       = HesablaTutulma(dsmfBazasi,   MaasParametrNovu.DsmfFaizi,               p.DsmfFaizi,               out var dsmfIzah);
-            decimal issizlikIsci   = Math.Round(issizlikBazasi * (p.IssizlikSigortasiFaizi / 100m), 2);
-            decimal itss           = HesablaTutulma(itssBazasi,   MaasParametrNovu.IcbariTibbiSigortaFaizi, p.IcbariTibbiSigortaFaizi, out var itssIzah);
+            decimal gelirVergisi = HesablaTutulma(vergilenecek, MaasParametrNovu.GelirVergisiFaizi, p.GelirVergisiFaizi, out var gvIzah);
+            decimal dsmfIsci = HesablaTutulma(dsmfBazasi, MaasParametrNovu.DsmfFaizi, p.DsmfFaizi, out var dsmfIzah);
+            decimal issizlikIsci = Math.Round(issizlikBazasi * (p.IssizlikSigortasiFaizi / 100m), 2);
+            decimal itss = HesablaTutulma(itssBazasi, MaasParametrNovu.IcbariTibbiSigortaFaizi, p.IcbariTibbiSigortaFaizi, out var itssIzah);
 
             string dsmfAzadIzahi()
             {
@@ -1300,10 +1323,10 @@ namespace FinNex.Application.Services.HR
                 return hisseler.Count > 0 ? $" ({string.Join(", ", hisseler)})" : "";
             }
 
-            izahatlar.Add(new HesablamaIzahiDto { Addim = "Gelir Vergisi",              Izah = $"{gvIzah} (guzest: {p.VergiGuzestiMeblegi:N2} AZN)",                                Mebleg = gelirVergisi, Tip = "vergi" });
-            izahatlar.Add(new HesablamaIzahiDto { Addim = "DSMF (Isci)",                Izah = $"{dsmfIzah}{dsmfAzadIzahi()}",                                                   Mebleg = dsmfIsci,     Tip = "vergi" });
-            izahatlar.Add(new HesablamaIzahiDto { Addim = "Issizlik Sigortas (Isci)",   Izah = $"{itssBazasi:N2} x {p.IssizlikSigortasiFaizi}%{(xestelikSirketOdenis > 0 ? " (xəstəlik çıxılıb)" : "")}", Mebleg = issizlikIsci, Tip = "vergi" });
-            izahatlar.Add(new HesablamaIzahiDto { Addim = "ITSS (Isci)",                Izah = $"{itssIzah}{(xestelikSirketOdenis > 0 ? " (xəstəlik çıxılıb)" : "")}",            Mebleg = itss,         Tip = "vergi" });
+            izahatlar.Add(new HesablamaIzahiDto { Addim = "Gelir Vergisi", Izah = $"{gvIzah} (guzest: {p.VergiGuzestiMeblegi:N2} AZN)", Mebleg = gelirVergisi, Tip = "vergi" });
+            izahatlar.Add(new HesablamaIzahiDto { Addim = "DSMF (Isci)", Izah = $"{dsmfIzah}{dsmfAzadIzahi()}", Mebleg = dsmfIsci, Tip = "vergi" });
+            izahatlar.Add(new HesablamaIzahiDto { Addim = "Issizlik Sigortas (Isci)", Izah = $"{itssBazasi:N2} x {p.IssizlikSigortasiFaizi}%{(xestelikSirketOdenis > 0 ? " (xəstəlik çıxılıb)" : "")}", Mebleg = issizlikIsci, Tip = "vergi" });
+            izahatlar.Add(new HesablamaIzahiDto { Addim = "ITSS (Isci)", Izah = $"{itssIzah}{(xestelikSirketOdenis > 0 ? " (xəstəlik çıxılıb)" : "")}", Mebleg = itss, Tip = "vergi" });
 
             // 11. NET maas — HYS də NET-dən tutulur (çünki işçinin öz payıdır)
             // HYS: brüt-ə hysIsegoturen daxildir, deməli NET-dən çıxılmalıdır.
@@ -1342,15 +1365,15 @@ namespace FinNex.Application.Services.HR
             // İşəgötürən payları işçi paylarıyla eyni bazalardan hesablanır:
             //   DSMF işəgötürən           — dsmfBazasi (HYS + xəstəlik çıxılıb)
             //   İşsizlik+İTSS işəgötürən  — itssBazasi (xəstəlik çıxılıb)
-            decimal dsmfIsegoturen     = HesablaTutulma(dsmfBazasi, MaasParametrNovu.DsmfIsegoturenFaizi,             p.DsmfIsegotürenFaizi,     out var dsmfIsvIzah);
+            decimal dsmfIsegoturen = HesablaTutulma(dsmfBazasi, MaasParametrNovu.DsmfIsegoturenFaizi, p.DsmfIsegotürenFaizi, out var dsmfIsvIzah);
             decimal issizlikIsegoturen = Math.Round(issizlikBazasi * (p.IssizlikIsegotürenFaizi / 100m), 2);
-            decimal itssIsegoturen     = HesablaTutulma(itssBazasi, MaasParametrNovu.IcbariTibbiSigortaIsegoturenFaizi, p.IcbariTibbiSigortaFaizi, out var itssIsvIzah);
+            decimal itssIsegoturen = HesablaTutulma(itssBazasi, MaasParametrNovu.IcbariTibbiSigortaIsegoturenFaizi, p.IcbariTibbiSigortaFaizi, out var itssIsvIzah);
 
             // HYS işəgötürən payı artıq 8.6-da hesablanıb (hysIsegoturen)
 
-            izahatlar.Add(new HesablamaIzahiDto { Addim = "DSMF (Isegoturen)",              Izah = $"{dsmfIsvIzah}{dsmfAzadIzahi()} -- isciden tutulmur",                                                                 Mebleg = dsmfIsegoturen,     Tip = "sirket" });
+            izahatlar.Add(new HesablamaIzahiDto { Addim = "DSMF (Isegoturen)", Izah = $"{dsmfIsvIzah}{dsmfAzadIzahi()} -- isciden tutulmur", Mebleg = dsmfIsegoturen, Tip = "sirket" });
             izahatlar.Add(new HesablamaIzahiDto { Addim = "Issizlik Sigortas (Isegoturen)", Izah = $"{itssBazasi:N2} x {p.IssizlikIsegotürenFaizi}%{(xestelikSirketOdenis > 0 ? " (xəstəlik çıxılıb)" : "")} -- isciden tutulmur", Mebleg = issizlikIsegoturen, Tip = "sirket" });
-            izahatlar.Add(new HesablamaIzahiDto { Addim = "ITSS (Isegoturen)",              Izah = $"{itssIsvIzah}{(xestelikSirketOdenis > 0 ? " (xəstəlik çıxılıb)" : "")} -- isciden tutulmur",                              Mebleg = itssIsegoturen,     Tip = "sirket" });
+            izahatlar.Add(new HesablamaIzahiDto { Addim = "ITSS (Isegoturen)", Izah = $"{itssIsvIzah}{(xestelikSirketOdenis > 0 ? " (xəstəlik çıxılıb)" : "")} -- isciden tutulmur", Mebleg = itssIsegoturen, Tip = "sirket" });
             if (hysIsegoturen > 0)
             {
                 izahatlar.Add(new HesablamaIzahiDto
@@ -1463,81 +1486,81 @@ namespace FinNex.Application.Services.HR
             // Beləliklə: önizlədə görünən rəqəm = save zamanı yazılan rəqəm.
             if (saxla)
             {
-            await _unitOfWork.Repository<Maas>().YaratAsync(maas);
-            await _unitOfWork.YaddaSaxlaAsync();
-
-            // 15. XestelikOdenis qeydlərini bu Maas-a bağla
-            try
-            {
-                var xestelikler = await _xestelikService.AyUzreXestelikleriGetirAsync(input.IsciId, input.Il, input.Ay);
-                foreach (var xst in xestelikler)
-                {
-                    var ayOdenisleri = xst.Odenisler
-                        .Where(o => o.Il == input.Il && o.Ay == input.Ay && !o.Silinib && o.MaasId == null);
-                    foreach (var od in ayOdenisleri)
-                    {
-                        od.MaasId = maas.Id;
-                    }
-                }
-
-                // Əvvəlki ay korreksiyasına daxil edilmiş XestelikOdenis qeydlərini də bağla
-                if (korreksiyaXstOdenisler?.Any() == true)
-                {
-                    foreach (var od in korreksiyaXstOdenisler)
-                        od.MaasId = maas.Id;
-                }
-
+                await _unitOfWork.Repository<Maas>().YaratAsync(maas);
                 await _unitOfWork.YaddaSaxlaAsync();
-            }
-            catch { }
 
-            // 15b. Məzuniyyət kompensasiyasını bu Maas-a bağla — status MaasaDaxilEdildi,
-            //      MaasId set olunur (IsareLamasiniYadda məntiqi, dövrəvi DI olmadan).
-            if (aktivKompensasiya != null)
-            {
+                // 15. XestelikOdenis qeydlərini bu Maas-a bağla
                 try
                 {
-                    var komp = await _unitOfWork.Repository<MezuniyyetKompensasiyasi>()
-                        .Query().FirstOrDefaultAsync(x => x.Id == aktivKompensasiya.Id);
-                    if (komp != null)
+                    var xestelikler = await _xestelikService.AyUzreXestelikleriGetirAsync(input.IsciId, input.Il, input.Ay);
+                    foreach (var xst in xestelikler)
                     {
-                        komp.Status = KompensasiyaStatus.MaasaDaxilEdildi;
-                        komp.MaasId = maas.Id;
-                        komp.YenilenmeTarixi = DateTime.Now;
-                        await _unitOfWork.Repository<MezuniyyetKompensasiyasi>().YenileAsync(komp);
-                        await _unitOfWork.YaddaSaxlaAsync();
+                        var ayOdenisleri = xst.Odenisler
+                            .Where(o => o.Il == input.Il && o.Ay == input.Ay && !o.Silinib && o.MaasId == null);
+                        foreach (var od in ayOdenisleri)
+                        {
+                            od.MaasId = maas.Id;
+                        }
                     }
+
+                    // Əvvəlki ay korreksiyasına daxil edilmiş XestelikOdenis qeydlərini də bağla
+                    if (korreksiyaXstOdenisler?.Any() == true)
+                    {
+                        foreach (var od in korreksiyaXstOdenisler)
+                            od.MaasId = maas.Id;
+                    }
+
+                    await _unitOfWork.YaddaSaxlaAsync();
                 }
-                catch { /* işarələmə xətası maaşı pozmasın */ }
-            }
+                catch { }
 
-            // 16. Aylıq qazanc tarixçəsinə avtomatik əlavə (sliding window 12 ay)
-            // Məzuniyyət bazası = BrutMaaş PLUS bu aya düşən qabaqcadan məzuniyyət brüt
-            // payı MINUS orta qazanca daxil olmayan birdəfəlik ödənişlər (Qərar 137).
-            // QabaqcadanOdenis məzuniyyətin pulu ayrıca ödənildiyi üçün brutMaas-a düşmür,
-            // amma ayın REAL qazancının hissəsidir — daxil edilməsə, məzuniyyətli ay
-            // tarixçədə süni aşağı görünür və gələcək məzuniyyət ortalamasını salır
-            // (real hadisə: İyul 2026 — 1.321,30 yazılmışdı, düzü 2.798,55).
-            // DİQQƏT: pay ÖDƏNİLMƏ ayına yox, MƏZUNİYYƏT günlərinin ayına yazılır
-            // (qabaqcadanTarixcePayi — yalnız bu ayla kəsişən qeydlərin bu ay payı);
-            // vergi bazası isə qanuna uyğun ödənilmə ayında qalır (dəyişməyib).
-            // XƏSTƏLİK şirkət ödənişi brutMaas-a daxildir, amma məzuniyyət ortalamasına
-            // DAXİL DEYİL (IsciAyliqQazanc.Qazanc sənədi: "xəstəlik ödənişi artıq
-            // çıxılmış olmalıdır") — çıxılır (real hadisə: 2026-04, xəstəlik pulu 93,21
-            // qazanca düşmüşdü). IH-07, VM 98.2.1 əlavə təminatlardır — çıxılmır.
-            try
-            {
-                decimal qazanc = brutMaas + qabaqcadanTarixcePayi
-                                 - mezOrtalamaXaric - xestelikSirketOdenis;
-                if (qazanc < 0) qazanc = 0;
+                // 15b. Məzuniyyət kompensasiyasını bu Maas-a bağla — status MaasaDaxilEdildi,
+                //      MaasId set olunur (IsareLamasiniYadda məntiqi, dövrəvi DI olmadan).
+                if (aktivKompensasiya != null)
+                {
+                    try
+                    {
+                        var komp = await _unitOfWork.Repository<MezuniyyetKompensasiyasi>()
+                            .Query().FirstOrDefaultAsync(x => x.Id == aktivKompensasiya.Id);
+                        if (komp != null)
+                        {
+                            komp.Status = KompensasiyaStatus.MaasaDaxilEdildi;
+                            komp.MaasId = maas.Id;
+                            komp.YenilenmeTarixi = DateTime.Now;
+                            await _unitOfWork.Repository<MezuniyyetKompensasiyasi>().YenileAsync(komp);
+                            await _unitOfWork.YaddaSaxlaAsync();
+                        }
+                    }
+                    catch { /* işarələmə xətası maaşı pozmasın */ }
+                }
 
-                // Xəstəlik ödənişinin yeni DSMF-əsaslı düsturu üçün DSMF məbləğləri də saxlanılır.
-                await _ayliqQazancService.AutoInsertFromMaasAsync(
-                    input.IsciId, input.Il, input.Ay, qazanc,
-                    dsmfIsci: dsmfIsci,
-                    dsmfIsegoturen: dsmfIsegoturen);
-            }
-            catch { /* avtomatik sync xətası əsas əməliyyatı pozmasın */ }
+                // 16. Aylıq qazanc tarixçəsinə avtomatik əlavə (sliding window 12 ay)
+                // Məzuniyyət bazası = BrutMaaş PLUS bu aya düşən qabaqcadan məzuniyyət brüt
+                // payı MINUS orta qazanca daxil olmayan birdəfəlik ödənişlər (Qərar 137).
+                // QabaqcadanOdenis məzuniyyətin pulu ayrıca ödənildiyi üçün brutMaas-a düşmür,
+                // amma ayın REAL qazancının hissəsidir — daxil edilməsə, məzuniyyətli ay
+                // tarixçədə süni aşağı görünür və gələcək məzuniyyət ortalamasını salır
+                // (real hadisə: İyul 2026 — 1.321,30 yazılmışdı, düzü 2.798,55).
+                // DİQQƏT: pay ÖDƏNİLMƏ ayına yox, MƏZUNİYYƏT günlərinin ayına yazılır
+                // (qabaqcadanTarixcePayi — yalnız bu ayla kəsişən qeydlərin bu ay payı);
+                // vergi bazası isə qanuna uyğun ödənilmə ayında qalır (dəyişməyib).
+                // XƏSTƏLİK şirkət ödənişi brutMaas-a daxildir, amma məzuniyyət ortalamasına
+                // DAXİL DEYİL (IsciAyliqQazanc.Qazanc sənədi: "xəstəlik ödənişi artıq
+                // çıxılmış olmalıdır") — çıxılır (real hadisə: 2026-04, xəstəlik pulu 93,21
+                // qazanca düşmüşdü). IH-07, VM 98.2.1 əlavə təminatlardır — çıxılmır.
+                try
+                {
+                    decimal qazanc = brutMaas + qabaqcadanTarixcePayi
+                                     - mezOrtalamaXaric - xestelikSirketOdenis;
+                    if (qazanc < 0) qazanc = 0;
+
+                    // Xəstəlik ödənişinin yeni DSMF-əsaslı düsturu üçün DSMF məbləğləri də saxlanılır.
+                    await _ayliqQazancService.AutoInsertFromMaasAsync(
+                        input.IsciId, input.Il, input.Ay, qazanc,
+                        dsmfIsci: dsmfIsci,
+                        dsmfIsegoturen: dsmfIsegoturen);
+                }
+                catch { /* avtomatik sync xətası əsas əməliyyatı pozmasın */ }
             } // if (saxla) — DRY-RUN qapısının sonu
 
             // 16. Netice DTO  (saxla=false olduqda MaasId = 0 → yazılmadığını bildirir)
@@ -1705,7 +1728,7 @@ namespace FinNex.Application.Services.HR
                 .GroupBy(x => x.Tarix.Date)
                 .ToDictionary(g => g.Key, g => g.First().Tip);
 
-            int sayi = 0;
+            var gunler = new HashSet<DateTime>();
             foreach (var (baslamaX, bitmeX) in araliqlar)
             {
                 var baslama = baslamaX < ayBaslangic ? ayBaslangic : baslamaX;
@@ -1714,15 +1737,15 @@ namespace FinNex.Application.Services.HR
                 {
                     if (ozelDict.TryGetValue(t.Date, out var tip))
                     {
-                        if (tip == GunTipi.IsGunu) sayi++;
+                        if (tip == GunTipi.IsGunu) gunler.Add(t.Date);
                     }
                     else if (t.DayOfWeek != DayOfWeek.Saturday && t.DayOfWeek != DayOfWeek.Sunday)
                     {
-                        sayi++;
+                        gunler.Add(t.Date); 
                     }
                 }
             }
-            return sayi;
+            return gunler.Count;
         }
 
         public async Task<int> XestelikHaqiqiIsGunuSayAsync(int isciId, int il, int ay)
@@ -2186,11 +2209,11 @@ namespace FinNex.Application.Services.HR
             decimal vergilenecek = Math.Max(0, vergiDsmfBazasi - standartGuzest - maxIsciGuzesti);
 
             decimal gelirVergisi = Pilleli(vergilenecek, MaasParametrNovu.GelirVergisiFaizi, p.GelirVergisiFaizi);
-            decimal dsmfIsci     = Pilleli(vergiDsmfBazasi, MaasParametrNovu.DsmfFaizi,        p.DsmfFaizi);
-            decimal itss         = Pilleli(itssBazasi,      MaasParametrNovu.IcbariTibbiSigortaFaizi, p.IcbariTibbiSigortaFaizi);
+            decimal dsmfIsci = Pilleli(vergiDsmfBazasi, MaasParametrNovu.DsmfFaizi, p.DsmfFaizi);
+            decimal itss = Pilleli(itssBazasi, MaasParametrNovu.IcbariTibbiSigortaFaizi, p.IcbariTibbiSigortaFaizi);
             decimal issizlikIsci = Math.Round(itssBazasi * (p.IssizlikSigortasiFaizi / 100m), 2);
-            decimal umumi        = gelirVergisi + dsmfIsci + issizlikIsci + itss;
-            decimal net          = Math.Max(0, brut - umumi);
+            decimal umumi = gelirVergisi + dsmfIsci + issizlikIsci + itss;
+            decimal net = Math.Max(0, brut - umumi);
 
             return new MezuniyyetTutulmaDto
             {
@@ -2719,7 +2742,7 @@ namespace FinNex.Application.Services.HR
                         && x.OdenisTipi == MezuniyyetOdenisTipi.AySonuOdenis
                         && x.Nov != MezuniyyetNovu.DovletVezifelerininIcrasi
                         && x.Nov != MezuniyyetNovu.OzHesabina   // ödənişsiz — məzuniyyət haqqı yoxdur
-                        // Jetonla ödənilmiş gün üçün məzuniyyət haqqı YOXDUR (09.09.2026).
+                                                                // Jetonla ödənilmiş gün üçün məzuniyyət haqqı YOXDUR (09.09.2026).
                         && !x.JetonIleOdendi
                         && (x.IsGunlerininSayiManual ?? x.IsGunlerininSayi) > 0
                         && x.YaradilmaTarixi > prevMaas.HesablanmaTarixi
@@ -2780,6 +2803,62 @@ namespace FinNex.Application.Services.HR
                 }
             }
             return sayi;
+        }
+
+        public async Task<int> IllikVeDovletVezifesiHaqiqiIsGunuSayAsync(int isciId, int il, int ay)
+        {
+            var ayBaslangic = new DateTime(il, ay, 1);
+            var ayBitis = ayBaslangic.AddMonths(1).AddDays(-1);
+
+            var qeydler = await _unitOfWork.Repository<Mezuniyyet>()
+            .Query()
+            .AsNoTracking()
+            .Where(x => x.IsciId == isciId
+                     && !x.Silinib
+                     && x.Status == MezuniyyetStatus.Tesdiqlenib
+                     && (x.Nov == MezuniyyetNovu.Illik || x.Nov == MezuniyyetNovu.DovletVezifelerininIcrasi)
+                     && !x.JetonIleOdendi
+                     && (x.IsGunlerininSayiManual ?? x.IsGunlerininSayi) > 0
+                     && x.BaslamaTarixi <= ayBitis
+                     && x.BitmeTarixi >= ayBaslangic)
+            .Select(x => new { x.BaslamaTarixi, x.BitmeTarixi })
+            .ToListAsync();
+
+            if (qeydler.Count == 0) return 0;
+            return await HaqiqiIsGunuSayHelperAsync(
+    qeydler.Select(x => (x.BaslamaTarixi, x.BitmeTarixi)), il, ay);
+        }
+
+        public async Task<YemekXerciHesablamaDto> YemekVeYolXerciniHesablaAsync(int isciId, int il, int ay, decimal yemekMebleg, decimal yolMebleg)
+        {
+            var ayIsGunu = await AyIsGunSayiniHesablaAsync(il, ay);
+            var ozHesabinaGun = await OzHesabinaIsGunuSayAsync(isciId, il, ay);
+            var xestelikGun = await XestelikHaqiqiIsGunuSayAsync(isciId, il, ay);
+            var mezuniyyetGun = (await IllikVeDovletVezifesiHaqiqiIsGunuSayAsync(isciId, il, ay));
+            var heqiqiIsGun = Math.Max(0, ayIsGunu - (ozHesabinaGun + xestelikGun + mezuniyyetGun));
+            var gundelikLimit = await _maasParametriService.NoveGoreGetirAsync(MaasParametrNovu.YemekXerciGundelikAzadMebleg, new DateTime(il, ay, 1));
+            var gundelikMebleg = (gundelikLimit.Success && gundelikLimit.Data != null) ? gundelikLimit.Data.Deyer : 5m;
+
+            var ayliqLimit = gundelikMebleg * heqiqiIsGun;
+            var cemYemekMeblegi = yemekMebleg * heqiqiIsGun;
+
+            var azadHisse = Math.Min(cemYemekMeblegi, ayliqLimit);
+            var vergiliHisse = Math.Max(0, cemYemekMeblegi - ayliqLimit);
+
+            var cemYolMeblegi = yolMebleg * heqiqiIsGun;
+
+            return new YemekXerciHesablamaDto
+            {
+                YemekAzadHisse = azadHisse,
+                AzadLimit = ayliqLimit,
+                IsGunSayi = heqiqiIsGun,
+                GundelikLimit = gundelikMebleg,
+                CemYolMeblegi = cemYolMeblegi,
+                CemYemekMeblegi = cemYemekMeblegi,
+                YemekVergiliHisse = vergiliHisse,
+                CemVergiliMebleg = vergiliHisse + cemYolMeblegi
+
+            };
         }
     }
 }

@@ -21,7 +21,8 @@ const MaasParametri = (() => {
         14: 1, // XestelikStaj8YasagidaFaizi -> Faiz
         15: 1, // XestelikStaj8_12IlFaizi -> Faiz
         16: 1, // XestelikStaj12YuxariFaizi -> Faiz
-        17: 2  // XestelikDsmfEmsali -> Mebleg (sırf rəqəm, faiz deyil)
+        17: 2,  // XestelikDsmfEmsali -> Mebleg (sırf rəqəm, faiz deyil)
+        18: 2  // YemekXerciGundelikAzadMebleg -> Mebleg
     };
 
     function openCreate() {

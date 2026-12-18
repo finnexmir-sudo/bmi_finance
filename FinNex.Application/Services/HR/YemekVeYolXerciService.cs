@@ -141,30 +141,7 @@ namespace FinNex.Application.Services.HR
 
         }
 
-        public async Task<YemekXerciHesablamaDto> YemekAzadHesablaAsync(int isciId, int il, int ay, decimal yemekMebleg)
-        {
-            var ayIsGunu = await _maasHesablamaService.AyIsGunSayiniHesablaAsync(il, ay);
-            var ozHesabinaGun = await _maasHesablamaService.OzHesabinaIsGunuSayAsync(isciId, il, ay);
-            var xestelikGun = await _maasHesablamaService.XestelikHaqiqiIsGunuSayAsync(isciId, il, ay);
-            var mezuniyyetGun = (await _maasHesablamaService.MezuniyyetGunleriniSayGenisAsync(isciId, il, ay)).IsGun;
-            var heqiqiIsGun = Math.Max(0, ayIsGunu - (ozHesabinaGun + xestelikGun + mezuniyyetGun));
-            var gundelikLimit = await _maasParametriService.NoveGoreGetirAsync(MaasParametrNovu.YemekXerciGundelikAzadMebleg, new DateTime(il, ay, 1));
-            var gundelikMebleg = (gundelikLimit.Success && gundelikLimit.Data != null) ? gundelikLimit.Data.Deyer : 5m;
-
-            var ayliqLimit = gundelikMebleg * heqiqiIsGun;
-            var azadHisse = Math.Min(yemekMebleg, ayliqLimit);
-            var vergiliHisse = Math.Max(0, yemekMebleg - ayliqLimit);
-
-            return new YemekXerciHesablamaDto
-            {
-                AzadHisse = azadHisse,
-                AzadLimit = ayliqLimit,
-                IsGunSayi = heqiqiIsGun,
-                GundelikLimit = gundelikMebleg,
-                VergiliHisse = vergiliHisse
-
-            };
-        }
+        
         private async Task<HashSet<int>> KilidliIsciIdleriniGetirAsync(int il, int ay)
         {
             var list = await _uni.Repository<Maas>()

@@ -1851,7 +1851,10 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, int>
             new MaasNovu { Id = 13, Ad = "Xəstəlik Ödənişi", Tip = MaasDetayTipi.Gelir, Aktivdir = true },
             new MaasNovu { Id = 14, Ad = "Fərqli Gəlir", Tip = MaasDetayTipi.Gelir, Aktivdir = true },
             new MaasNovu { Id = 17, Ad = "IH-07 Əlavə Təminat", Tip = MaasDetayTipi.Gelir, Aktivdir = true },
-            new MaasNovu { Id = 18, Ad = "VM 98.2.1 Gəlirləri", Tip = MaasDetayTipi.Gelir, Aktivdir = true }
+            new MaasNovu { Id = 18, Ad = "VM 98.2.1 Gəlirləri", Tip = MaasDetayTipi.Gelir, Aktivdir = true },
+            new MaasNovu { Id = 24, Ad = "Yemək xərci (azad)", Tip = MaasDetayTipi.Gelir, Aktivdir = true, ManualGelir = false, VergiyeCelb = false, DsmfyeCelb = false, IssizliyeCelb = false, ItsseCelb = false, GuzestHeddineDaxil = true, MezuniyyetOrtalamasinaDaxil = false },
+            new MaasNovu { Id = 25, Ad = "Yemək xərci (vergili)", Tip = MaasDetayTipi.Gelir, Aktivdir = true, ManualGelir = false, VergiyeCelb = true, DsmfyeCelb = true, IssizliyeCelb = false, ItsseCelb = false, GuzestHeddineDaxil = true, MezuniyyetOrtalamasinaDaxil = true },
+            new MaasNovu { Id = 26, Ad = "Yol xərci", Tip = MaasDetayTipi.Gelir, Aktivdir = true, ManualGelir = false, VergiyeCelb = true, DsmfyeCelb = true, IssizliyeCelb = false, ItsseCelb = false, GuzestHeddineDaxil = true, MezuniyyetOrtalamasinaDaxil = true }
         };
         foreach (var s in maasNovuSeed) s.YaradilmaTarixi = seedTarix;
         builder.Entity<MaasNovu>().HasData(maasNovuSeed);

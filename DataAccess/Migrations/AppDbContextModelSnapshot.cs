@@ -146,6 +146,62 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.AI.AiIstifadeJurnali", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciqlama")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("InputToken")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Modul")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("OutputToken")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Ugurlu")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("XetaMetni")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AiIstifadeJurnalilari");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.AI.HRDaxiliQayda", b =>
                 {
                     b.Property<int>("Id")
@@ -446,6 +502,367 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("SenedKonstruktorlar", (string)null);
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Avtopark.AvtoparkXeberdarliqAlicisi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Aktivdir")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("IsciId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsciId");
+
+                    b.ToTable("AvtoparkXeberdarliqAlicilari");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Avtopark.Masin", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ban")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("BuraxilisIli")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CariKm")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartamentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DovletNomresi")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Marka")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Model")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Novu")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Qeyd")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Reng")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TehkimSurucuId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Vin")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartamentId");
+
+                    b.HasIndex("DovletNomresi");
+
+                    b.HasIndex("TehkimSurucuId");
+
+                    b.ToTable("Masinlar");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Avtopark.MasinMuddet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Aktivdir")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MasinId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Mebleg")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("NovId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Qeyd")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("SenedFaylAdi")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("SenedFaylYolu")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("SonKm")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SonTarix")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("XeberdarliqGonderilib")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("XeberdarliqGun")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("XeberdarliqTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MasinId");
+
+                    b.HasIndex("NovId");
+
+                    b.HasIndex("Aktivdir", "XeberdarliqGonderilib", "SonTarix");
+
+                    b.ToTable("MasinMuddetler");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Avtopark.MasinMuddetNovu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<bool>("Aktivdir")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Sira")
+                        .HasColumnType("int");
+
+                    b.Property<int>("XeberdarliqGun")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Ad");
+
+                    b.ToTable("MasinMuddetNovleri");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Avtopark.MasinMuraciet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CixisKm")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CixisQeydEdenId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CixisTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("EzamiyyetMuracietId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImtinaSebebi")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("IsciId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Marsrut")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("MasinId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Meqsed")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("PlanBaslama")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PlanBitme")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("QayidisKm")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("QayidisQeydEdenId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("QayidisTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("RehberId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RehberTesdiqTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CixisQeydEdenId");
+
+                    b.HasIndex("EzamiyyetMuracietId");
+
+                    b.HasIndex("QayidisQeydEdenId");
+
+                    b.HasIndex("RehberId");
+
+                    b.HasIndex("IsciId", "Status");
+
+                    b.HasIndex("MasinId", "Status", "PlanBaslama");
+
+                    b.ToTable("MasinMuracietler");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.Communication.Bildiris", b =>
                 {
                     b.Property<int>("Id")
@@ -710,6 +1127,135 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("EvezediciTesdiqler");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.GedenMail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("GonderilmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("KimeAd")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KimeEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KimeToplu")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MessageId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("MetinDuz")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MetinHtml")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Movzu")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SahibUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SahibUserId", "MessageId")
+                        .IsUnique()
+                        .HasFilter("[SahibUserId] IS NOT NULL");
+
+                    b.ToTable("GedenMailler");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.GedenMailQosma", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CixarilmisMetin")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FaylAdi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FaylYolu")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("GedenMailId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("OlcuBayt")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GedenMailId");
+
+                    b.ToTable("GedenMailQosmalar");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.Communication.GelenMail", b =>
                 {
                     b.Property<int>("Id")
@@ -777,6 +1323,9 @@ namespace FinNex.DataAccess.Migrations
 
                     b.Property<int?>("SenedId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("ServerdeSeenIsarelendi")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("SilenIcraciId")
                         .HasColumnType("int");
@@ -1075,6 +1624,205 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("GorushIshtirakcilar");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.MailIzlemeUnvani", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("SahibUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SahibUserId", "Email")
+                        .IsUnique();
+
+                    b.ToTable("MailIzlemeUnvanlari");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.Melumat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Aktivdir")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Basliq")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("GonderenAppUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("KateqoriyaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MetnHtml")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Qaralamadir")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UzQabigiSekilUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GonderenAppUserId");
+
+                    b.HasIndex("KateqoriyaId");
+
+                    b.ToTable("Melumatlar");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.MelumatHedef", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("IsciId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MelumatId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsciId");
+
+                    b.HasIndex("MelumatId");
+
+                    b.ToTable("MelumatHedefler");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.MelumatOxunma", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MelumatId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OxunmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId");
+
+                    b.HasIndex("MelumatId");
+
+                    b.ToTable("MelumatOxunmalari");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.Communication.Mesaj", b =>
                 {
                     b.Property<int>("Id")
@@ -1138,6 +1886,320 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("Mesajlar");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.PaylasimBaxis", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("SonBaxisTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId");
+
+                    b.ToTable("PaylasimBaxisler");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.PaylasimKateqoriyasi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Aktivdir")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PaylasimKateqoriyalari");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.PaylasimSonHedefKitlesi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AdminAppUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IsciIdlerCsv")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdminAppUserId");
+
+                    b.ToTable("PaylasimSonHedefKitlesi");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.Sikayet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DaxilOlmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DepartamentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Kanali")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Metn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MusteriAdSoyad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MusteriEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MusteriTelefon")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MusteriUnvan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Netice")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("NeticeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("NeticeYazanIsciId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TapshiriqId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TeyinEdenIsciId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TeyinQeyd")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("TeyinTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartamentId");
+
+                    b.HasIndex("NeticeYazanIsciId");
+
+                    b.HasIndex("TapshiriqId");
+
+                    b.HasIndex("TeyinEdenIsciId");
+
+                    b.ToTable("Sikayetler");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.SikayetHedef", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("IsciId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SikayetId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsciId");
+
+                    b.HasIndex("SikayetId");
+
+                    b.ToTable("SikayetHedefleri");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.SikayetSened", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FaylAdi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FaylYolu")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SikayetId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("YukleyenIsciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SikayetId");
+
+                    b.HasIndex("YukleyenIsciId");
+
+                    b.ToTable("SikayetSenedleri");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.Communication.Tapshiriq", b =>
                 {
                     b.Property<int>("Id")
@@ -1149,6 +2211,9 @@ namespace FinNex.DataAccess.Migrations
                     b.Property<string>("Bashliq")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("GelenMailId")
+                        .HasColumnType("int");
 
                     b.Property<int>("Prioritet")
                         .HasColumnType("int");
@@ -1368,6 +2433,10 @@ namespace FinNex.DataAccess.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
+                    b.Property<string>("GonderenFin")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<string>("GonderenPassport")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
@@ -1395,6 +2464,10 @@ namespace FinNex.DataAccess.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<string>("LimitQeydi")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<decimal?>("Mebleg")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -1415,12 +2488,15 @@ namespace FinNex.DataAccess.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("RialCbar")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
+                        .HasPrecision(18, 10)
+                        .HasColumnType("decimal(18,10)");
 
                     b.Property<string>("Secim")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("SenedNovuId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("SilenIcraciId")
                         .HasColumnType("int");
@@ -1434,9 +2510,17 @@ namespace FinNex.DataAccess.Migrations
                     b.Property<DateTime?>("Tarix")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("UsdEkvivalent")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("UsdKursu")
+                        .HasPrecision(18, 10)
+                        .HasColumnType("decimal(18,10)");
+
                     b.Property<decimal?>("ValyutaCbar")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
+                        .HasPrecision(18, 10)
+                        .HasColumnType("decimal(18,10)");
 
                     b.Property<int?>("YaradanIcraciId")
                         .HasColumnType("int");
@@ -1452,9 +2536,60 @@ namespace FinNex.DataAccess.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("SenedNovuId");
+
                     b.HasIndex("Novu", "Tarix");
 
+                    b.HasIndex("Novu", "GonderenFin", "Tarix");
+
                     b.ToTable("Kocurme", (string)null);
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Emeliyyat.KocurmeSenedNovu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("Aktivdir")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Sira")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Aktivdir", "Sira");
+
+                    b.ToTable("KocurmeSenedNovleri", (string)null);
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.Emeliyyat.TelebeKocurme", b =>
@@ -1602,6 +2737,460 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("FealiyyetJurnali");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Goaml.GoamlEmeliyyat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Account")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AccountTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Action")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AlaqeNovuTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("AmountLocal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BankinAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Branch")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Business")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CandidateDateOper")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CandidateFilialNumber")
+                        .HasColumnType("int");
+
+                    b.Property<long>("CandidateRecNum")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ConAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConAtasininAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConCinsi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ConDogulduguTarix")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ConDogulduguYer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConOlke")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConPin")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConRabiteNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConSeher")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ConSenedinEtibarliliqMuddeti")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ConSenedinNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConSenedinSeriyaNomresi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ConSenedinVerilmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ConSoyadi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConTelefonNomresi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConTelefonNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConUnvan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConUnvaninNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConVerenOrqan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConVerildiyiOlke")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConVetendasligi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DateOper")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Debet")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DocumentSource")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployerName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FealiyyatIstiqameti")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("ForeignAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ForeignCurrencyCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ForeignCurrencyCodeFrom")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("ForeignExchangeRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("FromCountry")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FromFundsCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GelirMenbeyi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Gender")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GenderTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("HesabinAcilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Iban")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("IdVd")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("IncorporationCountryCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IncorporationCountryCodeTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IncorporationNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IncorporationNumberTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InstitutionName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InstitutionNameBranchTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InstitutionNameTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("KodValuti")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Kredit")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("KursValuti")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("NameUr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameUrTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Occupation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("Opened")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PanTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PersonalAccountType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Primechanie")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RecIdNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RecIdSerial")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RecIdType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RegistracNomer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ReportCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReprIdNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReprIdSerial")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReprIdType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeherinKodu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SenderIdNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SenderIdSerial")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SenderIdType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigAtasininAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("SigAyliqGelir")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("SigDogulduguTarix")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SigDogulduguYer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigGelirMenbeyi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigIsYeriAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigOlke")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigRabiteNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigSeher")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SigSenedinEtibarliliqMuddeti")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SigSenedinNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigSenedinSeriyaNomresi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SigSenedinVerilmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SigSoyadi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigTelefonNomresi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigTelefonNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigUnvan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigUnvaninNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigVerenOrqan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigVerildiyiOlke")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigVetendasligi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SigVezife")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Snn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SnnTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("SummaVInval")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("SummaVNacval")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Swift")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SwiftTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TesdiqleyenIsciId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Tip")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ToAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToAtasininAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ToDogulduguTarix")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ToDogulduguYer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("ToFizik")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ToFundsCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToOlke")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToOlkeAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("ToPred")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ToRabiteNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToSeher")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ToSenedinEtibarliliqMuddeti")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ToSenedinNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToSenedinSeriyaNomresi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ToSenedinVerilmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ToSoyadi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToTelefonNomresi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToTelefonNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToUnvan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToUnvaninNovu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToVerenOrqan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToVerildiyiOlke")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToVetendasligi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("ToYurik")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("TransactionNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TransmodeCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TransmodeComment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Url")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VipNetDa")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GoamlEmeliyyatlar");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.HR.Avans", b =>
                 {
                     b.Property<int>("Id")
@@ -1626,8 +3215,14 @@ namespace FinNex.DataAccess.Migrations
                     b.Property<decimal>("Mebleg")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("MezuniyyetId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("MuhasibId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("OdenisTarixi")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Sebeb")
                         .HasMaxLength(500)
@@ -1663,6 +3258,8 @@ namespace FinNex.DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("IsciId");
+
+                    b.HasIndex("MezuniyyetId");
 
                     b.HasIndex("MuhasibId");
 
@@ -2275,6 +3872,9 @@ namespace FinNex.DataAccess.Migrations
                     b.Property<int>("IsciId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("MasinId")
+                        .HasColumnType("int");
+
                     b.Property<int>("MekanId")
                         .HasColumnType("int");
 
@@ -2330,6 +3930,8 @@ namespace FinNex.DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("IsciId");
+
+                    b.HasIndex("MasinId");
 
                     b.HasIndex("MekanId");
 
@@ -2758,6 +4360,18 @@ namespace FinNex.DataAccess.Migrations
 
                     b.Property<int>("IcazeId")
                         .HasColumnType("int");
+
+                    b.Property<int?>("PlanSayimiLegvEdenIsciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("PlanSayimiLegvEdildi")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PlanSayimiLegvSebebi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("PlanSayimiLegvTarixi")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("PlanUzreAvtomatik")
                         .HasColumnType("bit");
@@ -3236,6 +4850,120 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("IsciHYSler");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.HR.IsciHYSDondurma", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Ay")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Il")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IsciHYSId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Sebeb")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsciHYSId");
+
+                    b.ToTable("IsciHYSDondurmalari");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.HR.IsciImtiyaz", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciqlama")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("Aktivdir")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeSpan?>("BaslamaSaati")
+                        .HasColumnType("time");
+
+                    b.Property<DateTime>("BaslamaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Baslik")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<TimeSpan?>("BitisSaati")
+                        .HasColumnType("time");
+
+                    b.Property<DateTime?>("BitmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("HeftaGunu")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IsciId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsciId");
+
+                    b.ToTable("IsciImtiyazlar");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.HR.IsciJetonu", b =>
                 {
                     b.Property<int>("Id")
@@ -3253,8 +4981,14 @@ namespace FinNex.DataAccess.Migrations
                     b.Property<int>("JetonTeyinatiId")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("MenfiMiqdar")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("QalanSaat")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("QaraJetonId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("QazanmaTarixi")
                         .HasColumnType("datetime2");
@@ -3780,6 +5514,9 @@ namespace FinNex.DataAccess.Migrations
                     b.Property<DateTime?>("SilinmeTarixi")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("Sistemli")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Tesvir")
                         .HasColumnType("nvarchar(max)");
 
@@ -3815,6 +5552,7 @@ namespace FinNex.DataAccess.Migrations
                             Rengi = 1,
                             SaatDeyeri = 0.5m,
                             Silinib = false,
+                            Sistemli = false,
                             Tesvir = "Kiçik mükafat — 30 dəqiqə",
                             Vahid = 1,
                             YaradilmaTarixi = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
@@ -3831,6 +5569,7 @@ namespace FinNex.DataAccess.Migrations
                             Rengi = 2,
                             SaatDeyeri = 1m,
                             Silinib = false,
+                            Sistemli = false,
                             Tesvir = "Orta mükafat — 1 saat",
                             Vahid = 1,
                             YaradilmaTarixi = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
@@ -3847,6 +5586,7 @@ namespace FinNex.DataAccess.Migrations
                             Rengi = 3,
                             SaatDeyeri = 4m,
                             Silinib = false,
+                            Sistemli = false,
                             Tesvir = "Böyük mükafat — 4 saat",
                             Vahid = 1,
                             YaradilmaTarixi = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
@@ -3863,10 +5603,63 @@ namespace FinNex.DataAccess.Migrations
                             Rengi = 4,
                             SaatDeyeri = 0m,
                             Silinib = false,
+                            Sistemli = false,
                             Tesvir = "İntizam cəzası — mükafat dondurulur",
                             Vahid = 1,
                             YaradilmaTarixi = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.HR.KreditFaizDerecesi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Derece")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("decimal(9,4)");
+
+                    b.Property<string>("Qeyd")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Tarix")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ValyutaKodu")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ValyutaKodu", "Tarix");
+
+                    b.ToTable("KreditFaizDereceleri");
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.HR.Maas", b =>
@@ -4334,6 +6127,57 @@ namespace FinNex.DataAccess.Migrations
                             Tip = 1,
                             VergiyeCelb = true,
                             YaradilmaTarixi = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Ad = "Yemək xərci (azad)",
+                            Aktivdir = true,
+                            DsmfyeCelb = false,
+                            GelirVergisiAzadMebleg = 0m,
+                            GuzestHeddineDaxil = true,
+                            IssizliyeCelb = false,
+                            ItsseCelb = false,
+                            ManualGelir = false,
+                            MezuniyyetOrtalamasinaDaxil = false,
+                            Silinib = false,
+                            Tip = 1,
+                            VergiyeCelb = false,
+                            YaradilmaTarixi = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Ad = "Yemək xərci (vergili)",
+                            Aktivdir = true,
+                            DsmfyeCelb = true,
+                            GelirVergisiAzadMebleg = 0m,
+                            GuzestHeddineDaxil = true,
+                            IssizliyeCelb = false,
+                            ItsseCelb = false,
+                            ManualGelir = false,
+                            MezuniyyetOrtalamasinaDaxil = true,
+                            Silinib = false,
+                            Tip = 1,
+                            VergiyeCelb = true,
+                            YaradilmaTarixi = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Ad = "Yol xərci",
+                            Aktivdir = true,
+                            DsmfyeCelb = true,
+                            GelirVergisiAzadMebleg = 0m,
+                            GuzestHeddineDaxil = true,
+                            IssizliyeCelb = false,
+                            ItsseCelb = false,
+                            ManualGelir = false,
+                            MezuniyyetOrtalamasinaDaxil = true,
+                            Silinib = false,
+                            Tip = 1,
+                            VergiyeCelb = true,
+                            YaradilmaTarixi = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
 
@@ -4654,6 +6498,9 @@ namespace FinNex.DataAccess.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("TexminiNetMaas")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("YaradanIcraciId")
                         .HasColumnType("int");
 
@@ -4735,6 +6582,82 @@ namespace FinNex.DataAccess.Migrations
                         .IsUnique();
 
                     b.ToTable("MezuniyyetBalanslari");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.HR.MezuniyyetHuquqParametrleri", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EngelliUsaqYasHeddi")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EsasGunAdi")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EsasGunElil")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StajHedd1Gun")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("StajHedd1Il")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("StajHedd2Gun")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("StajHedd2Il")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("StajHedd3Gun")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("StajHedd3Il")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("UsaqGun2")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsaqGun5")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsaqSayi2GunHeddi")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsaqSayi5GunHeddi")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsaqYasHeddi")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MezuniyyetHuquqParametrleri");
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.HR.MezuniyyetKompensasiyasi", b =>
@@ -5456,6 +7379,110 @@ namespace FinNex.DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Permissions");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.HR.QaraJetonBorcu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Il")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IsciId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("QalanSaat")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("QaraJetonId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("QaraJetonBorclari");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.HR.QaraJetonKesinti", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BorcId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("GeriQaytarilib")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("HedefJetonId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Miqdar")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("QaraJetonId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Tur")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QaraJetonId");
+
+                    b.ToTable("QaraJetonKesintileri");
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.HR.ReytingKateqoriyasi", b =>
@@ -6209,6 +8236,47 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("Vezifeler");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.HR.VezifeIsStatusu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VezifeAdi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("VezifeIsStatuslari");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.HR.Xerc", b =>
                 {
                     b.Property<int>("Id")
@@ -6526,6 +8594,60 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("XestelikOdenisleri");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.HR.YemekVeYolXerci", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Ay")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Il")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IsciId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("YemekMeblegi")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("YolMeblegi")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsciId", "Il", "Ay")
+                        .IsUnique();
+
+                    b.ToTable("YemekVeYolXerciler");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.Hevale.GedenHevale", b =>
                 {
                     b.Property<int>("Id")
@@ -6544,13 +8666,13 @@ namespace FinNex.DataAccess.Migrations
                         .HasColumnName("ARAYIS");
 
                     b.Property<string>("ContracNom")
-                        .HasMaxLength(15)
-                        .HasColumnType("nvarchar(15)")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
                         .HasColumnName("CONTRAC_NOM");
 
                     b.Property<string>("DeclarNom")
-                        .HasMaxLength(15)
-                        .HasColumnType("nvarchar(15)")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
                         .HasColumnName("DECLAR_NOM");
 
                     b.Property<string>("FaylYolu")
@@ -6579,6 +8701,9 @@ namespace FinNex.DataAccess.Migrations
                     b.Property<short?>("Icra")
                         .HasColumnType("smallint")
                         .HasColumnName("ICRA");
+
+                    b.Property<int?>("KocurmeId")
+                        .HasColumnType("int");
 
                     b.Property<decimal?>("Mebleg")
                         .HasPrecision(14, 2)
@@ -6636,6 +8761,8 @@ namespace FinNex.DataAccess.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("KocurmeId");
 
                     b.HasIndex("Tarix");
 
@@ -6751,6 +8878,340 @@ namespace FinNex.DataAccess.Migrations
                     b.HasIndex("Tarix");
 
                     b.ToTable("GelenHevale", (string)null);
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Kassa.KassaBildirisAlani", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AktivdirFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("AktivdirTo")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IsciId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Qeyd")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsciId");
+
+                    b.ToTable("KassaBildirisAlanlari");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Kassa.KassaKursBeyannamesi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("IcraciIsciId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImtinaSebebi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Tarix")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("TesdiqEdenIsciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("TesdiqTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IcraciIsciId");
+
+                    b.HasIndex("TesdiqEdenIsciId");
+
+                    b.ToTable("KassaKursBeyannameleri");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Kassa.KassaKursSetri", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BeyannameId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("NagdAlis")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("NagdSatis")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("QeyriNagdAlis")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("QeyriNagdSatis")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Valyuta")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BeyannameId");
+
+                    b.ToTable("KassaKursSetirleri");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Kassa.KassaTesdiqEdici", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AktivdirFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("AktivdirTo")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IsciId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Qeyd")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsciId");
+
+                    b.ToTable("KassaTesdiqEdiciler");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Kredit.BmiPartnerMuraciet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdSoyadAtaAdi")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int?>("BaxanIsciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("BaxilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("EmekHaqqi")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("FIN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IsYeri")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("Istinad")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("KreditMeblegi")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("KreditMuddeti")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("KreditMuracietId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MehsulAcari")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MehsulAdi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Meqsed")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("MuracietTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PartnerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("PartnerTesdiqTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("RaziliqAsanFinans")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("RaziliqKreditReyestri")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("RaziliqMelumatlarinDogrulugu")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RaziliqMetnVersiyasi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RaziliqTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReddSebebi")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Telefon")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Valyuta")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BaxanIsciId");
+
+                    b.HasIndex("Istinad")
+                        .IsUnique();
+
+                    b.HasIndex("KreditMuracietId")
+                        .IsUnique()
+                        .HasFilter("[KreditMuracietId] IS NOT NULL");
+
+                    b.ToTable("BmiPartnerMuracietler", (string)null);
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.Kredit.KomiteUzvu", b =>
@@ -6936,6 +9397,18 @@ namespace FinNex.DataAccess.Migrations
                     b.Property<string>("Qeyd")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ReddEdenIsciId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReddQeyd")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ReddSebebiId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReddTarixi")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("SilenIcraciId")
                         .HasColumnType("int");
 
@@ -6983,6 +9456,10 @@ namespace FinNex.DataAccess.Migrations
                     b.HasIndex("BaxanIsciId");
 
                     b.HasIndex("MkrBaxanIsciId");
+
+                    b.HasIndex("ReddEdenIsciId");
+
+                    b.HasIndex("ReddSebebiId");
 
                     b.ToTable("KreditMuracietler");
                 });
@@ -7170,6 +9647,51 @@ namespace FinNex.DataAccess.Migrations
                     b.HasIndex("TeyinEdenIsciId");
 
                     b.ToTable("KreditRandevular");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Kredit.KreditReddSebebi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("Aktivdir")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Sira")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("KreditReddSebebleri", (string)null);
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.Kredit.KreditSmsLog", b =>
@@ -7412,6 +9934,238 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("LoginLogs", (string)null);
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Marif.MarifCavab", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CavabTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("DuzgunduMu")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsciCavabi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SualId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TesyinatId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SualId");
+
+                    b.HasIndex("TesyinatId");
+
+                    b.ToTable("MarifCavablar");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Marif.MarifSual", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DuzgunCavabMetni")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DuzgunVariant")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IzahMetni")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Sira")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SualMetni")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SualSetiId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Tip")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VariantA")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VariantB")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VariantC")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VariantD")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SualSetiId");
+
+                    b.ToTable("MarifSuallar");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Marif.MarifSualSeti", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Basliq")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("HRDaxiliQaydaId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("HRQanunFaylId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MenbeMetn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HRDaxiliQaydaId");
+
+                    b.HasIndex("HRQanunFaylId");
+
+                    b.ToTable("MarifSualSetleri");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Marif.MarifTesyinat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("GonderilmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IsciId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SualSetiId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("TamamlandiMi")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("TamamlanmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsciId");
+
+                    b.HasIndex("SualSetiId");
+
+                    b.ToTable("MarifTesyinatlar");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.Mektub.DaxilMektub", b =>
                 {
                     b.Property<int>("Id")
@@ -7567,6 +10321,49 @@ namespace FinNex.DataAccess.Migrations
                     b.HasIndex("Il", "Kod");
 
                     b.ToTable("XaricMektub", (string)null);
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Muhasibat.HesabatSecilmis", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HesabatKod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId");
+
+                    b.ToTable("HesabatSecilmisler");
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.PR_Odenis_Tapsirigi.Bank", b =>
@@ -8550,6 +11347,207 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("PidSmsSablonlar");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Risk.EmeliyyatRiskiHadisesi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BankMehsulu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("BerpaOlunanMebleg")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("BerpaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("BiznesSahesi")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("HadiseninBasVerdiyiTarix")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("HadiseninMueyyenlesdirilmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MelumatiVerenSexs")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MueyyenlesdirenIsciId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("PotensialZererMebleg")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("QeydiyyatKodu")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RiskHadisesiNumune")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RiskKateqoriyasi1")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RiskKateqoriyasi2")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Sebeb")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("SigortaIleBerpaOlunanHisse")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SonDeyisiklikTesviri")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StrukturBolme")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TedbirZererHeddiYaradilmaAninda")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("TedbirlereMesulBolme")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TedbirlerinIcraStatusu")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("TedbirlerinTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TedbirlerinTesviri")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TesirDerecesi")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tesvir")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TezlikDerecesi")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UmumiZererMebleg")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ZererTesirKateqoriyasi")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EmeliyyatRiskiHadiseleri");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Risk.EmeliyyatRiskiHadisesiTarixce", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DeyisiklikTesviri")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EvvelkiDeyerlerJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("HadiseId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EmeliyyatRiskiHadisesiTarixceler");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Risk.EmeliyyatRiskiParametrleri", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("TedbirZererHeddi")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EmeliyyatRiskiParametrleri");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.SenedDovriyyesi.AuditLog", b =>
                 {
                     b.Property<int>("Id")
@@ -9042,6 +12040,21 @@ namespace FinNex.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BmiPartnerApiToken")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BmiPartnerApiUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("BmiPartnerSonKreditId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("BmiPartnerTesdiqApiUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("KreditImapEmail")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -9265,6 +12278,82 @@ namespace FinNex.DataAccess.Migrations
                     b.ToTable("Valyutalar");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Yardim.SehifeYardimi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Acar")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Basliq")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("BaxisSayi")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Hazirlanir")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Metn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Modul")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("SilenIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Silinib")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("SilinmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Xulase")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("YalnizAdmin")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("YaradanIcraciId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("YaradilmaTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("YenilenmeTarixi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("YenileyenIcraciId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Acar")
+                        .IsUnique();
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("SehifeYardimlari", (string)null);
+                });
+
             modelBuilder.Entity("IsciMaliye", b =>
                 {
                     b.Property<int>("Id")
@@ -9475,6 +12564,100 @@ namespace FinNex.DataAccess.Migrations
                     b.Navigation("AppUser");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Avtopark.AvtoparkXeberdarliqAlicisi", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
+                        .WithMany()
+                        .HasForeignKey("IsciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Isci");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Avtopark.Masin", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.Structure.Departament", "Departament")
+                        .WithMany()
+                        .HasForeignKey("DepartamentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "TehkimSurucu")
+                        .WithMany()
+                        .HasForeignKey("TehkimSurucuId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Departament");
+
+                    b.Navigation("TehkimSurucu");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Avtopark.MasinMuddet", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.Avtopark.Masin", "Masin")
+                        .WithMany("Muddetler")
+                        .HasForeignKey("MasinId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FinNex.Domain.Entities.Avtopark.MasinMuddetNovu", "Nov")
+                        .WithMany()
+                        .HasForeignKey("NovId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Masin");
+
+                    b.Navigation("Nov");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Avtopark.MasinMuraciet", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "CixisQeydEden")
+                        .WithMany()
+                        .HasForeignKey("CixisQeydEdenId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FinNex.Domain.Entities.HR.EzamiyyetMuraciet", "EzamiyyetMuraciet")
+                        .WithMany()
+                        .HasForeignKey("EzamiyyetMuracietId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
+                        .WithMany()
+                        .HasForeignKey("IsciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FinNex.Domain.Entities.Avtopark.Masin", "Masin")
+                        .WithMany("Muracietler")
+                        .HasForeignKey("MasinId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "QayidisQeydEden")
+                        .WithMany()
+                        .HasForeignKey("QayidisQeydEdenId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "Rehber")
+                        .WithMany()
+                        .HasForeignKey("RehberId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CixisQeydEden");
+
+                    b.Navigation("EzamiyyetMuraciet");
+
+                    b.Navigation("Isci");
+
+                    b.Navigation("Masin");
+
+                    b.Navigation("QayidisQeydEden");
+
+                    b.Navigation("Rehber");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.Communication.Bildiris", b =>
                 {
                     b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
@@ -9533,6 +12716,17 @@ namespace FinNex.DataAccess.Migrations
                     b.Navigation("EvezediciIsci");
 
                     b.Navigation("Mezuniyyet");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.GedenMailQosma", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.Communication.GedenMail", "GedenMail")
+                        .WithMany("Qosmalar")
+                        .HasForeignKey("GedenMailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GedenMail");
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.Communication.GelenMail", b =>
@@ -9605,6 +12799,61 @@ namespace FinNex.DataAccess.Migrations
                     b.Navigation("Isci");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.Melumat", b =>
+                {
+                    b.HasOne("FinNex.Domain.AppUser", "GonderenAppUser")
+                        .WithMany()
+                        .HasForeignKey("GonderenAppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FinNex.Domain.Entities.Communication.PaylasimKateqoriyasi", "Kateqoriya")
+                        .WithMany()
+                        .HasForeignKey("KateqoriyaId");
+
+                    b.Navigation("GonderenAppUser");
+
+                    b.Navigation("Kateqoriya");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.MelumatHedef", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
+                        .WithMany()
+                        .HasForeignKey("IsciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FinNex.Domain.Entities.Communication.Melumat", "Melumat")
+                        .WithMany()
+                        .HasForeignKey("MelumatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Isci");
+
+                    b.Navigation("Melumat");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.MelumatOxunma", b =>
+                {
+                    b.HasOne("FinNex.Domain.AppUser", "AppUser")
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FinNex.Domain.Entities.Communication.Melumat", "Melumat")
+                        .WithMany()
+                        .HasForeignKey("MelumatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AppUser");
+
+                    b.Navigation("Melumat");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.Communication.Mesaj", b =>
                 {
                     b.HasOne("FinNex.Domain.Entities.HR.Isci", "AlanIsci")
@@ -9629,6 +12878,93 @@ namespace FinNex.DataAccess.Migrations
                     b.Navigation("CavabVerdigiMesaj");
 
                     b.Navigation("GonderenIsci");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.PaylasimBaxis", b =>
+                {
+                    b.HasOne("FinNex.Domain.AppUser", "AppUser")
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AppUser");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.PaylasimSonHedefKitlesi", b =>
+                {
+                    b.HasOne("FinNex.Domain.AppUser", "AdminAppUser")
+                        .WithMany()
+                        .HasForeignKey("AdminAppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AdminAppUser");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.Sikayet", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.Structure.Departament", "Departament")
+                        .WithMany()
+                        .HasForeignKey("DepartamentId");
+
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "NeticeYazanIsci")
+                        .WithMany()
+                        .HasForeignKey("NeticeYazanIsciId");
+
+                    b.HasOne("FinNex.Domain.Entities.Communication.Tapshiriq", "Tapshiriq")
+                        .WithMany()
+                        .HasForeignKey("TapshiriqId");
+
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "TeyinEdenIsci")
+                        .WithMany()
+                        .HasForeignKey("TeyinEdenIsciId");
+
+                    b.Navigation("Departament");
+
+                    b.Navigation("NeticeYazanIsci");
+
+                    b.Navigation("Tapshiriq");
+
+                    b.Navigation("TeyinEdenIsci");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.SikayetHedef", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
+                        .WithMany()
+                        .HasForeignKey("IsciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FinNex.Domain.Entities.Communication.Sikayet", "Sikayet")
+                        .WithMany("Hedefler")
+                        .HasForeignKey("SikayetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Isci");
+
+                    b.Navigation("Sikayet");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.SikayetSened", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.Communication.Sikayet", "Sikayet")
+                        .WithMany("Sendeler")
+                        .HasForeignKey("SikayetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "YukleyenIsci")
+                        .WithMany()
+                        .HasForeignKey("YukleyenIsciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Sikayet");
+
+                    b.Navigation("YukleyenIsci");
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.Communication.Tapshiriq", b =>
@@ -9680,6 +13016,16 @@ namespace FinNex.DataAccess.Migrations
                     b.Navigation("Isci");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Emeliyyat.Kocurme", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.Emeliyyat.KocurmeSenedNovu", "SenedNovu")
+                        .WithMany()
+                        .HasForeignKey("SenedNovuId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("SenedNovu");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.FealiyyetJurnali", b =>
                 {
                     b.HasOne("FinNex.Domain.AppUser", "User")
@@ -9697,12 +13043,18 @@ namespace FinNex.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("FinNex.Domain.Entities.HR.Mezuniyyet", "Mezuniyyet")
+                        .WithMany()
+                        .HasForeignKey("MezuniyyetId");
+
                     b.HasOne("FinNex.Domain.Entities.HR.Isci", "Muhasib")
                         .WithMany()
                         .HasForeignKey("MuhasibId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Isci");
+
+                    b.Navigation("Mezuniyyet");
 
                     b.Navigation("Muhasib");
                 });
@@ -9789,6 +13141,11 @@ namespace FinNex.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("FinNex.Domain.Entities.Avtopark.Masin", "Masin")
+                        .WithMany()
+                        .HasForeignKey("MasinId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("FinNex.Domain.Entities.HR.EzamiyyetMekan", "Mekan")
                         .WithMany("Muracietler")
                         .HasForeignKey("MekanId")
@@ -9801,6 +13158,8 @@ namespace FinNex.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Isci");
+
+                    b.Navigation("Masin");
 
                     b.Navigation("Mekan");
 
@@ -9968,6 +13327,28 @@ namespace FinNex.DataAccess.Migrations
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.HR.IsciHYS", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
+                        .WithMany()
+                        .HasForeignKey("IsciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Isci");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.HR.IsciHYSDondurma", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.IsciHYS", "IsciHYS")
+                        .WithMany()
+                        .HasForeignKey("IsciHYSId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("IsciHYS");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.HR.IsciImtiyaz", b =>
                 {
                     b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
                         .WithMany()
@@ -10435,6 +13816,85 @@ namespace FinNex.DataAccess.Migrations
                     b.Navigation("Xestelik");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.HR.YemekVeYolXerci", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
+                        .WithMany()
+                        .HasForeignKey("IsciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Isci");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Kassa.KassaBildirisAlani", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
+                        .WithMany()
+                        .HasForeignKey("IsciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Isci");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Kassa.KassaKursBeyannamesi", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "Icraci")
+                        .WithMany()
+                        .HasForeignKey("IcraciIsciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "TesdiqEden")
+                        .WithMany()
+                        .HasForeignKey("TesdiqEdenIsciId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Icraci");
+
+                    b.Navigation("TesdiqEden");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Kassa.KassaKursSetri", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.Kassa.KassaKursBeyannamesi", "Beyanname")
+                        .WithMany("Setirler")
+                        .HasForeignKey("BeyannameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Beyanname");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Kassa.KassaTesdiqEdici", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
+                        .WithMany()
+                        .HasForeignKey("IsciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Isci");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Kredit.BmiPartnerMuraciet", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "BaxanIsci")
+                        .WithMany()
+                        .HasForeignKey("BaxanIsciId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("FinNex.Domain.Entities.Kredit.KreditMuraciet", "KreditMuraciet")
+                        .WithOne("BmiPartnerMuraciet")
+                        .HasForeignKey("FinNex.Domain.Entities.Kredit.BmiPartnerMuraciet", "KreditMuracietId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("BaxanIsci");
+
+                    b.Navigation("KreditMuraciet");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.Kredit.KomiteUzvu", b =>
                 {
                     b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
@@ -10474,11 +13934,25 @@ namespace FinNex.DataAccess.Migrations
                         .HasForeignKey("MkrBaxanIsciId")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "ReddEdenIsci")
+                        .WithMany()
+                        .HasForeignKey("ReddEdenIsciId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("FinNex.Domain.Entities.Kredit.KreditReddSebebi", "ReddSebebi")
+                        .WithMany()
+                        .HasForeignKey("ReddSebebiId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.Navigation("AsanFinanceBaxanIsci");
 
                     b.Navigation("BaxanIsci");
 
                     b.Navigation("MkrBaxanIsci");
+
+                    b.Navigation("ReddEdenIsci");
+
+                    b.Navigation("ReddSebebi");
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.Kredit.KreditQerar", b =>
@@ -10579,6 +14053,81 @@ namespace FinNex.DataAccess.Migrations
                     b.Navigation("KreditMuraciet");
 
                     b.Navigation("MkrBaxanIsci");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Marif.MarifCavab", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.Marif.MarifSual", "Sual")
+                        .WithMany()
+                        .HasForeignKey("SualId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FinNex.Domain.Entities.Marif.MarifTesyinat", "Tesyinat")
+                        .WithMany("Cavablar")
+                        .HasForeignKey("TesyinatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Sual");
+
+                    b.Navigation("Tesyinat");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Marif.MarifSual", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.Marif.MarifSualSeti", "SualSeti")
+                        .WithMany("Suallar")
+                        .HasForeignKey("SualSetiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SualSeti");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Marif.MarifSualSeti", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.AI.HRDaxiliQayda", "HRDaxiliQayda")
+                        .WithMany()
+                        .HasForeignKey("HRDaxiliQaydaId");
+
+                    b.HasOne("FinNex.Domain.Entities.AI.HRQanunFayl", "HRQanunFayl")
+                        .WithMany()
+                        .HasForeignKey("HRQanunFaylId");
+
+                    b.Navigation("HRDaxiliQayda");
+
+                    b.Navigation("HRQanunFayl");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Marif.MarifTesyinat", b =>
+                {
+                    b.HasOne("FinNex.Domain.Entities.HR.Isci", "Isci")
+                        .WithMany()
+                        .HasForeignKey("IsciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FinNex.Domain.Entities.Marif.MarifSualSeti", "SualSeti")
+                        .WithMany("Tesyinatlar")
+                        .HasForeignKey("SualSetiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Isci");
+
+                    b.Navigation("SualSeti");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Muhasibat.HesabatSecilmis", b =>
+                {
+                    b.HasOne("FinNex.Domain.AppUser", "AppUser")
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AppUser");
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.PR_Odenis_Tapsirigi.BankHesabi", b =>
@@ -10963,6 +14512,18 @@ namespace FinNex.DataAccess.Migrations
                     b.Navigation("Mesajlar");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Avtopark.Masin", b =>
+                {
+                    b.Navigation("Muddetler");
+
+                    b.Navigation("Muracietler");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.GedenMail", b =>
+                {
+                    b.Navigation("Qosmalar");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.Communication.GelenMail", b =>
                 {
                     b.Navigation("Qosmalar");
@@ -10978,6 +14539,13 @@ namespace FinNex.DataAccess.Migrations
             modelBuilder.Entity("FinNex.Domain.Entities.Communication.Mesaj", b =>
                 {
                     b.Navigation("Cavablar");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Communication.Sikayet", b =>
+                {
+                    b.Navigation("Hedefler");
+
+                    b.Navigation("Sendeler");
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.Communication.Tapshiriq", b =>
@@ -11080,8 +14648,15 @@ namespace FinNex.DataAccess.Migrations
                     b.Navigation("Odenisler");
                 });
 
+            modelBuilder.Entity("FinNex.Domain.Entities.Kassa.KassaKursBeyannamesi", b =>
+                {
+                    b.Navigation("Setirler");
+                });
+
             modelBuilder.Entity("FinNex.Domain.Entities.Kredit.KreditMuraciet", b =>
                 {
+                    b.Navigation("BmiPartnerMuraciet");
+
                     b.Navigation("Qerar");
 
                     b.Navigation("Randevu");
@@ -11094,6 +14669,18 @@ namespace FinNex.DataAccess.Migrations
             modelBuilder.Entity("FinNex.Domain.Entities.Kredit.KreditQerar", b =>
                 {
                     b.Navigation("Imzalar");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Marif.MarifSualSeti", b =>
+                {
+                    b.Navigation("Suallar");
+
+                    b.Navigation("Tesyinatlar");
+                });
+
+            modelBuilder.Entity("FinNex.Domain.Entities.Marif.MarifTesyinat", b =>
+                {
+                    b.Navigation("Cavablar");
                 });
 
             modelBuilder.Entity("FinNex.Domain.Entities.PR_Odenis_Tapsirigi.Bank", b =>
