@@ -76,8 +76,11 @@ namespace FinNex.Application.Services.HR
                 //Kilidli ISciler
                 var kilidli = await KilidliIsciIdleriniGetirAsync(il, ay);
 
+                // QueryAll() MƏCBURİDİR — Query() avtomatik !Silinib filtrləyir, silinmiş sətir
+                // tapılmaz, aşağıdakı "dirilt" budağı (q.Silinib) heç vaxt işə düşməz və
+                // yenidən yazılan qeyd unikal indekslə (IsciId,Il,Ay) toqquşub xəta verər.
                 var repo = _uni.Repository<YemekVeYolXerci>();
-                var movcud = await repo.Query()
+                var movcud = await repo.QueryAll()
                     .Where(x => x.Il == il && x.Ay == ay)
                     .ToListAsync();
 
